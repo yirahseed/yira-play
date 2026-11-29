@@ -2003,6 +2003,26 @@
     .endbox button.big { margin-top:8px; padding:10px 6px; }
     .endbox .endrow > button.big { margin-top:8px; }
   }
+
+  /* M500: THE MESHY STAGE — GLB corner viewports, the 3D showdown layer,
+     and the refined-blueprint floor treatment (Claude hub/battlefield
+     refinement, 2026-11-29): one continuous floor with a single light
+     pool and a faint centre seam, thinner frame lines, a smaller
+     end-turn. CSS only — no mechanics, no art moved. */
+  .hcluster .portrait .hero3d-cv { position:absolute; inset:0; width:100%; height:100%; border-radius:50%; z-index:1; display:block; }
+  .hcluster .portrait.h3d-hit .hero3d-cv { animation:h3dFlash .48s ease-out; }
+  @keyframes h3dFlash { 0% { box-shadow:inset 0 0 0 3px rgba(255,70,60,.95), 0 0 18px rgba(255,60,50,.85); } 100% { box-shadow:inset 0 0 0 0 rgba(255,70,60,0), 0 0 0 rgba(255,60,50,0); } }
+  .showdown3d { position:fixed; inset:0; z-index:57; overflow:hidden; background:#07040e; }
+  .showdown3d canvas { display:block; }
+  body.showdown3d .matchintro { background:rgba(6,4,12,.30); }
+  body.showdown3d .intro-side img, body.showdown3d .intro-side .introfigmedal { opacity:0; }
+  .shell.stage .field::before { content:''; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse 88% 58% at 50% 46%, rgba(255,214,150,.10), rgba(0,0,0,0) 62%), radial-gradient(ellipse 122% 92% at 50% 50%, rgba(0,0,0,0) 55%, rgba(2,1,6,.40) 100%); }
+  .shell.stage .field-sp { position:relative; }
+  .shell.stage .field-sp::before { content:''; position:absolute; left:6%; right:6%; top:50%; height:1px; background:linear-gradient(90deg, rgba(220,190,120,0), rgba(220,190,120,.32), rgba(220,190,120,0)); }
+  .shell.stage .field-sp::after { content:'\25C6'; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-size:8px; color:rgba(230,200,130,.5); }
+  .pilestack i { box-shadow:inset 0 0 0 2px rgba(16,8,36,.7), inset 0 0 0 2.5px rgba(233,201,138,.30); }
+  .emblem-pow, .emblem-hp { border-width:1px; }
+  .field .actions button { padding:9px 13px; font-size:13px; }
 </style>
 </head>
 <body>
@@ -7779,7 +7799,7 @@ function spawnHeroFloat(idx, text, cls, amt) {
     document.body.appendChild(node);
     var bar = document.querySelector ? document.querySelector('#herobar-' + idx) : null;
     if (bar && bar.classList) { bar.classList.add('hero-hit'); setTimeout(function () { bar.classList.remove('hero-hit'); }, 480); }
-    if (cls === 'bad' && document.querySelector) { var fig = document.querySelector('.bfig.' + (idx === humanIdx ? 'me' : 'foe') + ' img'); if (fig && fig.classList) { fig.classList.add('hurt'); setTimeout(function () { fig.classList.remove('hurt'); }, 620); } } // M124: the figure flinches too
+    if (cls === 'bad' && document.querySelector) { var fig = document.querySelector('.bfig.' + (idx === humanIdx ? 'me' : 'foe') + ' img'); if (fig && fig.classList) { fig.classList.add('hurt'); setTimeout(function () { fig.classList.remove('hurt'); }, 620); } try { hero3dHit(idx); } catch (e) {} } // M124: the figure flinches too // M500: and its 3D corner viewport jolts with a red rim flash
     setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 1100);
     if (idx === humanIdx && cls === 'bad') {
       var vig = document.createElement('div');
@@ -9696,6 +9716,9 @@ function render() {
       else if (window.__bannerActive !== G.active) { window.__bannerActive = G.active; showTurnBanner(G.active === humanIdx ? 'Your Turn' : "Opponent's Turn", G.active !== humanIdx); }
     }
   } catch (e) {}
+  try { hero3dSync(); } catch (e) {} // M500: battle-corner viewports ride the fresh DOM
+  try { showdown3dSync(); } catch (e) {} // M500: the showdown layer lives exactly as long as the intro
+  try { glbPreloadTick(); } catch (e) {} // M500: warm the model cache at the menu
 }
 function renderBody() {
   var pk = pageKeyNow(); pageAnim = (pk !== lastPageKey); lastPageKey = pk; // M293: the mount-once page-enter stamp (see pageKeyNow)
@@ -10238,6 +10261,7 @@ function cineStart() {
     // M315: Ser Aldric's WIN scene joins the set the same way (a
     // banneret loss likewise never reaches this call).
     if (CINE3D_HEROES[heroId]) { try { st.gl3d = cine3dTryMount(st, ov); } catch (e) { st.gl3d = null; } }
+    if (!st.gl3d && GLB_MODELS[heroId] && GlbHero.ready(heroId)) { try { st.gl3d = cine3dTryMount(st, ov); } catch (e) { st.gl3d = null; } } // M500: a Meshy hero takes the same 3D stage through the same mount — additive beside the pinned gate, never instead of it
     var q = function (sel) { return ov.querySelector(sel); };
     var far = q('.cine-far'), mid = q('.cine-mid'), hero = q('.cine-hero'), vig = q('.cine-vig'), bart = q('.cine-bar.top'), barb = q('.cine-bar.bot');
     if (st.accent) { // M237: the winner's palette tints the floor falloff and the vignette heart (win mood — the loss grade is Umbra's alone, and he carries no accent)
@@ -10533,6 +10557,490 @@ function cineFinish(skipped) {
    M311: Veyla (veilwarden) joins the set — win scene only.
    M315: Ser Aldric (banneret) joins the set — win scene only. */
 var CINE3D_HEROES = { weaver: true, graven: true, controller: true, veilwarden: true, banneret: true };
+/* ================= M500: THE MESHY GLB STAGE (2026-11-29) =================
+   The Meshy-sculpted heroes join the game as real 3D models. One compact
+   GLB loader (the remesh exports are uniform: one mesh, one PBR material,
+   three textures — base colour / normal / metallic-roughness) feeds three
+   stages, all of them layered over the shipped fallbacks:
+     1. Cine3D (win/lose cinematics): the full-body GLB stands in the scene
+        for every hero that carries a model; the five hand-built figures
+        stay as the fallback when a model is missing or still loading, and
+        the flat 2D scene stands behind everything, exactly as shipped.
+        Coliseum set pieces (gate, braziers, banner, statue) dress the
+        stage when their models are ready.
+     2. The match intro (showdown): while the flat intro splash runs, a
+        3D layer beneath it stages both full-body heroes face to face —
+        the intro's own names/lines/VS stay on top; the flat portraits
+        stand down only while the 3D layer is live.
+     3. The battle corners: each hero bar's portrait gains a small live
+        viewport rendering the hero's full-body model framed
+        head-and-shoulders (the Spellslingers bust read); the 2D portrait
+        stays underneath as the fallback, the life gem and hero-power UI
+        are untouched, and a hero taking a hit answers with an engine-layer
+        jolt + red rim flash on the viewport (the models are static —
+        all motion is the engine's, per the M487-era strategy).
+   Bram (unbridled) is EXCLUDED by verdict: his only remesh descends from
+   a knee-truncated source (M500 identification renders), so he ships no
+   model until a whole source is re-remeshed. Every entry point fails
+   safe: no fetch, no WebGL, or a failed load leaves the shipped game
+   exactly as it was. */
+var GLB_MODELS = { weaver: 1, graven: 1, controller: 1, hammer: 1, tidemother: 1, unchained: 1, wildhuntress: 1, keeper: 1, bruiser: 1, banneret: 1, hallchampion: 1, stormconduit: 1, palelord: 1, torchbearer: 1, sibilance: 1, veilwarden: 1, skydancer: 1 };
+var GLB_SETS = { gate: 1, brazier: 1, banner: 1, statue: 1 };
+var GlbHero = (function () {
+  var cache = {}; // key -> { state: 'loading'|'ready'|'failed', group, minY, maxY }
+  function supported() {
+    try { return typeof THREE !== 'undefined' && !!THREE.WebGLRenderer && typeof fetch === 'function' && typeof document !== 'undefined' && !!document.createElement && typeof TextDecoder !== 'undefined'; } catch (e) { return false; }
+  }
+  function load(key) {
+    if (!supported() || cache[key]) return;
+    var c = cache[key] = { state: 'loading', group: null, minY: 0, maxY: 0 };
+    fetch('models/' + key + '.glb').then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.arrayBuffer();
+    }).then(function (buf) { return parse(buf); }).then(function (built) {
+      c.group = built.group; c.minY = built.minY; c.maxY = built.maxY; c.state = 'ready';
+      try { hero3dSync(); } catch (e) {}
+      try { showdown3dSync(); } catch (e) {}
+    }).catch(function () { c.state = 'failed'; });
+  }
+  function ready(key) { var c = cache[key]; return (c && c.state === 'ready') ? c : null; }
+  function parse(buf) {
+    var dv = new DataView(buf);
+    if (dv.getUint32(0, true) !== 0x46546C67) return Promise.reject(new Error('not a GLB'));
+    var jlen = dv.getUint32(12, true);
+    var gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jlen)));
+    var boff = 20 + jlen;
+    var blen = dv.getUint32(boff, true);
+    var binBase = boff + 8;
+    function accArray(ai, Ctor) {
+      var a = gltf.accessors[ai];
+      var bv = gltf.bufferViews[a.bufferView];
+      var start = binBase + (bv.byteOffset || 0) + (a.byteOffset || 0);
+      var ncomp = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type];
+      var total = a.count * ncomp;
+      try { return new Ctor(buf, start, total); } catch (e) {
+        var out = new Ctor(total);
+        var sz = Ctor.BYTES_PER_ELEMENT;
+        var view = new DataView(buf, start, total * sz);
+        for (var i = 0; i < total; i++) out[i] = sz === 4 ? view.getFloat32(i * 4, true) : view.getUint16(i * 2, true);
+        return out;
+      }
+    }
+    function loadImage(imgDef) {
+      return new Promise(function (res, rej) {
+        var bv = gltf.bufferViews[imgDef.bufferView];
+        var start = bv.byteOffset || 0;
+        var bytes = new Uint8Array(buf, binBase + start, bv.byteLength);
+        var url = URL.createObjectURL(new Blob([bytes], { type: imgDef.mimeType || 'image/png' }));
+        var im = new Image();
+        im.onload = function () { res(im); };
+        im.onerror = function () { rej(new Error('texture decode')); };
+        im.src = url;
+      });
+    }
+    var prim = gltf.meshes[0].primitives[0];
+    var posAcc = gltf.accessors[prim.attributes.POSITION];
+    var imgPromises = (gltf.images || []).map(loadImage);
+    return Promise.all(imgPromises).then(function (imgs) {
+      function texFor(texInfo, srgb) {
+        if (!texInfo) return null;
+        var t = new THREE.Texture(imgs[gltf.textures[texInfo.index].source]);
+        t.flipY = false; // glTF UVs — the loader law GLTFLoader itself follows
+        t.needsUpdate = true;
+        if (srgb) t.encoding = THREE.sRGBEncoding;
+        return t;
+      }
+      var matDef = (gltf.materials || [])[0] || {};
+      var pbr = matDef.pbrMetallicRoughness || {};
+      var material = new THREE.MeshStandardMaterial({
+        map: texFor(pbr.baseColorTexture, true),
+        normalMap: texFor(matDef.normalTexture, false),
+        roughnessMap: texFor(pbr.metallicRoughnessTexture, false),
+        metalnessMap: texFor(pbr.metallicRoughnessTexture, false),
+        roughness: (pbr.roughnessFactor != null ? pbr.roughnessFactor : 1),
+        metalness: (pbr.metalnessFactor != null ? pbr.metalnessFactor : 1),
+        envMapIntensity: 0.5 // M477/M453 law: a new material is born with envMapIntensity set
+      });
+      if (pbr.baseColorFactor) material.color.setRGB(pbr.baseColorFactor[0], pbr.baseColorFactor[1], pbr.baseColorFactor[2]);
+      if (matDef.alphaMode === 'BLEND') material.transparent = true;
+      if (matDef.alphaMode === 'MASK') material.alphaTest = (matDef.alphaCutoff != null ? matDef.alphaCutoff : 0.5);
+      if (matDef.doubleSided) material.side = THREE.DoubleSide;
+      var geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(accArray(prim.attributes.POSITION, Float32Array), 3));
+      if (prim.attributes.NORMAL) geo.setAttribute('normal', new THREE.BufferAttribute(accArray(prim.attributes.NORMAL, Float32Array), 3));
+      if (prim.attributes.TEXCOORD_0) geo.setAttribute('uv', new THREE.BufferAttribute(accArray(prim.attributes.TEXCOORD_0, Float32Array), 2));
+      var idxAcc = gltf.accessors[prim.indices];
+      geo.setIndex(new THREE.BufferAttribute(accArray(prim.indices, idxAcc.componentType === 5125 ? Uint32Array : Uint16Array), 1));
+      var mesh = new THREE.Mesh(geo, material);
+      var group = new THREE.Group();
+      group.add(mesh);
+      return { group: group, minY: posAcc.min[1], maxY: posAcc.max[1] };
+    });
+  }
+  /* A fresh stage group for one mount: the mesh clone shares the cached
+     geometry/material (tagged keepAssets so Cine3D's dispose leaves the
+     cache intact), scaled so the figure stands `height` tall, feet at 0. */
+  function spawn(key, opts) {
+    var c = ready(key);
+    if (!c) return null;
+    opts = opts || {};
+    var src = c.group.children[0];
+    var mesh = new THREE.Mesh(src.geometry, opts.cloneMaterial ? src.material.clone() : src.material);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.userData.keepAssets = true;
+    var inner = new THREE.Group();
+    inner.add(mesh);
+    var h = (c.maxY - c.minY) || 1.9;
+    var s = (opts.height || 3.5) / h;
+    inner.scale.setScalar(s);
+    inner.position.y = -c.minY * s;
+    inner.userData.baseY = inner.position.y;
+    var outer = new THREE.Group();
+    outer.add(inner);
+    outer.userData.inner = inner;
+    outer.userData.mesh = mesh;
+    return outer;
+  }
+  return {
+    supported: supported, load: load, ready: ready, spawn: spawn,
+    preloadHero: function (id) { if (GLB_MODELS[id]) load(id); },
+    preloadSet: function () { for (var k in GLB_SETS) load(k); }
+  };
+})();
+/* M500: a BUILDERS-shaped dressing row for a GLB hero with no hand-built
+   row — the shared rig lit from the hero's own HERO_ACCENT family, so a
+   Karg win no longer borrows Umbra's violet. build stays null: when the
+   model itself is unavailable the mount throws and the flat scene (which
+   cineStart already built) carries the moment, as shipped. */
+function glbRowFor(heroId) {
+  var acc = (typeof HERO_ACCENT !== 'undefined' && HERO_ACCENT[heroId]) || ['linear-gradient(160deg,#b8a6e8,#7a5fd0 55%,#9a6ae0)', '#2c1e52'];
+  var hexes = (String(acc[0]).match(/#[0-9a-f]{6}/gi) || ['#9a6ae0']);
+  var mid = parseInt(hexes[hexes.length - 1].slice(1), 16);
+  return {
+    build: null,
+    bg: 0x060410, fog: 0x080614,
+    hemi: [0x2c2438, 0x0a0812, 0.12],
+    key: [0xfff1d6, 0.55], keyLose: null,
+    rim: mid, rimI: 1.15, rimLoseI: null,
+    rim2: [mid, 0.5, 20], up: [mid, 0.15, 5],
+    fold: [0xcfd4e8, 0.22], foldLoseI: null,
+    accent: mid, ringOp: [0.16, 0.10],
+    floorStops: ['#171126', '#0b0716', '#030208'],
+    floorRing: 'rgba(180,160,220,0.09)', floorSpoke: 'rgba(180,160,220,0.06)',
+    stone: [0x14101f, 0x0f0b18], crush: 0x171126, tombstones: false,
+    sway: [0.04, 0.005], grade: null
+  };
+}
+/* M500: the GLB figure for a Cine3D scene — mount() applies its shared
+   sway/breath to the returned group; the updater adds the engine-layer
+   life (a slow bob; the loss mood sinks and bows the figure). */
+function buildGlbFigure(THREE, scene, H, opts, B) {
+  var fig = GlbHero.spawn(opts.hero, { height: 3.5 });
+  if (!fig) return null;
+  scene.add(fig);
+  var inner = fig.userData.inner;
+  var baseY = inner.userData.baseY;
+  var lose = !!opts.lose;
+  if (lose) fig.rotation.x = 0.05;
+  return {
+    group: fig,
+    updaters: [function (t) {
+      inner.position.y = baseY + (lose ? -0.12 + 0.008 * Math.sin(t * 0.9) : 0.022 * Math.sin(t * 1.25));
+    }]
+  };
+}
+/* M500: the coliseum set pieces dress the cine stage — the gate stands
+   behind the hero, the statue and banner hold the rear corners, and the
+   braziers flank the circle with living flame sprites (the shared soft
+   disc, additive) over point lights. All-or-nothing on the gate: a
+   half-dressed stage never shows. */
+function buildGlbStage(THREE, scene, H, updaters) {
+  if (!GlbHero.ready('gate') || !GlbHero.ready('brazier')) return;
+  function place(key, x, z, height, rotY) {
+    var g = GlbHero.spawn(key, { height: height });
+    if (!g) return null;
+    g.position.set(x, 0, z);
+    g.rotation.y = rotY || 0;
+    scene.add(g);
+    return g;
+  }
+  place('gate', 0, -5.6, 5.8, 0);
+  place('statue', -4.9, -4.1, 4.4, 0.55);
+  place('banner', 4.7, -3.3, 3.4, -0.5);
+  var flames = [];
+  [-2.5, 2.5].forEach(function (x) {
+    if (!place('brazier', x, -1.7, 2.1, 0)) return;
+    var tex = H.softDiscTexture('rgba(255,196,96,1)', 'rgba(255,120,30,0)');
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xffb050, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    sp.position.set(x, 2.24, -1.7);
+    sp.scale.set(0.8, 1.1, 1);
+    scene.add(sp);
+    flames.push(sp);
+    var pl = new THREE.PointLight(0xff9a40, 0.5, 6.5);
+    pl.position.set(x, 2.3, -1.7);
+    scene.add(pl);
+  });
+  if (flames.length) updaters.push(function (t) {
+    for (var i = 0; i < flames.length; i++) {
+      var f = 0.86 + 0.16 * Math.sin(t * 11 + i * 2.1) * Math.sin(t * 5.3 + i * 0.7);
+      flames[i].scale.set(0.8 * f, 1.1 * (1.14 - 0.28 * f), 1);
+      flames[i].material.opacity = 0.72 + 0.22 * Math.sin(t * 9 + i * 1.7);
+    }
+  });
+}
+/* M500: THE BATTLE CORNERS — one small persistent viewport per seat,
+   its canvas re-parented into each fresh render's portrait (the DOM is
+   rebuilt per render; the WebGL context must not be). The model is the
+   hero's full body framed head-and-shoulders; the shipped 2D portrait
+   sits underneath and shows until (and unless) the model is live. */
+var Hero3D = (function () {
+  var views = {};
+  var raf = 0;
+  function supported() {
+    try { return GlbHero.supported() && typeof requestAnimationFrame === 'function' && !!document.querySelector; } catch (e) { return false; }
+  }
+  function makeView(idx) {
+    var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(124, 124, false); // updateStyle off: the stylesheet owns the display size (100% of the portrait disc) — an inline 124px style overflows the 62px circle
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    var cv = renderer.domElement;
+    cv.className = 'hero3d-cv';
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0d0918);
+    var camera = new THREE.PerspectiveCamera(38, 1, 0.1, 30);
+    scene.add(new THREE.HemisphereLight(0xbfb2e0, 0x0c0814, 0.6));
+    var key = new THREE.DirectionalLight(0xfff1d6, 0.95);
+    key.position.set(1.6, 2.4, 2.6);
+    scene.add(key);
+    var rim = new THREE.DirectionalLight(0x8a6adf, 0.95);
+    rim.position.set(-2, 1.4, -1.6);
+    scene.add(rim);
+    return { idx: idx, renderer: renderer, scene: scene, camera: camera, canvas: cv, heroId: null, model: null, inner: null, mesh: null, hitAt: 0, rim: rim };
+  }
+  function setHero(v, heroId) {
+    if (v.model) { v.scene.remove(v.model); v.model = null; v.inner = null; v.mesh = null; }
+    v.heroId = heroId;
+    var g = GlbHero.spawn(heroId, { height: 1.9, cloneMaterial: true });
+    if (!g) return;
+    v.model = g;
+    v.inner = g.userData.inner;
+    v.mesh = g.userData.mesh;
+    v.scene.add(g);
+    v.camera.position.set(0.26, 1.68, 1.28); // the figure stands 1.9 tall: crown 1.9, shoulders ~1.45 — the bust frame lives up there, not at the waist
+    v.camera.lookAt(0, 1.5, 0);
+    try {
+      var hexes = ((typeof HERO_ACCENT !== 'undefined' && HERO_ACCENT[heroId]) || ['#8a7bb8'])[0].match(/#[0-9a-f]{6}/gi);
+      if (hexes) v.rim.color.set(hexes[hexes.length - 1]);
+    } catch (e) {}
+  }
+  function loop() {
+    raf = requestAnimationFrame(loop);
+    var now = performance.now();
+    for (var idx in views) {
+      var v = views[idx];
+      if (!v.model || !v.canvas.parentNode) continue;
+      v.model.rotation.y = 0.14 * Math.sin(now * 0.0006 + v.idx * 2.1);
+      if (v.inner) v.inner.position.y = v.inner.userData.baseY + 0.012 * Math.sin(now * 0.0016 + v.idx * 1.3);
+      if (v.hitAt) {
+        var dt = (now - v.hitAt) / 450;
+        var port = v.canvas.parentNode;
+        if (dt >= 0 && dt <= 1) {
+          var s = Math.sin(dt * Math.PI);
+          v.model.scale.setScalar(1 - 0.09 * s);
+          v.model.rotation.z = 0.09 * s;
+          if (v.mesh) v.mesh.material.emissive.setRGB(0.55 * s, 0.05 * s, 0.05 * s);
+          if (port && port.classList && !port.classList.contains('h3d-hit')) port.classList.add('h3d-hit'); // re-asserted per frame: render() rebuilds the portrait under the canvas, and the flash must survive onto the live node
+        } else {
+          v.hitAt = 0;
+          v.model.scale.setScalar(1);
+          v.model.rotation.z = 0;
+          if (v.mesh) v.mesh.material.emissive.setRGB(0, 0, 0);
+          if (port && port.classList) port.classList.remove('h3d-hit');
+        }
+      }
+      v.renderer.render(v.scene, v.camera);
+    }
+  }
+  function sync() {
+    if (!supported()) return;
+    var anyLive = false;
+    for (var idx = 0; idx < 2; idx++) {
+      var bar = document.getElementById('herobar-' + idx);
+      var port = bar ? bar.querySelector('.portrait') : null;
+      if (!port || typeof G === 'undefined' || !G || !G.players || !G.players[idx]) continue;
+      var v = views[idx] || (views[idx] = makeView(idx));
+      var hid = G.players[idx].heroId;
+      if (v.heroId !== hid) {
+        if (GlbHero.ready(hid)) setHero(v, hid);
+        else { // the seat changed to a hero with no model home (Bram): the previous hero's figure must not linger in this portrait
+          if (v.model) { v.scene.remove(v.model); v.model = null; v.inner = null; v.mesh = null; }
+          v.heroId = hid;
+          GlbHero.preloadHero(hid);
+        }
+      } else if (!v.model && GlbHero.ready(hid)) setHero(v, hid);
+      if (v.model && v.canvas.parentNode !== port) port.appendChild(v.canvas); // the canvas joins the portrait only once a model stands in it — until then the shipped 2D portrait shows, uncovered
+      if (v.model) anyLive = true;
+    }
+    if (anyLive && !raf) raf = requestAnimationFrame(loop);
+    if (!anyLive && raf) { cancelAnimationFrame(raf); raf = 0; }
+  }
+  var hits = 0;
+  function hit(idx) {
+    var v = views[idx];
+    if (!v || !v.model) return;
+    hits++;
+    v.hitAt = performance.now();
+    var port = v.canvas.parentNode;
+    if (port && port.classList) {
+      port.classList.add('h3d-hit');
+      setTimeout(function () { try { port.classList.remove('h3d-hit'); } catch (e) {} }, 500);
+    }
+  }
+  return { sync: sync, hit: hit, hits: function () { return hits; } };
+})();
+function hero3dSync() { try { Hero3D.sync(); } catch (e) {} }
+function hero3dHit(idx) { try { Hero3D.hit(idx); } catch (e) {} }
+/* M500: THE SHOWDOWN LAYER — while the match intro splash runs, both
+   full-body heroes stand face to face on a dressed 3D stage beneath it
+   (gate behind, braziers flanking, a slow push-in). The intro overlay
+   keeps its names, lines and VS; its flat portraits stand down only
+   while this layer is live (body.showdown3d). If either model is not
+   ready, the shipped flat intro carries the moment untouched. */
+var Showdown3D = (function () {
+  var live = null;
+  function supported() {
+    try { return GlbHero.supported() && typeof Cine3D !== 'undefined' && Cine3D.available() && !!document.querySelector; } catch (e) { return false; }
+  }
+  function teardown() {
+    if (!live) return;
+    var L = live;
+    live = null;
+    try { cancelAnimationFrame(L.raf); } catch (e) {}
+    try { L.renderer.dispose(); if (L.renderer.forceContextLoss) L.renderer.forceContextLoss(); } catch (e) {}
+    if (L.box.parentNode) L.box.parentNode.removeChild(L.box);
+    try { document.body.classList.remove('showdown3d'); } catch (e) {}
+  }
+  function flameTex() {
+    var c = document.createElement('canvas');
+    c.width = c.height = 128;
+    var g = c.getContext('2d');
+    var gr = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,196,96,1)');
+    gr.addColorStop(1, 'rgba(255,120,30,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  }
+  function mount(meId, foeId) {
+    var box = document.createElement('div');
+    box.className = 'showdown3d';
+    document.body.appendChild(box);
+    var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(box.clientWidth || window.innerWidth, box.clientHeight || window.innerHeight);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    box.appendChild(renderer.domElement);
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x07040e);
+    scene.fog = new THREE.FogExp2(0x080614, 0.02);
+    var camera = new THREE.PerspectiveCamera(50, (box.clientWidth || window.innerWidth) / (box.clientHeight || window.innerHeight), 0.1, 80);
+    scene.add(new THREE.HemisphereLight(0x3a2c58, 0x0a0614, 0.5));
+    var key = new THREE.SpotLight(0xfff1d6, 0.85, 40, 0.6, 0.6, 1);
+    key.position.set(3, 6, 5);
+    key.target.position.set(0, 1.4, 0);
+    scene.add(key, key.target);
+    var rim = new THREE.DirectionalLight(0x9a6ae0, 1.0);
+    rim.position.set(-4, 3.5, -4);
+    scene.add(rim);
+    var floorC = document.createElement('canvas');
+    floorC.width = floorC.height = 256;
+    var fg = floorC.getContext('2d');
+    var fgr = fg.createRadialGradient(128, 128, 8, 128, 128, 128);
+    fgr.addColorStop(0, '#1d1430');
+    fgr.addColorStop(0.55, '#100a1e');
+    fgr.addColorStop(1, '#05030a');
+    fg.fillStyle = fgr;
+    fg.fillRect(0, 0, 256, 256);
+    var floor = new THREE.Mesh(new THREE.CircleGeometry(16, 48), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(floorC), roughness: 0.95, metalness: 0.02 }));
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+    function place(key2, x, z, height, rotY) {
+      var g = GlbHero.spawn(key2, { height: height });
+      if (!g) return null;
+      g.position.set(x, 0, z);
+      g.rotation.y = rotY || 0;
+      scene.add(g);
+      return g;
+    }
+    place('gate', 0, -6.2, 6.4, 0);
+    place('statue', -5.4, -4.6, 4.6, 0.55);
+    place('banner', 5.2, -3.8, 3.6, -0.5);
+    var tex = flameTex();
+    var flames = [];
+    [-3.2, 3.2].forEach(function (x) {
+      if (!place('brazier', x, -2.4, 2.2, 0)) return;
+      var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xffb050, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      sp.position.set(x, 2.34, -2.4);
+      sp.scale.set(0.85, 1.15, 1);
+      scene.add(sp);
+      flames.push(sp);
+    });
+    var foe = place(foeId, 1.8, -1.8, 3.5, -0.5);
+    var me = place(meId, -1.8, 0.5, 3.5, 0.5);
+    document.body.classList.add('showdown3d');
+    var L = { box: box, renderer: renderer, raf: 0, t0: performance.now() };
+    live = L;
+    var step = function () {
+      if (live !== L) return;
+      var t = (performance.now() - L.t0) / 1000;
+      var u = Math.min(1, t / 2.4);
+      camera.position.set(0, 2.15 - 0.25 * u, 7.6 - 1.3 * u);
+      camera.lookAt(0, 1.55, -0.7);
+      if (me) me.rotation.y = 0.5 + 0.03 * Math.sin(t * 0.8);
+      if (foe) foe.rotation.y = -0.5 - 0.03 * Math.sin(t * 0.8 + 1.2);
+      for (var i = 0; i < flames.length; i++) {
+        var f = 0.86 + 0.16 * Math.sin(t * 11 + i * 2.1) * Math.sin(t * 5.3 + i * 0.7);
+        flames[i].scale.set(0.85 * f, 1.15 * (1.14 - 0.28 * f), 1);
+        flames[i].material.opacity = 0.72 + 0.22 * Math.sin(t * 9 + i * 1.7);
+      }
+      renderer.render(scene, camera);
+      L.raf = requestAnimationFrame(step);
+    };
+    L.raf = requestAnimationFrame(step);
+  }
+  function sync() {
+    var introLive = false;
+    try {
+      introLive = (typeof introUntil !== 'undefined' && !!introUntil && Date.now() < introUntil && typeof G !== 'undefined' && !!G && G.winner === null && !!document.querySelector('.matchintro'));
+    } catch (e) {}
+    if (!introLive) { teardown(); return; }
+    if (live || !supported()) return;
+    var meId = G.players[humanIdx].heroId;
+    var foeId = G.players[aiIdx].heroId;
+    if (!GlbHero.ready(meId) || !GlbHero.ready(foeId)) {
+      GlbHero.preloadHero(meId);
+      GlbHero.preloadHero(foeId);
+      return;
+    }
+    try { mount(meId, foeId); } catch (e) { teardown(); }
+  }
+  return { sync: sync, teardown: teardown };
+})();
+function showdown3dSync() { try { Showdown3D.sync(); } catch (e) {} }
+/* M500: warm the model cache whenever the menu shows a matchup — by the
+   time a match starts, its heroes (and the stage dressing) are home. */
+function glbPreloadTick() {
+  try {
+    if (typeof mode !== 'undefined' && mode === 'menu' && typeof setup !== 'undefined' && setup) {
+      GlbHero.preloadHero(setup.me);
+      GlbHero.preloadHero(setup.foe);
+      GlbHero.preloadSet();
+    }
+  } catch (e) {}
+}
+
 var Cine3D = (function () {
   function available() {
     try { return typeof THREE !== 'undefined' && !!THREE.WebGLRenderer; } catch (e) { return false; }
@@ -13109,7 +13617,7 @@ var Cine3D = (function () {
     var mood = opts.mood || 'win';
     var lose = mood === 'lose';
     var MS = opts.ms || 5800;
-    var B = BUILDERS[opts.hero] || BUILDERS.weaver; // no hero named (the M298 pose drives) = Umbra, as shipped
+    var B = BUILDERS[opts.hero] || glbRowFor(opts.hero); // M500: a hero with no hand-built row gets a GLB row in their own accent (the M298 pose drives still name weaver explicitly)
     var renderer;
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); // throws when WebGL is unavailable — the caller catches and falls back
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -13232,7 +13740,12 @@ var Cine3D = (function () {
 
     /* the figure — built by the hero's builder (figure + its particle
        systems join the scene inside the builder) */
-    var built = B.build(THREE, scene, H, { lose: lose });
+    var built = null;
+    if (opts.glb !== false) { try { built = buildGlbFigure(THREE, scene, H, { hero: opts.hero, lose: lose }, B); } catch (e) { built = null; } } // M500: the Meshy figure stands first
+    if (!built && B.build) built = B.build(THREE, scene, H, { lose: lose }); // the five hand-built figures stay as the fallback
+    if (!built) throw new Error('M500: no figure available for ' + opts.hero);
+    var stageUpdaters = [];
+    if (opts.glb !== false) { try { buildGlbStage(THREE, scene, H, stageUpdaters); } catch (e) {} } // M500: gate, braziers, banner, statue
     var figure = built.group;
 
     /* environment — the shared coliseum, dressed per hero */
@@ -13365,7 +13878,8 @@ var Cine3D = (function () {
     function render(t, view) {
       if (disposed) return;
       var tSec = t / 1000;
-      for (var ui2 = 0; ui2 < built.updaters.length; ui2++) built.updaters[ui2](tSec); // M303: the builder's updater array (Umbra: smoke/sparks/mist/motes; Morvane: wisps/hood motes/moths/mist/motes/crystal pulse; Warden, M305: orbit motes/hood motes/mist/motes/candle flames/eye pulse; Veyla, M311: spirits/curls/mist/motes/clasp-glow breath; Aldric, M315: dawnwash/motes/mist/sun-glow breath)
+      for (var ui2 = 0; ui2 < built.updaters.length; ui2++) built.updaters[ui2](tSec);
+      for (var su = 0; su < stageUpdaters.length; su++) stageUpdaters[su](tSec); // M500: set-piece flames // M303: the builder's updater array (Umbra: smoke/sparks/mist/motes; Morvane: wisps/hood motes/moths/mist/motes/crystal pulse; Warden, M305: orbit motes/hood motes/mist/motes/candle flames/eye pulse; Veyla, M311: spirits/curls/mist/motes/clasp-glow breath; Aldric, M315: dawnwash/motes/mist/sun-glow breath)
       var sway = lose ? 0.4 : 1; // M298: the loss stills the idle life down with everything else
       figure.rotation.y = B.sway[0] * sway * Math.sin(t * 0.00021);
       figure.rotation.z = B.sway[1] * sway * Math.sin(t * 0.0005);
@@ -13402,6 +13916,7 @@ var Cine3D = (function () {
         window.removeEventListener('resize', onResize);
         try {
           scene.traverse(function (o) {
+            if (o.userData && o.userData.keepAssets) return; // M500: cached GLB geometry/materials outlive the scene
             if (o.geometry) o.geometry.dispose();
             if (o.material) {
               (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
@@ -14530,6 +15045,7 @@ function startMatch() {
   uiLog = []; uiLogTurn = []; lastEngineLog = 0; msg = ''; recordCounted = false;
   speech = {}; speechFlags = {};
   introUntil = Date.now() + 2100; // M128: the heroes take the field
+  try { GlbHero.preloadHero(G.players[humanIdx].heroId); GlbHero.preloadHero(G.players[aiIdx].heroId); GlbHero.preloadSet(); } catch (e) {} // M500: the 3D stages warm their models from the first frame
   prevLitGems = null; pendingDmgFlash = []; // M239: fresh feel state per match
   setTimeout(function () { try { if (G && G.winner === null && mode !== 'menu' && mode !== 'collection' && mode !== 'builder') render(); } catch (e) {} }, 2180);
   lastLurking = {}; nmPopIdx = -1;

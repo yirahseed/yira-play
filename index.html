@@ -10898,6 +10898,26 @@ function buildGlbStage(THREE, scene, H, updaters) {
    rebuilt per render; the WebGL context must not be). The model is the
    hero's full body framed head-and-shoulders; the shipped 2D portrait
    sits underneath and shows until (and unless) the model is live. */
+/* M503: THE CORNER FRAME — the battle-corner bust framing, named once
+   and shared: Hero3D.setHero poses through cornerFrameFor(), and the
+   Wave E stills harness (m503-work/bust-stills.js) poses through the
+   same function, so a probe still is the shipped frame, never a copy.
+   The base frame is M500's shipped one (figure spawned 1.9 tall, crown
+   1.9, shoulders ~1.45): camera (0.26, 1.68, 1.28) looking at
+   (0, 1.5, 0), fov 38. HERO3D_FRAME carries ONLY the heroes the Wave E
+   stills proved clearly mis-framed, as offsets from that base:
+   dx/dy shift the camera, dist scales its distance, lx/ly shift the
+   look target. Heroes not listed wear the base frame untouched. */
+var HERO3D_FRAME = {
+  banneret: { dist: 0.7, dy: -0.14, ly: -0.14 } // Aldric: his banner pole stretches the model's bounds, so the base frame shrank his head small and low under it — zoomed and re-seated on his face (Wave E before/after stills: busts-before/banneret.png -> busts-after/banneret.png)
+};
+function cornerFrameFor(heroId) {
+  var o = HERO3D_FRAME[heroId] || {};
+  return {
+    cam: [0.26 + (o.dx || 0), 1.68 + (o.dy || 0), 1.28 * (o.dist || 1)],
+    look: [(o.lx || 0), 1.5 + (o.ly || 0), 0]
+  };
+}
 var Hero3D = (function () {
   var views = {};
   var raf = 0;
@@ -10932,8 +10952,9 @@ var Hero3D = (function () {
     v.inner = g.userData.inner;
     v.mesh = g.userData.mesh;
     v.scene.add(g);
-    v.camera.position.set(0.26, 1.68, 1.28); // the figure stands 1.9 tall: crown 1.9, shoulders ~1.45 — the bust frame lives up there, not at the waist
-    v.camera.lookAt(0, 1.5, 0);
+    var fr = cornerFrameFor(heroId); // M503: the bust frame lives up at the crown/shoulders, not the waist — per-hero offsets ride HERO3D_FRAME
+    v.camera.position.set(fr.cam[0], fr.cam[1], fr.cam[2]);
+    v.camera.lookAt(fr.look[0], fr.look[1], fr.look[2]);
     try {
       var hexes = ((typeof HERO_ACCENT !== 'undefined' && HERO_ACCENT[heroId]) || ['#8a7bb8'])[0].match(/#[0-9a-f]{6}/gi);
       if (hexes) v.rim.color.set(hexes[hexes.length - 1]);
@@ -14344,6 +14365,13 @@ function glossaryHtml() {
   var sy = GLOSS_SYSTEMS.map(function (r) { return '<div class="glossrow"><span class="eicon">' + r[0] + '</span><div><b>' + r[1] + '</b><br><span>' + r[2] + '</span></div></div>'; }).join('');
   return '<div class="overlay" onclick="dismissGlossary();render()"><div class="box glossbox' + pi() + '" onclick="event.stopPropagation()"><h2 style="text-align:center">📖 The Glossary</h2><div class="gloss-scroll scrollregion"><h3 class="glosshead">Keywords</h3>' + kw + '<h3 class="glosshead">How the Coliseum works</h3>' + sy + '</div><button class="ghost big" style="margin-top:12px" onclick="dismissGlossary();render()">Close</button></div></div>';
 }
+/* M503 (Wave E, FINDINGS F-4/F-5): the profile sheet now dismisses on a
+   backdrop tap exactly like its hub siblings (settingsHtml, guideHtml,
+   glossaryHtml, deckPickHtml all carry overlay-close + inner
+   stopPropagation; this sheet shipped without either), and its
+   "How to Play" door opens the guide carousel at its first step via
+   openGuide() — the same landing as its "Guide" door — instead of the
+   intro carousel. Both door labels stand. */
 function profileHtml() {
   var rec = record(); var lg = leagueOf(rec.w);
   var games = rec.w + rec.l;
@@ -14353,7 +14381,7 @@ function profileHtml() {
   var colN = Object.keys(CARDS).filter(function (id) { return !CARDS[id].generatedOnly; }).length;
   var ava = (typeof PORTRAITS !== 'undefined' && PORTRAITS[setup.me]) ? '<img src="' + PORTRAITS[setup.me] + '" alt="">' : (SIGILS[setup.me] || '\u2726');
   function stat(b, label) { return '<div class="stat"><b>' + b + '</b><span>' + label + '</span></div>'; }
-  return '<div class="overlay"><div class="bigcard sheet' + pi() + '" style="max-width:430px;width:94%">' +
+  return '<div class="overlay" onclick="profileOpen=false;render()"><div class="bigcard sheet' + pi() + '" style="max-width:430px;width:94%" onclick="event.stopPropagation()">' +
     '<div style="display:flex;gap:12px;align-items:center"><div style="width:56px;height:56px;border-radius:50%;overflow:hidden;border:2px solid #d8b454;background:#241640;display:flex;align-items:center;justify-content:center;font-size:28px;color:#efe9ff;flex:0 0 auto">' + ava + '</div>' +
     '<div><div class="cname" style="text-align:left;margin:0">' + esc(profileName()) + '</div><div class="ctext" style="text-align:left">Local profile \u00B7 on this device \u00B7 Lv ' + lvl + '</div></div></div>' +
     '<label style="display:block;text-align:left;margin:10px 0 4px;color:#c4b6e8;font-size:12.5px">Your name</label><div style="display:flex;gap:8px"><input id="pnameInput" type="text" value="' + esc(profileName()) + '" onchange="setProfileName(this.value)" style="flex:1;box-sizing:border-box;padding:8px 10px;border-radius:8px;background:rgba(20,12,38,.8);border:1px solid rgba(177,140,255,.4);color:#efe9ff;font-size:16px"><button class="ghost" onclick="setProfileName(document.getElementById(\'pnameInput\') ? document.getElementById(\'pnameInput\').value : \'\')">Save name</button></div>' +
@@ -14362,7 +14390,7 @@ function profileHtml() {
     stat(lg.icon + ' ' + lg.name, 'LEAGUE') + stat(climbBest() + ' / ' + CLIMB_RUNGS.length, 'CLIMB BEST') + stat(stk >= 2 ? '\uD83D\uDD25 ' + stk : '0', 'WIN STREAK') +
     '</div>' +
     '<div class="ctext">\uD83D\uDCDA ' + colN + ' of the 466 originals recovered in the library \u00B7 \uD83D\uDDEF\uFE0F ' + decks + ' deck' + (decks === 1 ? '' : 's') + ' in your vault<br>This profile lives on this device \u2014 no account, no sign-in, nothing leaves the phone.</div>' +
-    '<div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap"><button class="ghost" onclick="profileOpen=false;settingsOpen=true;render()">\u2699\uFE0F Settings</button><button class="ghost" onclick="profileOpen=false;openIntro()">\uD83C\uDF93 How to Play</button><button class="ghost" onclick="profileOpen=false;openGlossary()">\uD83D\uDCD6 Glossary</button><button class="ghost" onclick="profileOpen=false;openGuide()">\uD83E\uDDED Guide</button></div>' +
+    '<div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap"><button class="ghost" onclick="profileOpen=false;settingsOpen=true;render()">\u2699\uFE0F Settings</button><button class="ghost" onclick="profileOpen=false;openGuide()">\uD83C\uDF93 How to Play</button><button class="ghost" onclick="profileOpen=false;openGlossary()">\uD83D\uDCD6 Glossary</button><button class="ghost" onclick="profileOpen=false;openGuide()">\uD83E\uDDED Guide</button></div>' +
     '<button class="ghost big" style="margin-top:12px" onclick="profileOpen=false;render()">Close</button></div></div>';
 }
 function pvpHtml() {

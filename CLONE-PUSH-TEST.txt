@@ -1,1 +1,0 @@
-Clone-push route test from Seed via SSH key - Sun Nov 29 2026. Removed in cleanup commit right after verification.

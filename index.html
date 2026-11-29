@@ -2101,6 +2101,91 @@
   .mybar-wrap { display:flex; align-items:flex-end; gap:6px; }
   .mybar-wrap .passive-emblem { position:relative; right:auto; top:auto; flex:none; width:40px; height:40px; margin:0 2px 8px 0; }
   .shell.stage .field .actions button { border:1px solid rgba(242,194,107,.45); }
+
+  /* M504 WAVE H: THE BLUEPRINT PAINT, EXTENDED TO THE MENU PAGES
+     (2026-11-29) - Collection, Decks + Builder, the Climb and the Match
+     Desk still wore the pre-M501 violet system while the hub and the
+     battlefield already spoke the blueprint language (M501 block above).
+     This block is PAINT ONLY, in the M501 palette and type: Night
+     #150F1F, Dusk #4B2B52, Stone #2A2030, Stone Edge #5B4A5E, Banner
+     #7A2E45, Ember #E8873A, Gold #F2C26B, Ivory #F0E6D2, Mist #B8ABA0;
+     Cinzel for display heads, Inter for UI text. Gold is reserved for
+     primary actions; Banner red for featured/danger moments. No layout,
+     size, seat, routing or handler changes - every rule below recolours
+     or re-fonts a shipped surface in place. Scoped to .fixedpage (the
+     menu/collection/builder root - the battlefield never wears it) and
+     the builder/collection sheets (.bbox / .sectionsheet / .filtersheet),
+     so the stage, its sheets and the card frames are untouched. */
+  .fixedpage { font-family:'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  /* page chrome: heads, record lines, back buttons */
+  .pagehead .pagetitle, .bheadrow .pagetitle { color:#F0E6D2; }
+  .pagehead .phrec { color:#B8ABA0; }
+  .fixedpage .backmini { background:linear-gradient(160deg, #2A2030, #1B1426); border:1px solid #5B4A5E; color:#F0E6D2; box-shadow:inset 0 1px 0 rgba(240,230,210,.07), 0 2px 6px rgba(0,0,0,.4); }
+  .fixedpage .record { color:#B8ABA0; }
+  .fixedpage .herodesc { color:#B8ABA0; }
+  .fixedpage label { color:#B8ABA0; }
+  /* panels: stone surfaces, Cinzel heads */
+  .menupage .panel, .fixedpage .panel { background:linear-gradient(168deg, #2A2030, #1B1426); border:1px solid #5B4A5E; box-shadow:0 8px 22px rgba(0,0,0,.5), inset 0 1px 0 rgba(240,230,210,.06); }
+  .fixedpage .panel h2 { font-family:'Cinzel', Georgia, 'Times New Roman', serif; color:#F0E6D2; letter-spacing:.03em; }
+  .menupage .panel p { color:#B8ABA0 !important; }
+  /* buttons: gold = primary (.big), stone = secondary (.ghost), Banner = danger */
+  .fixedpage button.big, .overlay .bbox button.big, .overlay .sectionsheet button.big, .overlay.filtersheet .box button.big { background:linear-gradient(180deg, #F2C26B, #E8873A); color:#2A1602; border:1px solid #ffe1a0; font-family:'Cinzel', Georgia, serif; letter-spacing:.05em; box-shadow:0 5px 14px rgba(232,135,58,.28), inset 0 1px 0 rgba(255,255,255,.5); }
+  .fixedpage button.ghost, .overlay .bbox button.ghost { background:rgba(21,15,31,.55); border:1px solid #5B4A5E; color:#F0E6D2; box-shadow:inset 0 1px 0 rgba(240,230,210,.05); }
+  .fixedpage button.danger { background:#7A2E45; border:1px solid #a34a63; color:#F0E6D2; }
+  .fixedpage button:disabled { background:#241A2E; color:#8D7F8A; border-color:#3D3042; box-shadow:none; }
+  /* form controls */
+  .fixedpage select, .overlay .bbox select { background:#1B1426; border:1px solid #5B4A5E; color:#F0E6D2; }
+  .filterrow input { background:rgba(21,15,31,.85) !important; border:1px solid #5B4A5E !important; color:#F0E6D2 !important; }
+  .overlay .bbox input, .overlay .bbox textarea { background:rgba(21,15,31,.85) !important; border:1px solid #5B4A5E !important; color:#F0E6D2 !important; }
+  .filterbtn { color:#F0E6D2; }
+  /* More page rows + stepped-flow detail band: stone cards */
+  .navrow { background:linear-gradient(168deg, #2A2030, #1B1426); border:1px solid #5B4A5E; box-shadow:inset 0 1px 0 rgba(240,230,210,.06), 0 3px 8px rgba(0,0,0,.4); }
+  .navrow .tt { color:#F0E6D2; } .navrow .ts { color:#B8ABA0; } .navrow .marrow { color:#F2C26B; }
+  .stepdetail { background:linear-gradient(168deg, #2A2030, #1B1426); border:1px solid #5B4A5E; box-shadow:inset 0 1px 0 rgba(240,230,210,.06); }
+  .stepdetail .sdava { border-color:#F2C26B; background:#150F1F; }
+  .stepdetail .sdname { color:#F0E6D2; } .stepdetail .sdsub { color:#B8ABA0; } .stepdetail .sdblurb { color:#D9CFBF; }
+  .stepdot { color:#B8ABA0; } .stepdot.on { color:#F2C26B; }
+  .herochip { border:1px solid #5B4A5E; background:rgba(21,15,31,.6); color:#D9CFBF; }
+  .herochip.sel { border-color:#F2C26B; box-shadow:0 0 0 2px rgba(242,194,107,.5), 0 4px 14px rgba(0,0,0,.5); color:#F2C26B; }
+  /* the Climb: stone rung chips; a cleared rung wears the Ember edge */
+  .climbline { color:#B8ABA0; }
+  .rung { color:#D9CFBF; border:1px solid #5B4A5E; background:rgba(21,15,31,.55); }
+  .rung.done { color:#F0E6D2; border-color:#E8873A; background:rgba(122,46,69,.35); }
+  .parkrow span { color:#B8ABA0 !important; }
+  /* Decks page art frame */
+  .decksart { border:1px solid #5B4A5E; }
+  /* Collection: Cinzel head, stone filter bar, Cinzel group labels */
+  .colltitle { font-family:'Cinzel', Georgia, 'Times New Roman', serif; color:#F0E6D2; letter-spacing:.03em; }
+  .collsub { color:#B8ABA0; }
+  .collbar { background:rgba(21,15,31,.93); border-bottom:1px solid #5B4A5E; }
+  .collabel { font-family:'Cinzel', Georgia, 'Times New Roman', serif; color:#F2C26B; }
+  /* Builder: status line, view toggle, rows, curve */
+  .bstatus { color:#B8ABA0; } .bstatus b { color:#F0E6D2; }
+  .vtog { border:1px solid #5B4A5E; background:rgba(21,15,31,.55); color:#B8ABA0; }
+  .vtog.on { color:#2A1602; border-color:#ffe1a0; background:linear-gradient(180deg, #F2C26B, #E8873A); font-weight:700; }
+  .brow { border:1px solid #5B4A5E; background:rgba(21,15,31,.5); }
+  .brow:hover { border-color:#8A7186; background:rgba(42,32,48,.65); }
+  .brow:active { border-color:#8A7186; background:rgba(42,32,48,.75); }
+  .brow .bname { color:#F0E6D2; } .brow .btext { color:#B8ABA0; } .brow .bcount { color:#F2C26B; }
+  .brow .bcost { background:radial-gradient(circle at 34% 24%, #F7DC8D, #E8873A 58%, #7A2E45 105%); color:#2A1602; }
+  .brow button { background:linear-gradient(180deg, #3A2C40, #2A2030); color:#F2C26B; border:1px solid #5B4A5E; }
+  .brow button.ghost { background:transparent; color:#B8ABA0; }
+  .bnote { color:#E8A0B4; }
+  #builderPool h3 { color:#F2C26B !important; font-family:'Cinzel', Georgia, serif; }
+  .cbar i { background:linear-gradient(180deg, #F2C26B, #E8873A); } .cbar em { color:#B8ABA0; }
+  .berr { color:#FFB3C1; } .bok { color:#F2C26B; }
+  /* builder + collection sheets wear the same stone */
+  .overlay .box.bbox, .overlay .box.sectionsheet, .overlay.filtersheet .box { background:linear-gradient(168deg, #2A2030, #1B1426); border:1.5px solid #5B4A5E; color:#F0E6D2; box-shadow:0 14px 44px rgba(0,0,0,.7), inset 0 1px 0 rgba(240,230,210,.07); }
+  .overlay .bbox h2, .overlay .sectionsheet h2, .overlay.filtersheet .box h2 { font-family:'Cinzel', Georgia, 'Times New Roman', serif; color:#F0E6D2; }
+  .overlay .bbox label { color:#B8ABA0; }
+  /* M504 WAVE H (amendment, from the before/after stills): the versus
+     strip's cards wore the theme lavender on the desk; the collection
+     title wraps at Cinzel's width, so it takes 13.5px to hold its
+     shipped one-line seat; the builder's why-not note rose softens. */
+  .vcard { border-color:#5B4A5E; background:#150F1F; }
+  .vcard .vname { color:#F0E6D2; } .vcard .vrole { color:#B8ABA0; }
+  .colltitle { font-size:13.5px; letter-spacing:.01em; }
+  .bnote { color:#D89AAE; }
 </style>
 </head>
 <body>
@@ -4751,20 +4836,20 @@ class Game {
           const pool = Object.keys(CARDS).filter((id) => { const cd = CARDS[id]; return !cd.generatedOnly && (schoolsOf(cd).includes('ember') || schoolsOf(cd).includes('tides')); });
           if (pool.length) this.addToHand(i, makeInstance(this.rng.pick(pool), null), srcName);
           this.hurtHero(foe.idx, 3, i); foe.tookDamageThisTurn = true;
-          this.log.push(`${srcName}'s Telekinetic Ray: a card crackles into ${p.name}'s hand and ${foe.name} suffers 3`);
+          this.log.push(`${srcName}'s Telekinetic Ray: a card crackles into ${p.hero.name}'s hand and ${foe.hero.name} suffers 3`); // M504: hero.name — player objects carry no .name (the log read "undefined's hand")
         } else if (ray === 'paralyzing') {
           let bestT = null;
           for (const c of foe.board) if (!bestT || powerOf(c) > powerOf(bestT) || (powerOf(c) === powerOf(bestT) && healthOf(c) > healthOf(bestT))) bestT = c;
           if (bestT) {
             foe.board = foe.board.filter((c) => c !== bestT);
             bestT.damage = 0; bestT.discount = 0;
-            foe.hand.push(bestT); if (foe.hero.passive === 'weave' && this.didNotStart(bestT, foe.idx)) this.plantNightmares(foe.idx); // M187 audit: the ray's return is a hand-entry for its owner
-            this.log.push(`${srcName}'s Paralyzing Ray: ${def(bestT).name} returns to ${foe.name}'s hand`);
+            this.addToHand(foe.idx, bestT); // M504 (Wave I soak break, seed 534164): the return rides addToHand, the ONLY way cards enter a hand — the direct push bypassed the hand cap of 10 (a full foe hand reached 11). addToHand's cap law sends the overflow to the graveyard, exactly as the generic bounce effect's ride does, and its weave plant is the same didNotStart call the M187 audit inlined at the old push site.
+            this.log.push(foe.hand.includes(bestT) ? `${srcName}'s Paralyzing Ray: ${def(bestT).name} returns to ${foe.hero.name}'s hand` : `${srcName}'s Paralyzing Ray: ${foe.hero.name}'s hand is full \u2014 ${def(bestT).name} falls to the graveyard`);
           } else this.log.push(`${srcName}'s Paralyzing Ray finds no creature`);
         } else if (ray === 'charm') {
           if (p.hand.length) { const c = this.rng.pick(p.hand); c.discount = (c.discount || 0) + 2; }
           if (foe.hand.length) { const c2 = this.rng.pick(foe.hand); c2.discount = (c2.discount || 0) - 2; }
-          this.log.push(`${srcName}'s Charm Ray: one of ${p.name}'s cards cheapens, one of ${foe.name}'s grows dear`);
+          this.log.push(`${srcName}'s Charm Ray: one of ${p.hero.name}'s cards cheapens, one of ${foe.hero.name}'s grows dear`); // M504: hero.name, as above
         } else {
           let stolen = 0;
           for (const c of foe.board) if (powerOf(c) > 0) { c.permPower -= 1; stolen++; }

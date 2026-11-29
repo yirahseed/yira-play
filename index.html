@@ -964,7 +964,7 @@
   /* M159: NON-CARD overlay panels (profile, PvP gates, prompts) wear their own
      dark-glass identity — not the bronze card frame. Card-flavoured content
      (.ctext parchment inside .sheet) stays card-flavoured on purpose. */
-  .bigcard.sheet { background:linear-gradient(168deg, rgba(26,19,44,.97), rgba(15,11,28,.97)); border:1.5px solid rgba(216,180,84,.5); border-radius:18px; box-shadow:0 14px 44px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.08); padding:20px 18px; text-align:center; max-height:88vh; } /* M213: a sheet taller than a landscape viewport (profile 463px, a full picker ~640px vs 402px) now scrolls internally like the filter sheets — its top can no longer park off-screen */
+  .bigcard.sheet { background:linear-gradient(168deg, rgba(26,19,44,.97), rgba(15,11,28,.97)); border:1.5px solid rgba(216,180,84,.5); border-radius:18px; box-shadow:0 14px 44px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.08); padding:20px 18px; text-align:center; max-height:88vh; overflow-y:auto; overscroll-behavior:contain; } /* M502 (Wave A census): the max-height cap shipped at M213 without the overflow property its comment promised - on a short landscape screen the sheet's lower buttons (Guide, Close) clipped past the glass with no way to reach them; the box now scrolls internally as M213 intended */ /* M213: a sheet taller than a landscape viewport (profile 463px, a full picker ~640px vs 402px) now scrolls internally like the filter sheets — its top can no longer park off-screen */
   .bigcard.sheet .cname { background:none; background-image:none; background-color:transparent; color:#e9d8a6; text-shadow:none; box-shadow:none; padding:0; font-size:20px; white-space:normal; clip-path:none; filter:none; } /* M213: clip-path/filter also reset — the base nameplate's pointed-end clip was slicing the first glyphs of the left-aligned profile name */
   .bigcard.sheet .ctext { background:none; background-image:none; color:#cfc2ee; box-shadow:none; padding:0; }
 
@@ -2080,6 +2080,8 @@
     .hubtiles .tile .ts { display:none; }
     .playpill { width:auto; padding:10px 30px; font-size:17px; }
     .playbanner { min-height:0; }
+    .playbanner .pbart { background-position:50% 30% !important; } /* M502 (Wave A): landscape only — the showcase focal (15%) put the cover band on the hood crown; 30% seats it on the face. Portrait keeps the shipped focal. */
+    .shell.stage .board { scrollbar-width:none; } .shell.stage .board::-webkit-scrollbar { display:none; } /* M502 (Wave A): the boards' only overflow is stagger-ghost paint (measured: ghost emblems reach 6-7px past the 76px row mid-animation), which computes overflow-y:auto and painted white classic scrollbar tracks beside both boards. overflow-y:hidden would clip that paint, so the tracks are suppressed instead - nothing clipped, nothing scrollable lost (boards never scroll by design) */
     .playbanner .pbhero { font-size:22px; bottom:22px; }
     .hubplaque { padding:5px 8px; }
     .hubplaque .pava { width:38px; height:38px; }
@@ -4209,7 +4211,7 @@ class Game {
           this.cleanupDeaths();
         } else stillArmed.push(trap);
       }
-      foeP.traps = stillArmed;
+      foeP.traps = this.armedRemainder(foeP, stillArmed); // M502 (D1): drop any trap a counter war spent mid-dispatch
     }
     foeP.hurtBy = [];
     // Raise the Guard family (M73): the foe's foeEndSummon traps fire at the
@@ -4226,7 +4228,7 @@ class Game {
           this.resolveEffect(foeP.idx, def(trap).effect, trap, null);
         } else stillArmed2.push(trap);
       }
-      foeP.traps = stillArmed2;
+      foeP.traps = this.armedRemainder(foeP, stillArmed2); // M502 (D1): same rebuild guard
     }
     // M50 (The Thirteenth Hour, verified): at the end of your opponent's
     // next turn, if they have exactly 13 life, they lose the game.
@@ -4553,6 +4555,20 @@ class Game {
     this.log.push(`${def(counter).name} counters the activation of ${def(trap).name}`);
     return true;
   }
+  // M502 (D1, seed 942294): the trap dispatches that rebuild a player's
+  // trap list from a collected remainder (endTurn's Vindictive and
+  // foeEndSummon dispatches, fireDefenseTraps) iterate while activations
+  // pass the counter gate — and a counter war RECURSES across both trap
+  // lists, splicing a trap the dispatch already collected straight to its
+  // owner's graveyard (consumeCounteredTrap). Rebuilding from the raw
+  // collection resurrected that trap: one instance dual-zoned in the
+  // graveyard AND the armed traps, still able to arm/trigger after being
+  // countered. Locked rule: countered = negated. The remainder therefore
+  // keeps only traps still present in the live list and not in the
+  // graveyard at rebuild time.
+  armedRemainder(p, collected) {
+    return collected.filter((t) => p.traps.includes(t) && !p.graveyard.includes(t));
+  }
   // A trap whose activation was countered: consumed to its owner's
   // graveyard without ever triggering, and its reserved mana stays spent —
   // the reservation moves into manaSpent, so it does not free up this turn.
@@ -4696,7 +4712,7 @@ class Game {
         if (target) { target.damage = 999; this.log.push(`${def(trap).name} glares down ${def(target).name}`); }
       } else stillArmed.push(trap);
     }
-    defender.traps = stillArmed;
+    defender.traps = this.armedRemainder(defender, stillArmed); // M502 (D1): same rebuild guard
     this.cleanupDeaths();
   }
 
@@ -5276,8 +5292,15 @@ class Game {
         const n = p.board.length;
         for (const c of p.board) c.damage = 999;
         this.cleanupDeaths();
-        for (let k = 0; k < n; k++) this.summonToken(p, 'ash_dragon');
-        if (n) this.log.push(`${p.hero.name}'s host burns away — ${n} Ash Dragon(s) rise`);
+        // M502 (D2, seed 942364): the replacement loop summoned all n
+        // dragons unchecked — but cleanupDeaths can refill the field
+        // first (Relentless rises), so a 5-host burn left a 9-creature
+        // board against the locked 5-cap. Dragons rise only into free
+        // slots, exactly like every sibling summon path; the log counts
+        // the dragons that actually rose.
+        let risen = 0;
+        for (let k = 0; k < n && p.board.length < 5; k++) { this.summonToken(p, 'ash_dragon'); risen++; }
+        if (n) this.log.push(`${p.hero.name}'s host burns away — ${risen} Ash Dragon(s) rise`);
         break;
       }
       case 'draftCreatureUpgrade': { // M234 RECONCILED (2026-11-12): Animal Arrow's patch-final text (official v1.03.00) is 'draft a creature and give it a random upgrade' \u2014 the creature now rides offerDraft (pick 1 of 3, Jesse's draft law) instead of the old silent rng pick, and the upgrade is a random Essence from the verified pool instead of the invented +1/+1 / +0/+3 / discount set this case used to deal in secret. The pre-patch face (draw from your deck, draft an upgrade) is superseded on both halves \u2014 the trace is in SPRINT M234.

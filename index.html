@@ -8,6 +8,9 @@
 <meta name="theme-color" content="#17102b">
 <link rel="apple-touch-icon" href="yira-icon-180.png">
 <link rel="icon" type="image/png" href="yira-icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
   /* Skins: the whole palette runs on variables; data-theme on <html> swaps them. */
   :root { --bgA:#2b2145; --bgB:#171226; --bgC:#0e0a18; --accent:#6d4fc2; --accentHover:#7f61d4;
@@ -2023,6 +2026,79 @@
   .pilestack i { box-shadow:inset 0 0 0 2px rgba(16,8,36,.7), inset 0 0 0 2.5px rgba(233,201,138,.30); }
   .emblem-pow, .emblem-hp { border-width:1px; }
   .field .actions button { padding:9px 13px; font-size:13px; }
+
+  /* M501: THE BLUEPRINT LAYOUT (Claude Design boards, 2026-11-29) - the
+     hub rebuilt as top bar / featured hero / stone tablets / gold PLAY,
+     and the battlefield's corner clusters tucked to the blueprint's
+     read. Palette: Night #150F1F, Dusk #4B2B52, Stone #2A2030, Stone
+     Edge #5B4A5E, Banner #7A2E45, Ember #E8873A, Gold #F2C26B, Ivory
+     #F0E6D2, Mist #B8ABA0. Display type Cinzel, UI type Inter (local
+     fallbacks named in every stack). CSS + hub markup only - no
+     mechanics, no card art moved, no school colours touched. */
+  .hubpage { display:flex; flex-direction:column; flex:1; min-height:0; gap:10px; font-family:'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  .hubtop { display:flex; align-items:flex-start; gap:8px; }
+  .hubplaque { display:flex; align-items:center; gap:10px; flex:1; min-width:0; text-align:left; font:inherit; cursor:pointer; color:#F0E6D2; background:linear-gradient(160deg, #2A2030, #1B1426); border:1px solid #5B4A5E; border-radius:12px; padding:7px 10px; box-shadow:0 3px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(240,230,210,.07); }
+  .hubplaque:active { transform:scale(.99); }
+  .hubplaque .pava { width:46px; height:46px; border-radius:50%; overflow:hidden; border:2px solid #F2C26B; flex:0 0 auto; background:#241640; display:flex; align-items:center; justify-content:center; font-size:24px; color:#efe9ff; }
+  .hubplaque .pava img { width:100%; height:100%; object-fit:cover; }
+  .hubplaque .pwho { flex:1; min-width:0; display:block; }
+  .hubplaque .pname { display:block; font-size:15.5px; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hubplaque .pchip { font-size:9px; font-weight:800; letter-spacing:.12em; color:#2A1602; background:#F2C26B; border-radius:4px; padding:1px 5px; vertical-align:2px; }
+  .hubplaque .psub { display:flex; flex-wrap:wrap; column-gap:8px; row-gap:0; font-size:11.5px; color:#B8ABA0; margin-top:1px; }
+  .hubplaque .pseg { white-space:nowrap; }
+  .hubplaque .pseg.plv { color:#F2C26B; font-weight:800; }
+  .hubplaque .xpbar { display:block; height:5px; background:rgba(240,230,210,.14); border-radius:3px; margin-top:5px; overflow:hidden; }
+  .hubplaque .xpbar i { display:block; height:100%; background:linear-gradient(90deg, #E8873A, #F2C26B); border-radius:3px; }
+  .hubside { display:flex; align-items:center; gap:6px; padding-top:4px; flex:none; }
+  .curchip { display:flex; align-items:center; gap:5px; background:rgba(21,15,31,.82); border:1px solid #5B4A5E; border-radius:999px; padding:5px 10px 5px 7px; font-weight:800; color:#F0E6D2; font-size:13.5px; }
+  .curchip .cur-ico { font-size:13px; line-height:1; }
+  .curchip .cur-ico.gem { color:#7fd4ff; text-shadow:0 0 6px rgba(127,212,255,.7); font-size:11px; }
+  .gearbtn { width:38px; height:38px; border-radius:50%; background:linear-gradient(160deg, #2A2030, #1B1426); border:1px solid #5B4A5E; color:#F0E6D2; font-size:16px; cursor:pointer; padding:0; line-height:1; }
+  .playbanner { position:relative; display:block; width:100%; flex:1; height:auto; min-height:132px; margin:0; padding:0; border-radius:16px; overflow:hidden; border:1px solid #5B4A5E; background:#150F1F; cursor:pointer; font:inherit; text-align:left; box-shadow:0 8px 22px rgba(0,0,0,.5); }
+  .playbanner .pbart { position:absolute; inset:0; background-size:cover; background-repeat:no-repeat; }
+  .playbanner .pbshade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(21,15,31,.02) 42%, rgba(21,15,31,.88) 90%), linear-gradient(100deg, rgba(21,15,31,.5), rgba(21,15,31,0) 55%); }
+  .playbanner .pbcore { position:absolute; inset:0; display:block; padding:0; height:auto; }
+  .playbanner .pbkick { position:absolute; top:10px; left:0; background:#7A2E45; color:#F0E6D2; font-size:10.5px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; padding:4px 14px 4px 10px; clip-path:polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+  .playbanner .pbhero { position:absolute; left:14px; bottom:25px; font-family:'Cinzel', Georgia, 'Times New Roman', serif; font-weight:700; font-size:29px; letter-spacing:.02em; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.75); }
+  .playbanner .pbsub { position:absolute; left:14px; bottom:8px; font-size:11.5px; color:#B8ABA0; text-shadow:0 1px 4px rgba(0,0,0,.8); }
+  .hubbottom { display:flex; flex-direction:column; gap:9px; }
+  .hubtiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin:0; }
+  .hubtiles .tile { text-align:center; background:linear-gradient(180deg, #2A2030, #1E1729); border:1px solid #5B4A5E; border-top:3px solid #5B4A5E; border-radius:10px; padding:9px 5px 8px; color:#F0E6D2; box-shadow:inset 0 1px 0 rgba(240,230,210,.06), 0 3px 8px rgba(0,0,0,.4); }
+  .hubtiles .tile .tico { font-size:20px; line-height:1.1; }
+  .hubtiles .tile .tt { font-family:'Cinzel', Georgia, serif; text-transform:uppercase; letter-spacing:.07em; font-size:12px; font-weight:700; margin-top:4px; color:#F0E6D2; }
+  .hubtiles .tile .ts { font-size:9.5px; color:#B8ABA0; margin-top:2px; line-height:1.3; }
+  .playpill { font-family:'Cinzel', Georgia, serif; text-transform:uppercase; letter-spacing:.14em; font-size:19px; font-weight:700; color:#2A1602; background:linear-gradient(180deg, #F2C26B, #E8873A); border:1px solid #ffe1a0; border-radius:999px; padding:12px 20px; width:100%; cursor:pointer; box-shadow:0 6px 18px rgba(232,135,58,.35), inset 0 1px 0 rgba(255,255,255,.5); }
+  .playpill:active { transform:scale(.99); }
+  h1.logo, .pagetitle { font-family:'Cinzel', Georgia, 'Times New Roman', serif; }
+  @media (orientation: landscape) and (max-height: 540px) {
+    .hubpage { gap:7px; }
+    .hubbottom { flex-direction:row; align-items:stretch; }
+    .hubtiles { flex:1; grid-template-columns:repeat(5, 1fr); }
+    .hubtiles .tile { padding:7px 3px 6px; }
+    .hubtiles .tile .tico { font-size:16px; }
+    .hubtiles .tile .tt { font-size:10.5px; }
+    .hubtiles .tile .ts { display:none; }
+    .playpill { width:auto; padding:10px 30px; font-size:17px; }
+    .playbanner { min-height:0; }
+    .playbanner .pbhero { font-size:22px; bottom:22px; }
+    .hubplaque { padding:5px 8px; }
+    .hubplaque .pava { width:38px; height:38px; }
+  }
+  /* the corner clusters tuck in: bars shrink to their cluster, the life
+     gem folds to the frame's bottom centre, pips slim, piles compact,
+     and the hero-power emblem sits beside your bust (its markup moved
+     into .mybar-wrap with it). */
+  .shell.stage .herobar { padding:2px 4px; gap:6px; }
+  .shell.stage .herobar.foe { align-self:flex-end; width:auto; max-width:94%; }
+  .shell.stage .hcluster { width:68px; }
+  .shell.stage .hcluster .portrait { width:54px; height:54px; }
+  .shell.stage .hcluster .hname { max-width:68px; }
+  .hcluster .life { left:50%; right:auto; transform:translateX(-50%); bottom:-10px; font-size:12.5px; padding:8px 7px 10px; }
+  .gems-col i { width:6px; height:6px; }
+  .shell.stage .pilechip { padding:3px 7px 3px 5px; font-size:12px; }
+  .mybar-wrap { display:flex; align-items:flex-end; gap:6px; }
+  .mybar-wrap .passive-emblem { position:relative; right:auto; top:auto; flex:none; width:40px; height:40px; margin:0 2px 8px 0; }
+  .shell.stage .field .actions button { border:1px solid rgba(242,194,107,.45); }
 </style>
 </head>
 <body>
@@ -8987,6 +9063,11 @@ function heroBarHtml(p, isMe) {
      the variable had been computed-and-dropped ever since.) */
   var nmN = nightmaresIn(p.deck);
   var pileChip = '<button class="pilechip" id="pile-' + p.idx + '" onclick="event.stopPropagation();' + (isMe ? 'showDeck(' + p.idx + ')' : 'showHero(' + p.idx + ')') + '" title="' + esc(p.hero.name) + '\u2019s deck \u2014 tap to inspect"><span class="pilestack"><i></i><i></i><i></i></span><span class="pilecount">\uD83C\uDCC2 ' + p.deck.length + '</span>' + (nmN ? '<span class="pilnm">\uD83C\uDF11' + nmN + '</span>' : '') + '</button>';
+  /* M501: the graveyard stands as its own small numbered pile beside
+     the deck chip (blueprint piles) - the same showGraveyard door the
+     hero profile has always carried, now at the bar. The deck chip
+     keeps the #pile-<idx> id alone: the FX still anchor to it. */
+  var graveChip = '<button class="pilechip gravechip" onclick="event.stopPropagation();showGraveyard(' + p.idx + ')" title="' + esc(p.hero.name) + '\u2019s graveyard \u2014 tap to inspect" aria-label="' + esc(p.hero.name) + '\u2019s graveyard, ' + p.graveyard.length + ' cards">\uD83E\uDEA6 ' + p.graveyard.length + '</button>';
   var maxLife = (p.hero && p.hero.life) || p.life || 1;
   var lifeFrac = Math.max(0, Math.min(1, p.life / maxLife));
   var ringCol = lifeFrac > 0.5 ? '#7dc95e' : (lifeFrac > 0.25 ? '#e8b93e' : '#e5534b');
@@ -9000,7 +9081,7 @@ function heroBarHtml(p, isMe) {
     '<div class="hname" style="font-size:' + Math.max(8, Math.min(11, Math.floor(920 / Math.max(10, p.hero.name.length + 2)) / 10)) + 'px;white-space:nowrap">' + (SIGILS[p.heroId] || '') + ' ' + esc(p.hero.name) + (!isMe && typeof mode !== 'undefined' && mode === 'aiTurn' ? ' <span class="thinkdots"><i>.</i><i>.</i><i>.</i></span>' : '') + ghost + '</div></div>' + speechHtml(p) +
     '<div class="gems-wrap"><div class="gems-col' + (popNow ? ' mana-pop' : '') + '" title="Mana — lit gems are ready, pink gems are held for armed traps">' + held + gpips + '<b>' + avail + '/' + p.maxMana + '</b>' + '</div>' +
     (isMe ? stanceMiniHtml(p) : '') + '</div>' +
-    pileChip + '<div class="spacer"></div>' + gems +
+    pileChip + graveChip + '<div class="spacer"></div>' + gems +
     '</div>';
 }
 /* M27.1: the stance lives in the hero panel as a small emblem — it no
@@ -9841,7 +9922,7 @@ function renderBody() {
   if (me.hero.passive === 'unbridled') { var smP = me.summonCount || 0; if (peTrack.sumRaw != null && smP > peTrack.sumRaw && smP % 5 === 0) peTrack.popUntil = Date.now() + 700; peTrack.sumRaw = smP; } // M268: the War Boar crossing pops
   if (me.hero.passive === 'freeSpirit') { if (peTrack.spiritThr != null && me.spiritThreshold > peTrack.spiritThr) peTrack.popUntil = Date.now() + 700; peTrack.spiritThr = me.spiritThreshold; } // M268: the spirit-threshold rise pops, mirroring the mission branch
   if (peTrack.popUntil && Date.now() < peTrack.popUntil) pePopCls = ' pe-pop';
-  html += '<div class="passive-emblem' + (me.hero.passive === 'weave' ? ' pe-weave' : '') + pePopCls + '" onclick="showPassive(' + humanIdx + ')" title="' + esc(me.hero.name) + ' — hero power (tap to read)">' + (SIGILS[me.heroId] || '✦') + (me.hero.passive === 'weave' ? '<span class="pe-count">' + nightmaresIn(foe.deck) + '</span>' : '') + (me.hero.passive === 'trapDraw' ? '<span class="pe-count">' + (me.trapsArmedCount % 3) + '/3</span>' : '') + (me.hero.passive === 'unbridled' ? '<span class="pe-count">' + (me.summonCount % 5) + '/5</span>' : '') + (me.hero.passive === 'freeSpiritMissions' ? '<span class="pe-count">' + me.missionProgress + '/' + me.missionThreshold + '</span>' : '') + (me.hero.passive === 'freeSpirit' ? '<span class="pe-count">' + me.damageDealtThisTurn + '/' + me.spiritThreshold + '</span>' : '') + (me.hero.passive === 'stormConduit' ? '<span class="pe-count">' + ((me.spellsCastThisTurn || 0) % 3) + '/3</span>' : '') + '</div>';
+  var peHtml = '<div class="passive-emblem' + (me.hero.passive === 'weave' ? ' pe-weave' : '') + pePopCls + '" onclick="showPassive(' + humanIdx + ')" title="' + esc(me.hero.name) + ' — hero power (tap to read)">' + (SIGILS[me.heroId] || '✦') + (me.hero.passive === 'weave' ? '<span class="pe-count">' + nightmaresIn(foe.deck) + '</span>' : '') + (me.hero.passive === 'trapDraw' ? '<span class="pe-count">' + (me.trapsArmedCount % 3) + '/3</span>' : '') + (me.hero.passive === 'unbridled' ? '<span class="pe-count">' + (me.summonCount % 5) + '/5</span>' : '') + (me.hero.passive === 'freeSpiritMissions' ? '<span class="pe-count">' + me.missionProgress + '/' + me.missionThreshold + '</span>' : '') + (me.hero.passive === 'freeSpirit' ? '<span class="pe-count">' + me.damageDealtThisTurn + '/' + me.spiritThreshold + '</span>' : '') + (me.hero.passive === 'stormConduit' ? '<span class="pe-count">' + ((me.spellsCastThisTurn || 0) % 3) + '/3</span>' : '') + '</div>';
   // M234 (Nurture): the roster's first ACTIVATED hero power gets a
   // first-class door \u2014 a stored-Essence chip while one waits, and the
   // activation button while she can pay for it on her own turn.
@@ -9851,7 +9932,7 @@ function renderBody() {
     else if (mode === 'main' && G.active === humanIdx && me.heroPowerTurn !== G.turnNumber && G.availableMana(me) >= 1) html += '<button class="nurture-btn" onclick="activateNurture()" title="Nurture: spend 1 mana to store a random upgrade \u2014 the next creature you summon receives it">\uD83C\uDF3F Nurture \u00B7 1 mana</button>';
   }
   html += '</div>';
-  html += '<div class="mybar-wrap">' + heroBarHtml(me, true) + '</div>';
+  html += '<div class="mybar-wrap">' + heroBarHtml(me, true) + peHtml + '</div>'; // M501: the hero-power emblem rides beside your bust cluster (its blueprint seat), out of the field's right edge
   html += msg ? '<div class="msg">' + esc(msg) + '</div>' : '';
   /* M74 (Jesse, from the original's portrait footage): no pile strips on
      the bars — deck/hand/grave counts live behind the portrait tap, and
@@ -14108,14 +14189,21 @@ function guideHtml() {
     (last ? '<button class="big" style="flex:2" onclick="guideOpen=false;render()">Done \u2713</button>' : '<button class="big" style="flex:2" onclick="guideStep++;render()">Next \u2192</button>') + '</div>' +
     '<button class="ghost" style="width:100%;margin-top:8px;font-size:12.5px;opacity:.8" onclick="guideOpen=false;render()">Close</button></div></div>';
 }
+/* M501 (2026-11-29): THE FEATURED HERO - the blueprint hub's centre
+   presentation: the hero's own portrait art full-bleed (the art does
+   not move; the scrim and type ride over it), a Banner-red FEATURED
+   ribbon, the hero's name in display type, and a quiet line of school,
+   life and the deck they pilot. The whole banner is the door to the
+   match desk (hubShow('play')); the one-tap quick start the old banner
+   carried now lives on the hub's gold PLAY pill (startMatch itself). */
 function playBannerHtml() {
   var p = (typeof PORTRAITS !== 'undefined' && PORTRAITS[setup.me]) ? PORTRAITS[setup.me] : '';
   var pos = (typeof PORTRAIT_POS !== 'undefined' && PORTRAIT_POS[setup.me] || ['50% 15%', '50% 15%'])[1];
-  return '<div class="playbanner">' + (p ? '<div class="pbart" style="background-image:url(' + p + ');background-position:' + pos + '"></div>' : '') + '<div class="pbshade"></div>' +
-    '<div class="pbcore"><div class="pbkick">\u2694\uFE0F QUICK MATCH</div>' +
-    '<div class="pbhero">' + (SIGILS[setup.me] || '') + ' ' + esc(HEROES[setup.me].name) + '</div>' +
-    '<div class="pbsub">vs ' + esc(HEROES[setup.foe].name) + ' \u00B7 ' + (setup.seat === 'first' ? 'you lead' : 'enemy leads') + ' \u00B7 \uD83C\uDCCF ' + esc(fightingDeckLabel(setup.me)) + '</div>' +
-    '<button class="big pbplay" onclick="startMatch()">\u25B6 PLAY</button></div></div>';
+  var schools = (HERO_SCHOOLS[setup.me] || []).map(function (sc) { return SCHOOL_META[sc].icon + ' ' + SCHOOL_META[sc].name; }).join(' + ');
+  return '<button class="playbanner" onclick="hubShow(\'play\')" aria-label="Featured hero - open the match desk">' + (p ? '<span class="pbart" style="background-image:url(' + p + ');background-position:' + pos + '"></span>' : '') + '<span class="pbshade"></span>' +
+    '<span class="pbcore"><span class="pbkick">Featured hero</span>' +
+    '<span class="pbhero">' + esc(HEROES[setup.me].name) + '</span>' +
+    '<span class="pbsub">' + schools + ' \u00B7 ' + HEROES[setup.me].life + ' life \u00B7 piloting \u201C' + esc(fightingDeckLabel(setup.me)) + '\u201D</span></span></button>';
 }
 function settingsHtml() {
   return '<div class="overlay" onclick="settingsOpen=false;render()"><div class="box setbox' + pi() + '" style="max-width:400px" onclick="event.stopPropagation()"><h2 style="text-align:center">\u2699\uFE0F Settings</h2>' +
@@ -14146,15 +14234,29 @@ function hubTile(ico, t, sub, onclick, locked) {
    M293: hubHtml is the PROFILE BAR only — the destination tiles moved
    into renderMenu's dashboard composition (the bar, the Quick Match
    banner, the 2x2 grid, the More row), where the fixed page owns them. */
+/* M501 (2026-11-29): THE BLUEPRINT TOP BAR - the Claude Design hub's
+   plaque + currency chips + gear, carrying the same live values the
+   M115 profile bar carried (name, league, record, streak, level + XP).
+   Plaque and gear both open the account area (the profile sheet), and
+   Settings lives inside it (profileHtml carries the doors). The coin
+   chip reads total wins, the diamond chip the Climb best - the two
+   honest numbers this game tracks; there is no currency system and
+   none is faked. */
 function hubHtml(rec) {
   var lg = leagueOf(rec.w); var stk = 0; try { stk = (JSON.parse(localStorage.getItem('yira_streak') || '{"c":0}').c) || 0; } catch (e) {}
   var ava = (typeof PORTRAITS !== 'undefined' && PORTRAITS[setup.me]) ? '<img src="' + PORTRAITS[setup.me] + '" alt="">' : (SIGILS[setup.me] || '\u2726');
   var lvl = 1 + Math.floor(rec.w / 5);
-  return '<div class="profilebar"><div class="pava">' + ava + '</div><div class="pwho">' +
-    '<div class="pname">' + esc(profileName()) + ' <span style="font-size:10.5px;color:#ffd166;border:1px solid rgba(255,209,102,.5);border-radius:6px;padding:1px 6px;vertical-align:2px;letter-spacing:.05em">LOCAL</span></div>' +
-    '<div class="psub"><span class="pseg">' + lg.icon + ' ' + lg.name + ' League</span><span class="pdot"> \u00B7 </span><span class="pseg">' + rec.w + 'W\u2013' + rec.l + 'L</span>' + (stk >= 2 ? '<span class="pdot"> \u00B7 </span><span class="pseg">\uD83D\uDD25 ' + stk + ' streak</span>' : '') + '<span class="pdot"> \u00B7 </span><span class="pseg plv">Lv ' + lvl + '</span></div>' +
-    '<div class="xpbar"><i style="width:' + (rec.w % 5) * 20 + '%"></i></div></div>' +
-    '<button class="ghost profbtn" style="flex:0 0 auto" onclick="try{sfx(&quot;click&quot;)}catch(e){};profileOpen=true;render()">\uD83D\uDC64 Profile</button></div>';
+  return '<div class="hubtop">' +
+    '<button class="hubplaque" onclick="try{sfx(&quot;click&quot;)}catch(e){};profileOpen=true;render()" aria-label="Your account - profile, settings and guides">' +
+    '<span class="pava">' + ava + '</span><span class="pwho">' +
+    '<span class="pname">' + esc(profileName()) + ' <span class="pchip">LOCAL</span></span>' +
+    '<span class="psub"><span class="pseg">' + lg.icon + ' ' + lg.name + ' League</span><span class="pseg">' + rec.w + 'W\u2013' + rec.l + 'L</span>' + (stk >= 2 ? '<span class="pseg">\uD83D\uDD25 ' + stk + ' streak</span>' : '') + '<span class="pseg plv">Lv ' + lvl + '</span></span>' +
+    '<span class="xpbar"><i style="width:' + (rec.w % 5) * 20 + '%"></i></span></span></button>' +
+    '<div class="hubside">' +
+    '<span class="curchip" title="Total wins" aria-label="Total wins: ' + rec.w + '"><span class="cur-ico">\uD83E\uDE99</span>' + rec.w + '</span>' +
+    '<span class="curchip" title="Climb best - highest rung reached" aria-label="Climb best: rung ' + climbBest() + '"><span class="cur-ico gem">\u25C6</span>' + climbBest() + '</span>' +
+    '<button class="gearbtn hit" onclick="try{sfx(&quot;click&quot;)}catch(e){};profileOpen=true;render()" aria-label="Account and settings">\u2699</button>' +
+    '</div></div>';
 }
 /* M137: THE GLOSSARY — the inspect law has always said keyword
    explanations "live in the glossary"; until now there wasn't one. Every
@@ -14237,6 +14339,7 @@ function profileHtml() {
     stat(lg.icon + ' ' + lg.name, 'LEAGUE') + stat(climbBest() + ' / ' + CLIMB_RUNGS.length, 'CLIMB BEST') + stat(stk >= 2 ? '\uD83D\uDD25 ' + stk : '0', 'WIN STREAK') +
     '</div>' +
     '<div class="ctext">\uD83D\uDCDA ' + colN + ' of the 466 originals recovered in the library \u00B7 \uD83D\uDDEF\uFE0F ' + decks + ' deck' + (decks === 1 ? '' : 's') + ' in your vault<br>This profile lives on this device \u2014 no account, no sign-in, nothing leaves the phone.</div>' +
+    '<div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap"><button class="ghost" onclick="profileOpen=false;settingsOpen=true;render()">\u2699\uFE0F Settings</button><button class="ghost" onclick="profileOpen=false;openIntro()">\uD83C\uDF93 How to Play</button><button class="ghost" onclick="profileOpen=false;openGlossary()">\uD83D\uDCD6 Glossary</button><button class="ghost" onclick="profileOpen=false;openGuide()">\uD83E\uDDED Guide</button></div>' +
     '<button class="ghost big" style="margin-top:12px" onclick="profileOpen=false;render()">Close</button></div></div>';
 }
 function pvpHtml() {
@@ -14338,19 +14441,27 @@ function renderMenu() {
       (function () { var pk = climbParked(); if (!pk) return ''; var rr = CLIMB_RUNGS[pk - 1]; return '<div class="parkrow" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0"><button class="big" onclick="resumeClimb()">▶ Resume at rung ' + pk + ' — ' + esc(HEROES[rr.hero].name) + '</button><span style="font-size:12px;color:#a793d6">Your place is saved on this device.</span></div>'; })() +
       '<button class="' + (climbParked() ? 'ghost big' : 'big') + '" onclick="startClimb()">' + (climbParked() ? '↺ Start fresh at rung 1' : 'Start The Climb') + '</button>' +
       (climbBest() > 1 ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><span style="font-size:12px;color:#a793d6">Practice a cleared rung:</span>' + CLIMB_RUNGS.slice(0, climbBest()).map(function (r, i) { return '<button class="ghost hit" style="padding:5px 11px;font-size:12.5px" onclick="startClimbAt(' + (i + 1) + ')">↺ Rung ' + (i + 1) + '</button>'; }).join('') + '</div>' : '') + '</div>';
-  } else { /* 'home' — the dashboard: the shipped tiles, the banner, the bar */
-    html = '<div class="menuhead"><span class="mhlogo">YIRA</span><span class="mhtag">the Enchanted Coliseum · a card battler of dreams and dread</span></div>' +
-      '<div class="dashcols"><div class="dashL">' + hubHtml(rec) + playBannerHtml() + '</div>' +
-      '<div class="dashR"><div class="hubtiles">' +
-      hubTile('\u2694\uFE0F', 'Quick Match', 'Face the AI \u2014 your heroes, your decks', 'hubShow(\'play\')', false) +
-      hubTile('\uD83E\uDDD7', 'The Climb', climbParked() ? ('Paused at rung ' + climbParked() + ' of ' + CLIMB_RUNGS.length + ' — resume anytime') : (climbBest() > 0 ? ('Best: rung ' + climbBest() + ' of ' + CLIMB_RUNGS.length + ' \u00B7 Umbra waits at the summit') : (CLIMB_RUNGS.length + ' rungs. Umbra waits at the summit')), 'hubShow(\'climb\')', false) +
-      hubTile('\uD83C\uDCCF', 'Deck Builder', 'Your 30, your way', 'hubShow(\'decks\')', false) +
-      hubTile('\uD83D\uDCDA', 'Card Library', Object.keys(CARDS).filter(function (id) { return !CARDS[id].generatedOnly; }).length + ' cards \u2014 search & filter them all', 'hubShow(\'collection\')', false) +
-      hubTile('\uD83C\uDF93', 'How to Play', 'Thirty seconds to your first duel', 'openIntro()', false) +
-      hubTile('📖', 'Glossary', 'Every keyword & rule, in plain words', 'openGlossary();render()', false) +
+  } else { /* 'home' - M501: THE BLUEPRINT HUB. Top bar (plaque +
+     currencies + gear), the featured hero, five stone tablets, one
+     gold PLAY pill. No logo head, no scroll: the fixed page owns the
+     whole composition. Every door is the shipped one - Deck Builder
+     and Quests ride their hub pages, Collection opens the library,
+     Heroes opens the New Match stepped flow at its hero step, Draft
+     opens the match desk (drafts are the in-duel pick-1-of-3 law;
+     the desk is their door), and PLAY is startMatch itself. How to
+     Play / Glossary / Guide / Settings live in the account area now
+     (the profile sheet's doors) and on the More page behind it. */
+    var climbSub = climbParked() ? ('Paused at rung ' + climbParked() + ' of ' + CLIMB_RUNGS.length + ' - resume anytime') : (climbBest() > 0 ? ('Best: rung ' + climbBest() + ' of ' + CLIMB_RUNGS.length + ' \u00B7 Umbra waits at the summit') : (CLIMB_RUNGS.length + ' rungs. Umbra waits at the summit'));
+    var collN = Object.keys(CARDS).filter(function (id) { return !CARDS[id].generatedOnly; }).length;
+    html = '<div class="hubpage">' + hubHtml(rec) + playBannerHtml() +
+      '<div class="hubbottom"><div class="hubtiles">' +
+      hubTile('\uD83C\uDCCF', 'Deck Builder', 'Piloting \u201C' + esc(fightingDeckLabel(setup.me)) + '\u201D', 'hubShow(\'decks\')', false) +
+      hubTile('\uD83D\uDCDA', 'Collection', 'Card Library \u00B7 ' + collN + ' cards', 'hubShow(\'collection\')', false) +
+      hubTile('\uD83E\uDDD7', 'Quests', climbSub, 'hubShow(\'climb\')', false) +
+      hubTile('\uD83E\uDDB8', 'Heroes', 'All ' + Object.keys(HEROES).length + ' heroes - pick your fighter', 'openMatchSetup(1)', false) +
+      hubTile('\uD83C\uDCC4', 'Draft', 'Pick 1 of 3 - drafts ride every duel', 'hubShow(\'play\')', false) +
       '</div>' +
-      '<button class="morerow" onclick="hubShow(\'more\')"><span class="tico">✦</span><span class="tt">More</span><span class="ts">How to Play · Glossary · Profile · Settings</span><span class="marrow">›</span></button>' +
-      '</div></div>';
+      '<button class="playpill" onclick="startMatch()">\u25B6 Play</button></div></div>';
   }
   $app.innerHTML = '<div class="fixedpage menupage' + pi() + '">' + bg + html + '</div>';
 }

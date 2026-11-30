@@ -1141,6 +1141,7 @@
   .mullpage.mull-in { animation:mullIn .32s ease both; }
   .mull-title { font-family:Georgia,'Times New Roman',serif; letter-spacing:2px; color:#ffd76a; font-size:19px; margin-top:4px; }
   .mull-hint { color:#a793d6; font-size:12px; margin-top:3px; }
+  .mull-teach { color:#e8c87a; font-size:12.5px; margin-top:5px; } /* M509: the first-encounter lesson line — shown at one mulligan in a profile's life */
   .mull-gem { color:#9fd8ff; font-size:12px; margin-top:3px; }
   .mullgrid .card { flex:none; }
   .fan-chip.hasplay { animation:chipPulse 1.7s ease-in-out infinite; }
@@ -3092,12 +3093,25 @@ const DECKS = {
   keeper: ["beastcall_arrow","beastcall_arrow","tasty_morsel","tasty_morsel","sheep","sheep","venom_grub","venom_grub","deep_rooting","deep_rooting","grove_sentinel","grove_sentinel","beastkeeper","beastkeeper","thornwood_archer","thornwood_archer","desperate_prayer","desperate_prayer","tollwarden_captain","wardens_acolyte","wardens_acolyte","oakenhide","oakenhide","heartswap_tree","radiant_intercessor","returnwing_angel","quakehoof_behemoth","firstroot_titan","horncharge_lantern","daughter_of_runes"],
   bruiser: ["searing_chains","tasty_morsel","searing_chains","sheep","venom_grub","venom_grub","flame_shot","flame_shot","embermaw_devil","embermaw_devil","blitzing_minotaur","blitzing_minotaur","ember_deathraider","ember_deathraider","cinder_court_embermage","cinder_court_embermage","beastkeeper","beastkeeper","thornwood_archer","thornwood_archer","kindling_pyromancer","kindling_pyromancer","archwing_ravager","archwing_ravager","grove_sentinel","grove_sentinel","cinder_titan","quakehoof_behemoth","bag_of_tricks","spiked_baloth"],
   torchbearer: ["desperate_prayer","desperate_prayer","flame_shot","flame_shot","tollwarden_captain","embermaw_devil","embermaw_devil","vainglorious_hero","vainglorious_hero","blitzing_minotaur","blitzing_minotaur","ash_pyromancer","ash_pyromancer","evenhand_paragon","wardens_acolyte","wardens_acolyte","cinder_court_embermage","cinder_court_embermage","radiant_intercessor","radiant_intercessor","kindling_pyromancer","kindling_pyromancer","returnwing_angel","returnwing_angel","archwing_ravager","archwing_ravager","dawn_titan","cinder_titan","cinder_elemental","rod_of_ruin"],
-  banneret: ["desperate_prayer","desperate_prayer","tollwarden_captain","knight_militant","wardens_staff","shrine_of_valor","flame_shot","dawns_judgment","vainglorious_hero","vainglorious_hero","wardens_acolyte","wardens_acolyte","blitzing_minotaur","blitzing_minotaur","knight_militant","team_captain","evenhand_paragon","evenhand_paragon","eager_smith","eager_smith","radiant_intercessor","radiant_intercessor","returnwing_angel","returnwing_angel","second_suns_dawn","dawn_titan","daybreak_verdict","captain_of_the_guard","daughter_of_runes","knight_of_the_tusk"],
+  banneret: ["desperate_prayer","desperate_prayer","tollwarden_captain","knight_militant","wardens_staff","shrine_of_valor","flame_shot","dawns_judgment","vainglorious_hero","vainglorious_hero","wardens_acolyte","wardens_acolyte","blitzing_minotaur","blitzing_minotaur","knight_militant","evenhand_paragon","evenhand_paragon","eager_smith","eager_smith","radiant_intercessor","radiant_intercessor","returnwing_angel","returnwing_angel","second_suns_dawn","dawn_titan","daybreak_verdict","captain_of_the_guard","daughter_of_runes","knight_of_the_tusk","knight_of_the_tusk"],
   // M184 (2026-11-08): Zombify joins — adjudicated Liliana's third signature from the record (SPRINT M184), and the census expects a verified signature in its owner's deck: one Void Harvest copy makes room (2 -> 1).
   graven: ["diehard_fan","widow_matron","widow_matron","tasty_morsel","tasty_morsel","venom_grub","venom_grub","gravemaw","gravemaw","grave_cantor","morvanes_goliath","creeping_doom","creeping_doom","oakenhide","oakenhide","decaying_ghoul","decaying_ghoul","grave_gladiator","vein_drainlord","court_command","sanguine_pact","thirteenth_hour","grave_gladiator","void_harvest","zombify","sepulcher_titan","hollowgrin_giant","ghoulcallers_grimoire","corpse_conveyer","undead_striker"],
-  unchained: ["tempest_giant","widow_matron","widow_matron","runeshell_crab","runeshell_crab","paincast_demon","wound_priest","wound_priest","cerulean_dragon","cerulean_dragon","vein_drainlord","vein_drainlord","paincast_demon","drain_blood","scourge_of_the_pact","drownscale","recall","recall","thirteenth_hour","fatetwist","nights_whisper","sanguine_pact","void_harvest","void_harvest","gazemaw","nightscale_revenant","fear_the_grave","fear_the_grave","thirteenth_hour","drain_blood"],
-  unbridled: ["beastcall_arrow","fury_of_the_wilds","pouncing_lemur","bearer_of_the_curse","pouncing_lemur","venom_grub","venom_grub","flame_shot","grove_sentinel","forest_patrol","embermaw_devil","embermaw_devil","blitzing_minotaur","blitzing_minotaur","beastkeeper","goblin_fieldrusher","thornwood_archer","grove_sentinel","spiked_baloth","kindling_pyromancer","kindling_pyromancer","veilcursed_hunter","archwing_ravager","archwing_ravager","quakehoof_behemoth","ravaging_tyrant","firstroot_titan","bag_of_tricks","horncharge_lantern","spiked_baloth"],
-  sibilance: ["widow_matron","widow_matron","flame_shot","flame_shot","wound_priest","wound_priest","embermaw_devil","embermaw_devil","vein_drainlord","vein_drainlord","sibilances_throne","sibilances_throne","crypt_warrior","crypt_warrior","sanguine_pact","sanguine_pact","cinder_court_embermage","cinder_court_embermage","void_harvest","void_harvest","creeping_doom","creeping_doom","thirteenth_hour","kindling_pyromancer","nightscale_revenant","rod_of_ruin","kindling_pyromancer","nightscale_revenant","thirteenth_hour","grindstone_fiend"],
+  // M508 (2026-11-29, Jesse's tuning ruling — deck composition is Forge's
+  // to adjust; no card face, signature, passive, life total, seat rule or
+  // Climb rung moves): the TUNING-PROPOSAL deck options land. Vesper takes
+  // V-D1 + V-D2 (Fear the Grave 2->1, Void Harvest 2->1, Sanguine Bond
+  // 1->0, Triskaidekaphobia 2->1; Decaying Ghoul x2 and Phantom Warrior
+  // x2 join). Bram takes B-D1 (Pouncing Lemur 2->1, Beastkeeper 1->2).
+  // Sibilance takes S-D1 (Vampire Warrior x2 out; Infectious Scorpion
+  // x2 join). S-D2 (Sanguine Bond / Void Harvest trims for Two-Headed
+  // Hellhound x2) was applied, FAILED its verification soak (Hellhound
+  // win-when-appeared 22.6% against its own <30% falsifier; Sibilance
+  // flat at 19.4% vs the 20.3% baseline) and was REVERTED in-wave —
+  // her list below carries S-D1 only. Aldric takes A-D1 above (Team Captain
+  // 1->0, Knight of the Tusk 1->2). Wrenna's W-D1 is noted on her line.
+  unchained: ["tempest_giant","widow_matron","widow_matron","runeshell_crab","runeshell_crab","decaying_ghoul","decaying_ghoul","paincast_demon","wound_priest","wound_priest","cerulean_dragon","cerulean_dragon","phantom_warrior","phantom_warrior","vein_drainlord","vein_drainlord","paincast_demon","drain_blood","scourge_of_the_pact","drownscale","recall","recall","thirteenth_hour","fatetwist","nights_whisper","void_harvest","gazemaw","nightscale_revenant","fear_the_grave","drain_blood"],
+  unbridled: ["beastcall_arrow","fury_of_the_wilds","pouncing_lemur","bearer_of_the_curse","venom_grub","venom_grub","flame_shot","grove_sentinel","forest_patrol","embermaw_devil","embermaw_devil","blitzing_minotaur","blitzing_minotaur","beastkeeper","beastkeeper","goblin_fieldrusher","thornwood_archer","grove_sentinel","spiked_baloth","kindling_pyromancer","kindling_pyromancer","veilcursed_hunter","archwing_ravager","archwing_ravager","quakehoof_behemoth","ravaging_tyrant","firstroot_titan","bag_of_tricks","horncharge_lantern","spiked_baloth"],
+  sibilance: ["widow_matron","widow_matron","flame_shot","flame_shot","wound_priest","wound_priest","embermaw_devil","embermaw_devil","vein_drainlord","vein_drainlord","sibilances_throne","sibilances_throne","infectious_scorpion","infectious_scorpion","sanguine_pact","sanguine_pact","cinder_court_embermage","cinder_court_embermage","void_harvest","void_harvest","creeping_doom","creeping_doom","thirteenth_hour","kindling_pyromancer","nightscale_revenant","rod_of_ruin","kindling_pyromancer","nightscale_revenant","thirteenth_hour","grindstone_fiend"],
   hammer: ["wardens_staff","wardens_staff","scattershot_rig","scattershot_rig","tollwarden_captain","flame_shot","flame_shot","vainglorious_hero","vainglorious_hero","blitzing_minotaur","blitzing_minotaur","eager_smith","eager_smith","axefury_minotaur","axefury_minotaur","evenhand_paragon","wardens_acolyte","wardens_acolyte","cinder_court_embermage","runesteel_monstrosity","runesteel_monstrosity","radiant_intercessor","radiant_intercessor","returnwing_angel","returnwing_angel","dawn_titan","cinder_titan","rod_of_ruin","grindstone_fiend","cinder_court_embermage"],
   tidemother: ["tideshaper","runeshell_crab","runeshell_crab","drownscale","tasty_morsel","dawnkite_apprentice","venom_grub","oakenhide","oakenhide","cerulean_dragon","cerulean_dragon","grove_sentinel","grove_sentinel","beastkeeper","beastkeeper","bring_down","bring_down","tempest_giant","tideshaper","thornwood_archer","thornwood_archer","recall","recall","rime_titan","mindveil_sovereign","firstroot_titan","deepbreach_serpent","quakehoof_behemoth","fatetwist","deepbreach_serpent"],
   // M183 (2026-11-08): the two new citizens' decks. Suyin is mono-Tides by
@@ -3149,7 +3163,9 @@ const DECKS = {
  // honestly \u2014 and Nature exercised in the open: FIVE off-colour
  // creatures ride the splash (Blitzing Minotaur x2 Ember, Runeshell
  // Crab x2 Tides, Cerulean Dragon x1 Tides) inside the verbatim cap of 8.
- wildhuntress: ["thornwolf","beastcall_arrow","beastcall_arrow","tasty_morsel","tasty_morsel","sheep","sheep","venom_grub","venom_grub","grove_sentinel","grove_sentinel","beastkeeper","beastkeeper","thornwood_archer","thornwood_archer","oakenhide","oakenhide","greatwood_tusker","greatwood_tusker","hungry_goat","quakehoof_behemoth","firstroot_titan","wrennas_arkbow","blitzing_minotaur","blitzing_minotaur","runeshell_crab","runeshell_crab","cerulean_dragon","sudden_growth","sudden_growth"],
+ // M508 (2026-11-29): W-D1 lands under Jesse's tuning ruling — Greatwood
+ // Tusker 2 -> 1, Hungry Goat 1 -> 2 (see the M508 note at unchained).
+ wildhuntress: ["thornwolf","beastcall_arrow","beastcall_arrow","tasty_morsel","tasty_morsel","sheep","sheep","venom_grub","venom_grub","grove_sentinel","grove_sentinel","beastkeeper","beastkeeper","thornwood_archer","thornwood_archer","oakenhide","oakenhide","greatwood_tusker","hungry_goat","hungry_goat","quakehoof_behemoth","firstroot_titan","wrennas_arkbow","blitzing_minotaur","blitzing_minotaur","runeshell_crab","runeshell_crab","cerulean_dragon","sudden_growth","sudden_growth"],
 };
 
 // --- Schools (class chains): one per deck, chosen beside the deck itself ---
@@ -4494,14 +4510,23 @@ class Game {
     return inst;
   }
   disarmTrap(i, uid) {
+    // M509 (JESSE'S F-9 RULING, 2026-11-29): you may always disarm your
+    // own trap — but only on your own turn. The guard is the hero-power
+    // idiom (this.active !== i). The return now rides addToHand, the
+    // ONLY way cards enter a hand: at a full hand the card overflows to
+    // the graveyard instead of breaking the cap (the old direct push
+    // was the F-9 half of the D12 class), and the M187 weave plant is
+    // preserved by addToHand's own call — same predicate, same seat.
+    // Effect-driven disarms (Mana Short) never call this method; they
+    // keep their own graveyard path above.
+    if (this.active !== i) throw new Error('traps disarm only on your own turn');
     const p = this.players[i];
     const ti = p.traps.findIndex((t) => t.uid === uid);
     if (ti < 0) throw new Error('trap not armed');
     const [inst] = p.traps.splice(ti, 1);
     inst.reservedCost = 0;
     delete inst.armedTurn;
-    p.hand.push(inst);
-    if (p.hero.passive === 'weave' && this.didNotStart(inst, i)) this.plantNightmares(i); // M187 audit: a disarm return is a hand-entry, same as the stand-down
+    this.addToHand(i, inst);
     return inst;
   }
   activateArtifact(i, uid, target) {
@@ -8350,6 +8375,7 @@ function soundWatch() {
       G.players.forEach(function (p) { if (G.players[G.opp(p.idx)].hero.passive === 'weave') total = Math.max(total, nightmaresIn(p.deck)); });
       say('🌑 ' + dPlant + ' Nightmare' + (dPlant > 1 ? 's' : '') + ' planted — ' + total + ' now growing in the afflicted deck.', 'drain');
     }
+    if (teachShow('yira_teach_nightmare')) { teachDone('yira_teach_nightmare'); say('🌑 Lesson: a Nightmare hides in a card near the top of the afflicted deck — when that card is drawn or milled, each Nightmare on it drains 1 life from its holder to Umbra.', 'drain'); } // M509: the first plant a newcomer ever sees carries the one-line lesson, once in a profile's life (engine-verified: plantNightmares seeds the foe deck's top 10; drawInstance drains on draw or mill)
   }
   if (s.nightmareLifeDrained > sndSnap.drained) {
     var dDrain = s.nightmareLifeDrained - sndSnap.drained; sfxDrain(dDrain);
@@ -9439,7 +9465,17 @@ function showVsSplash() {
 var introStep = -2;
 function introSeen() { try { return !!localStorage.getItem('yira_intro_seen'); } catch (e) { return true; } }
 function openIntro() { try { sfx('click'); } catch (e) {} introStep = 0; render(); } // M292: the intro is a view-open — it takes the family click every sibling open already had (M285 census found it silent from the hub tile, the Play panel and the pause sheet alike)
-function closeIntro() { try { localStorage.setItem('yira_intro_seen', '1'); } catch (e) {} introStep = -1; if (firstRunPending) { firstRunPending = false; firstRunStage = 'hero'; } render(); }
+function closeIntro() { try { localStorage.setItem('yira_intro_seen', '1'); } catch (e) {} introStep = -1; if (firstRunPending) { firstRunPending = false; firstRunStage = 'hero'; try { localStorage.setItem('yira_teach_armed', '1'); } catch (e) {} } render(); } // M509: a genuine first encounter (the intro itself was new) arms the first-encounter teaching lines
+/* M509 (JESSE, 2026-11-29): FIRST-ENCOUNTER TEACHING. One quiet line,
+   the first time only, never again — Jesse's condition was that
+   teaching belongs to the moment a person first encounters the game.
+   A profile is a first-encounter profile while its intro is still
+   unseen, or once closeIntro has armed it on that genuine first
+   close; a profile that met the game before these lines existed
+   (intro seen, never armed) is seasoned and never sees them. Each
+   line consumes its own flag the moment it lands. */
+function teachShow(key) { try { if (localStorage.getItem(key)) return false; return !!localStorage.getItem('yira_teach_armed') || !introSeen(); } catch (e) { return false; } }
+function teachDone(key) { try { localStorage.setItem(key, '1'); } catch (e) {} }
 /* ---------- M211: THE FIRST RUN \u2014 choose a hero, then a deck, then
    fight (Jesse's ruling, 2026-11-10 evening: "in the real game, when a
    player enters, they won't start as any character; they'll have to
@@ -9573,7 +9609,7 @@ function inspectHtml() {
       if (inst.temporary) bits.push('<div style="font-size:12.5px;color:#ffd166;margin-top:4px">⏳ Temporary — this copy dissolves at end of turn.</div>');
       if ((inst.permPower || inst.permHealth) && !inGraveBits(inst)) bits.push('<div style="font-size:12.5px;color:#9df0b6;margin-top:4px">📈 Lasting effects: ' + (inst.permPower ? (inst.permPower > 0 ? '+' : '') + inst.permPower + ' power' : '') + (inst.permPower && inst.permHealth ? ' · ' : '') + (inst.permHealth ? (inst.permHealth > 0 ? '+' : '') + inst.permHealth + ' health' : '') + '.</div>');
       if (d.type === 'artifact' && inst.charges != null) bits.push('<div style="font-size:12.5px;color:#9ec9ff;margin-top:4px">🔵 Charges left: ' + inst.charges + (inst.usedThisTurn ? ' · already used this turn' : '') + '</div>');
-      if (G && G.players[humanIdx].traps.indexOf(inst) >= 0) bits.push('<button class="big" style="margin-top:6px" onclick="closeInspect();disarm(' + inst.uid + ')">Disarm — release the mana</button>');
+      if (G && G.active === humanIdx && G.players[humanIdx].traps.indexOf(inst) >= 0) bits.push('<button class="big" style="margin-top:6px" onclick="closeInspect();disarm(' + inst.uid + ')">Disarm — release the mana</button>'); // M509 (F-9 ruling): the Disarm door shows only on the human's own turn — the engine refuses it otherwise
       return bits.join('');
     })() +
     '<div class="inspect-emblems">' + emblemIcons(inst, owner) + '</div>' + stats +
@@ -10831,6 +10867,50 @@ var GLB_MODELS = { weaver: 1, graven: 1, controller: 1, hammer: 1, tidemother: 1
 var GLB_SETS = { gate: 1, brazier: 1, banner: 1, statue: 1 };
 var GlbHero = (function () {
   var cache = {}; // key -> { state: 'loading'|'ready'|'failed', group, minY, maxY }
+  /* M509 S3b (JESSE'S SMOKE RULING, 2026-11-29 — the colour pass's
+     moving half): Umbra's smoke breathes. A slow luminance drift
+     (+/- ~7%, two lazy sines over the UV field) rides a shared time
+     uniform into WEAVER'S material only, masked per-texel by the
+     sampled colour's own smoke-ness — the Wave G selection rule
+     (saturation <= 0.28, purple cast <= 14, luminance 38..115, all
+     feathered) restated in GLSL. The mask reads the sample back in
+     the sRGB space Wave G authored it in (pow 1/2.2 over the linear
+     diffuse), then the drift scales the linear colour itself. One
+     uniform object is shared by the cached material and every corner
+     clone, so a single smokeTick(now) per rAF loop moves them all;
+     the hook allocates nothing per frame. Subtle breathing — not a
+     lava lamp. */
+  var smokeTimeU = { value: 0 };
+  var SMOKE_GLSL = [
+    '#ifdef USE_MAP',
+    '{',
+    '  vec3 sc = pow( diffuseColor.rgb, vec3( 0.4545 ) );',
+    '  float mx = max( sc.r, max( sc.g, sc.b ) );',
+    '  float mn = min( sc.r, min( sc.g, sc.b ) );',
+    '  float sat = mx > 0.001 ? ( mx - mn ) / mx : 0.0;',
+    '  float lum = ( sc.r + sc.g + sc.b ) / 3.0;',
+    '  float purp = ( sc.r + sc.b ) * 0.5 - sc.g;',
+    '  float w = clamp( ( 0.38 - sat ) / 0.10, 0.0, 1.0 )',
+    '          * clamp( ( 0.0863 - purp ) / 0.0314, 0.0, 1.0 )',
+    '          * clamp( ( lum - 0.1176 ) / 0.0314, 0.0, 1.0 )',
+    '          * clamp( ( 0.5098 - lum ) / 0.0588, 0.0, 1.0 );',
+    '  float ph = vUv.x * 9.4248 + vUv.y * 12.5664;',
+    '  float dr = sin( uSmokeTime * 0.45 + ph ) * 0.6 + sin( uSmokeTime * 0.21 - ph * 1.7 ) * 0.4;',
+    '  diffuseColor.rgb *= 1.0 + 0.07 * w * dr;',
+    '}',
+    '#endif'
+  ].join('\n');
+  function attachSmoke(material) {
+    material.userData.smoke = true;
+    material.onBeforeCompile = function (shader) {
+      shader.uniforms.uSmokeTime = smokeTimeU;
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uSmokeTime;')
+        .replace('#include <map_fragment>', '#include <map_fragment>\n' + SMOKE_GLSL);
+    };
+    material.customProgramCacheKey = function () { return 'yira-smoke509'; };
+  }
+  function smokeTick(now) { smokeTimeU.value = now / 1000; }
   function supported() {
     try { return typeof THREE !== 'undefined' && !!THREE.WebGLRenderer && typeof fetch === 'function' && typeof document !== 'undefined' && !!document.createElement && typeof TextDecoder !== 'undefined'; } catch (e) { return false; }
   }
@@ -10840,14 +10920,14 @@ var GlbHero = (function () {
     fetch('models/' + key + '.glb').then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);
       return r.arrayBuffer();
-    }).then(function (buf) { return parse(buf); }).then(function (built) {
+    }).then(function (buf) { return parse(buf, key); }).then(function (built) {
       c.group = built.group; c.minY = built.minY; c.maxY = built.maxY; c.state = 'ready';
       try { hero3dSync(); } catch (e) {}
       try { showdown3dSync(); } catch (e) {}
     }).catch(function () { c.state = 'failed'; });
   }
   function ready(key) { var c = cache[key]; return (c && c.state === 'ready') ? c : null; }
-  function parse(buf) {
+  function parse(buf, key) {
     var dv = new DataView(buf);
     if (dv.getUint32(0, true) !== 0x46546C67) return Promise.reject(new Error('not a GLB'));
     var jlen = dv.getUint32(12, true);
@@ -10904,6 +10984,7 @@ var GlbHero = (function () {
         metalness: (pbr.metalnessFactor != null ? pbr.metalnessFactor : 1),
         envMapIntensity: 0.5 // M477/M453 law: a new material is born with envMapIntensity set
       });
+      if (key === 'weaver') attachSmoke(material); // M509 S3b: the smoke drift lives on Umbra's material only — no other hero's material carries the hook
       if (pbr.baseColorFactor) material.color.setRGB(pbr.baseColorFactor[0], pbr.baseColorFactor[1], pbr.baseColorFactor[2]);
       if (matDef.alphaMode === 'BLEND') material.transparent = true;
       if (matDef.alphaMode === 'MASK') material.alphaTest = (matDef.alphaCutoff != null ? matDef.alphaCutoff : 0.5);
@@ -10929,6 +11010,7 @@ var GlbHero = (function () {
     opts = opts || {};
     var src = c.group.children[0];
     var mesh = new THREE.Mesh(src.geometry, opts.cloneMaterial ? src.material.clone() : src.material);
+    if (opts.cloneMaterial && src.material.userData && src.material.userData.smoke) attachSmoke(mesh.material); // M509 S3b: material clones do not inherit onBeforeCompile — a corner Umbra re-attaches the smoke hook to its clone
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData.keepAssets = true;
@@ -10946,7 +11028,7 @@ var GlbHero = (function () {
     return outer;
   }
   return {
-    supported: supported, load: load, ready: ready, spawn: spawn,
+    supported: supported, load: load, ready: ready, spawn: spawn, smokeTick: smokeTick, smokeUniform: smokeTimeU,
     preloadHero: function (id) { if (GLB_MODELS[id]) load(id); },
     preloadSet: function () { for (var k in GLB_SETS) load(k); }
   };
@@ -11102,6 +11184,7 @@ var Hero3D = (function () {
   function loop() {
     raf = requestAnimationFrame(loop);
     var now = performance.now();
+    GlbHero.smokeTick(now); // M509 S3b: the corner Umbras breathe on the shared smoke clock
     for (var idx in views) {
       var v = views[idx];
       if (!v.model || !v.canvas.parentNode) continue;
@@ -11259,6 +11342,7 @@ var Showdown3D = (function () {
     var step = function () {
       if (live !== L) return;
       var t = (performance.now() - L.t0) / 1000;
+      GlbHero.smokeTick(performance.now()); // M509 S3b: the showdown Umbras breathe on the shared smoke clock
       var u = Math.min(1, t / 2.4);
       camera.position.set(0, 2.15 - 0.25 * u, 7.6 - 1.3 * u);
       camera.lookAt(0, 1.55, -0.7);
@@ -14165,6 +14249,7 @@ var Cine3D = (function () {
     var raf = 0, startNow = 0, disposed = false;
     function render(t, view) {
       if (disposed) return;
+      try { GlbHero.smokeTick(t); } catch (e) {} // M509 S3b: the cinematic Umbra breathes — t is the frame's own clock, so posed stills can choose their drift phase
       var tSec = t / 1000;
       for (var ui2 = 0; ui2 < built.updaters.length; ui2++) built.updaters[ui2](tSec);
       for (var su = 0; su < stageUpdaters.length; su++) stageUpdaters[su](tSec); // M500: set-piece flames // M303: the builder's updater array (Umbra: smoke/sparks/mist/motes; Morvane: wisps/hood motes/moths/mist/motes/crystal pulse; Warden, M305: orbit motes/hood motes/mist/motes/candle flames/eye pulse; Veyla, M311: spirits/curls/mist/motes/clasp-glow breath; Aldric, M315: dawnwash/motes/mist/sun-glow breath)
@@ -14661,7 +14746,7 @@ function renderMenu() {
      currencies + gear), the featured hero, five stone tablets, one
      gold PLAY pill. No logo head, no scroll: the fixed page owns the
      whole composition. Every door is the shipped one - Deck Builder
-     and Quests ride their hub pages, Collection opens the library,
+     and The Climb ride their hub pages, Collection opens the library,
      Heroes opens the New Match stepped flow at its hero step, Draft
      opens the match desk (drafts are the in-duel pick-1-of-3 law;
      the desk is their door), and PLAY is startMatch itself. How to
@@ -14673,7 +14758,7 @@ function renderMenu() {
       '<div class="hubbottom"><div class="hubtiles">' +
       hubTile('\uD83C\uDCCF', 'Deck Builder', 'Piloting \u201C' + esc(fightingDeckLabel(setup.me)) + '\u201D', 'hubShow(\'decks\')', false) +
       hubTile('\uD83D\uDCDA', 'Collection', 'Card Library \u00B7 ' + collN + ' cards', 'hubShow(\'collection\')', false) +
-      hubTile('\uD83E\uDDD7', 'Quests', climbSub, 'hubShow(\'climb\')', false) +
+      hubTile('\uD83E\uDDD7', 'The Climb', climbSub, 'hubShow(\'climb\')', false) + // M509 (Wave L J-7): the tablet is named for the room it opens — it was "Quests" while opening The Climb
       hubTile('\uD83E\uDDB8', 'Heroes', 'All ' + Object.keys(HEROES).length + ' heroes - pick your fighter', 'openMatchSetup(1)', false) +
       hubTile('\uD83C\uDCC4', 'Draft', 'Pick 1 of 3 - drafts ride every duel', 'hubShow(\'play\')', false) +
       '</div>' +
@@ -14739,6 +14824,7 @@ function renderMulligan() {
   return '<div class="mullpage mull-in">' +
     '<div class="mull-title">Opening hand</div>' +
     '<div class="mull-hint">Tap to throw back — you draw replacements · hold to read</div>' +
+    (teachMulliganNow ? '<div class="mull-teach">New to the Coliseum? This is your mulligan — your one redraw. Throw back what doesn\u2019t serve the fight; you\u2019ll draw the same number back.</div>' : '') + // M509: first-encounter only (latched in startMatch)
     (humanIdx === 1 ? '<div class="mull-gem">💎 +1 mana on your first turn</div>' : '') +
     '<div class="mullgrid">' + me.hand.map(function (inst) {
       return cardHtml(inst, humanIdx, { cls: ' clickable' + (mullDealtFor(inst.uid) ? ' mull-dealt' : '') + (redrawSet.has(inst.uid) ? ' redraw-pick' : ''), onpd: 'mullPressStart(' + inst.uid + ')', onpu: 'mullTapEnd(' + inst.uid + ')' }); // M299: no onclick — the toggle lands on the press path (mullTapEnd); a trailing click would hit the rebuilt tile and toggle it back
@@ -14771,26 +14857,37 @@ function toggleRedraw(uid) { if (Date.now() - mullHoldAt < 700) return; try { sf
    twice on the twenty either (Karg, the Keeper, the Warden and Umbra
    twice each; everyone else once). Every count, copy line and branch
    reads CLIMB_RUNGS.length, so the extension is this table alone. */
+/* M509 (JESSE'S C-2 RULING, 2026-11-29): THE RE-SEATED LADDER. The M507
+   telemetry showed the M318 order was a sawtooth — guardian identity,
+   not the bonus, set the difficulty (old rung 19, the Keeper at +54,
+   let half its climbers through; old rung 7, Aldric at +18, stopped
+   four in five). The bonuses stay welded to their rung slots (+0..+57
+   in +3 steps) and Umbra's summit stands verbatim at +57; only the
+   guardians move, re-seated by measured difficulty so the mountain now
+   climbs as a crescendo: the Keeper opens, Sibilance and Vesper take
+   the early slots their records earned, and the proven walls — Wrenna,
+   Umbra at +51, Aldric at +54 — guard the top. No hero guards more
+   than twice (the Keeper, Karg, the Warden and Umbra twice each). */
 var CLIMB_RUNGS = [
-  { hero: 'bruiser', bonus: 0 },
-  { hero: 'keeper', bonus: 3 },
-  { hero: 'controller', bonus: 6 },
-  { hero: 'bruiser', bonus: 9 },
-  { hero: 'graven', bonus: 12 },
-  { hero: 'tidemother', bonus: 15 },
-  { hero: 'banneret', bonus: 18 },
-  { hero: 'unchained', bonus: 21 },
+  { hero: 'keeper', bonus: 0 },
+  { hero: 'sibilance', bonus: 3 },
+  { hero: 'keeper', bonus: 6 },
+  { hero: 'unchained', bonus: 9 },
+  { hero: 'bruiser', bonus: 12 },
+  { hero: 'bruiser', bonus: 15 },
+  { hero: 'hammer', bonus: 18 },
+  { hero: 'controller', bonus: 21 },
   { hero: 'controller', bonus: 24 },
-  { hero: 'weaver', bonus: 27 },
-  { hero: 'stormconduit', bonus: 30 },
-  { hero: 'palelord', bonus: 33 },
-  { hero: 'wildhuntress', bonus: 36 },
-  { hero: 'sibilance', bonus: 39 },
-  { hero: 'hallchampion', bonus: 42 },
-  { hero: 'veilwarden', bonus: 45 },
-  { hero: 'hammer', bonus: 48 },
-  { hero: 'skydancer', bonus: 51 },
-  { hero: 'keeper', bonus: 54 },
+  { hero: 'palelord', bonus: 27 },
+  { hero: 'hallchampion', bonus: 30 },
+  { hero: 'tidemother', bonus: 33 },
+  { hero: 'stormconduit', bonus: 36 },
+  { hero: 'skydancer', bonus: 39 },
+  { hero: 'veilwarden', bonus: 42 },
+  { hero: 'graven', bonus: 45 },
+  { hero: 'wildhuntress', bonus: 48 },
+  { hero: 'weaver', bonus: 51 },
+  { hero: 'banneret', bonus: 54 },
   { hero: 'weaver', bonus: 57 },
 ];
 var climb = null; // { rung: 1..CLIMB_RUNGS.length } while a climb is live
@@ -15383,8 +15480,10 @@ function startMatch() {
   if (throwback.length) G.mulligan(aiIdx, throwback);
   if (climb) say('🧗 The Climb — rung ' + climb.rung + ' of ' + CLIMB_RUNGS.length + ': ' + G.players[aiIdx].hero.name + (climbBonus ? ' starts with +' + climbBonus + ' bonus life' : '') + '.', 'good');
   say('Match started: ' + G.players[humanIdx].hero.name + ' vs ' + G.players[aiIdx].hero.name + '. You go ' + seat + '.', 'good');
+  teachMulliganNow = teachShow('yira_teach_mulligan'); if (teachMulliganNow) teachDone('yira_teach_mulligan'); // M509: latched once per match — renderMulligan re-renders freely, the lesson must not flicker or repeat
   handOpen = false; mode = 'mulligan'; render(); showVsSplash(); sfx('shuffle');
 }
+var teachMulliganNow = false;
 function rematch() { startMatch(); }
 function rematchSwapped() { setup.seat = setup.seat === 'second' ? 'first' : 'second'; startMatch(); }
 function rematchAsFoe() { var t = setup.me; setup.me = setup.foe; setup.foe = t; startMatch(); }

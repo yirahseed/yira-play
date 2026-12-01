@@ -10858,13 +10858,16 @@ var CINE3D_HEROES = { weaver: true, graven: true, controller: true, veilwarden: 
         are untouched, and a hero taking a hit answers with an engine-layer
         jolt + red rim flash on the viewport (the models are static —
         all motion is the engine's, per the M487-era strategy).
-   Bram (unbridled) is EXCLUDED by verdict: his only remesh descends from
-   a knee-truncated source (M500 identification renders), so he ships no
-   model until a whole source is re-remeshed. Every entry point fails
-   safe: no fetch, no WebGL, or a failed load leaves the shipped game
-   exactly as it was. */
-var GLB_MODELS = { weaver: 1, graven: 1, controller: 1, hammer: 1, tidemother: 1, unchained: 1, wildhuntress: 1, keeper: 1, bruiser: 1, banneret: 1, hallchampion: 1, stormconduit: 1, palelord: 1, torchbearer: 1, sibilance: 1, veilwarden: 1, skydancer: 1 };
-var GLB_SETS = { gate: 1, brazier: 1, banner: 1, statue: 1 };
+   Bram (unbridled) was EXCLUDED by verdict through M509: his only
+   remesh descended from a knee-truncated source (M500 identification
+   renders). M510 admits his key ahead of the whole-source re-remesh
+   landing at the rig publish — until the file is served he simply
+   fails safe to his portrait like any missing model, and the moment
+   it lands he stands in 3D with no further code change. Every entry
+   point fails safe: no fetch, no WebGL, or a failed load leaves the
+   shipped game exactly as it was. */
+var GLB_MODELS = { weaver: 1, graven: 1, controller: 1, hammer: 1, tidemother: 1, unchained: 1, wildhuntress: 1, keeper: 1, bruiser: 1, banneret: 1, hallchampion: 1, stormconduit: 1, palelord: 1, torchbearer: 1, sibilance: 1, veilwarden: 1, skydancer: 1, unbridled: 1, guenhwyvar: 1 }; /* M510: unbridled joins ahead of his model file (fails safe to portrait until it lands); guenhwyvar is a model key, not a hero — every hero-keyed loop passes hero ids only */
+var GLB_SETS = { gate: 1, brazier: 1, banner: 1, statue: 1, 'set-obelisk': 1, 'set-starglobe': 1, 'set-throne': 1, 'set-rubble': 1 }; /* M510: set batch 2 (obelisk pair, star-globe, judgment throne, fallen column) joins the dressing — same preloadSet door, still after the heroes per the M505 Wave M ordering law */
 var GlbHero = (function () {
   var cache = {}; // key -> { state: 'loading'|'ready'|'failed', group, minY, maxY }
   /* M509 S3b (JESSE'S SMOKE RULING, 2026-11-29 — the colour pass's
@@ -11029,7 +11032,7 @@ var GlbHero = (function () {
   }
   return {
     supported: supported, load: load, ready: ready, spawn: spawn, smokeTick: smokeTick, smokeUniform: smokeTimeU,
-    preloadHero: function (id) { if (GLB_MODELS[id]) load(id); },
+    preloadHero: function (id) { if (GLB_MODELS[id]) load(id); if (id === 'hallchampion') load('guenhwyvar'); }, // M510: the panther warms whenever Zareth does
     preloadSet: function () { for (var k in GLB_SETS) load(k); }
   };
 })();
@@ -11064,6 +11067,18 @@ function buildGlbFigure(THREE, scene, H, opts, B) {
   var fig = GlbHero.spawn(opts.hero, { height: 3.5 });
   if (!fig) return null;
   scene.add(fig);
+  /* M510: Guenhwyvar rides Zareth's figure group at his feet in his
+     cinematics — the split models share the original sculpt's world
+     origin, so her seat is zero offset inside his group, at the
+     proportional height that gives her his scale factor. She stands on
+     the floor while his inner group bobs: a separate creature, grounded. */
+  if (opts.hero === 'hallchampion') {
+    var zc510 = GlbHero.ready('hallchampion'), gc510 = GlbHero.ready('guenhwyvar');
+    if (zc510 && gc510) {
+      var pan510 = GlbHero.spawn('guenhwyvar', { height: 3.5 * (gc510.maxY - gc510.minY) / Math.max(0.01, (zc510.maxY - zc510.minY)) });
+      if (pan510) fig.add(pan510);
+    }
+  }
   var inner = fig.userData.inner;
   var baseY = inner.userData.baseY;
   var lose = !!opts.lose;
@@ -11079,7 +11094,16 @@ function buildGlbFigure(THREE, scene, H, opts, B) {
    behind the hero, the statue and banner hold the rear corners, and the
    braziers flank the circle with living flame sprites (the shared soft
    disc, additive) over point lights. All-or-nothing on the gate: a
-   half-dressed stage never shows. */
+   half-dressed stage never shows.
+   M510: batch 2 joins the same composition language — the judgment
+   throne sits centred under the gate's arch (the master's seat, behind
+   the action line, crowned by the gate), the rune obelisks flank that
+   axis as a rear colonnade inside the statue/banner line, the
+   star-globe holds the deep rear-right corner as the statue's diagonal
+   counterweight, and the fallen column grounds the foreground-left as
+   a low ruin off the hero's axis. Each new piece fails safe alone:
+   place() no-ops until its model is home, so a stage missing batch 2
+   is exactly the M500 stage. */
 function buildGlbStage(THREE, scene, H, updaters) {
   if (!GlbHero.ready('gate') || !GlbHero.ready('brazier')) return;
   function place(key, x, z, height, rotY) {
@@ -11093,6 +11117,11 @@ function buildGlbStage(THREE, scene, H, updaters) {
   place('gate', 0, -5.6, 5.8, 0);
   place('statue', -4.9, -4.1, 4.4, 0.55);
   place('banner', 4.7, -3.3, 3.4, -0.5);
+  place('set-throne', 0, -4.7, 3.3, 0); // M510: the judgment seat under the gate's arch — centred, behind the hero, never over him
+  place('set-obelisk', -3.7, -5.3, 4.3, 0.16); // M510: the obelisk pair flank the gate/throne axis
+  place('set-obelisk', 3.7, -5.3, 4.3, -0.16);
+  place('set-starglobe', 5.0, -5.0, 3.0, -0.4); // M510: deep rear-right, the statue's diagonal counterweight
+  place('set-rubble', -4.1, 0.8, 1.05, 0.7); // M510: the fallen column — foreground-left ruin, low and off-axis
   var flames = [];
   [-2.5, 2.5].forEach(function (x) {
     if (!place('brazier', x, -1.7, 2.1, 0)) return;
@@ -11221,7 +11250,7 @@ var Hero3D = (function () {
       var hid = G.players[idx].heroId;
       if (v.heroId !== hid) {
         if (GlbHero.ready(hid)) setHero(v, hid);
-        else { // the seat changed to a hero with no model home (Bram): the previous hero's figure must not linger in this portrait
+        else { // the seat changed to a hero whose model is not home: the previous hero's figure must not linger in this portrait
           if (v.model) { v.scene.remove(v.model); v.model = null; v.inner = null; v.mesh = null; }
           v.heroId = hid;
           GlbHero.preloadHero(hid);
@@ -11324,6 +11353,11 @@ var Showdown3D = (function () {
     place('gate', 0, -6.2, 6.4, 0);
     place('statue', -5.4, -4.6, 4.6, 0.55);
     place('banner', 5.2, -3.8, 3.6, -0.5);
+    place('set-throne', 0, -5.3, 3.6, 0); // M510: batch 2 in the showdown composition — same seats as the cine stage, at showdown scale
+    place('set-obelisk', -4.1, -5.9, 4.7, 0.16);
+    place('set-obelisk', 4.1, -5.9, 4.7, -0.16);
+    place('set-starglobe', 5.6, -5.6, 3.3, -0.4);
+    place('set-rubble', -4.6, 0.7, 1.15, 0.7);
     var tex = flameTex();
     var flames = [];
     [-3.2, 3.2].forEach(function (x) {
@@ -11336,6 +11370,18 @@ var Showdown3D = (function () {
     });
     var foe = place(foeId, 1.8, -1.8, 3.5, -0.5);
     var me = place(meId, -1.8, 0.5, 3.5, 0.5);
+    /* M510: Guenhwyvar at Zareth's feet in the showdown — zero offset
+       from his seat (the split models share the sculpt's world origin,
+       so her place in the composition lives in her geometry), at the
+       proportional height that gives her his scale factor. */
+    function placePanther(heroId, x, z, rotY) {
+      if (heroId !== 'hallchampion' || !GlbHero.ready('guenhwyvar')) return null;
+      var zc = GlbHero.ready('hallchampion'), gc = GlbHero.ready('guenhwyvar');
+      if (!zc || !gc) return null;
+      return place('guenhwyvar', x, z, 3.5 * (gc.maxY - gc.minY) / Math.max(0.01, (zc.maxY - zc.minY)), rotY);
+    }
+    var pantherMe = placePanther(meId, -1.8, 0.5, 0.5);
+    var pantherFoe = placePanther(foeId, 1.8, -1.8, -0.5);
     document.body.classList.add('showdown3d');
     var L = { box: box, renderer: renderer, raf: 0, t0: performance.now() };
     live = L;
@@ -11348,6 +11394,8 @@ var Showdown3D = (function () {
       camera.lookAt(0, 1.55, -0.7);
       if (me) me.rotation.y = 0.5 + 0.03 * Math.sin(t * 0.8);
       if (foe) foe.rotation.y = -0.5 - 0.03 * Math.sin(t * 0.8 + 1.2);
+      if (pantherMe) pantherMe.rotation.y = 0.5 + 0.03 * Math.sin(t * 0.8); // M510: she sways on his pivot, same formula, same seat
+      if (pantherFoe) pantherFoe.rotation.y = -0.5 - 0.03 * Math.sin(t * 0.8 + 1.2);
       for (var i = 0; i < flames.length; i++) {
         var f = 0.86 + 0.16 * Math.sin(t * 11 + i * 2.1) * Math.sin(t * 5.3 + i * 0.7);
         flames[i].scale.set(0.85 * f, 1.15 * (1.14 - 0.28 * f), 1);
@@ -11399,7 +11447,8 @@ function glbPreloadTick() {
    warms the heroes now and the set when they land (a short poll; the
    cinematic that needs the dressing is minutes away, and buildGlbStage
    fails safe regardless). Fires the set unconditionally after ~48 s so
-   a hero that can never load (Bram has no model) cannot starve it. */
+   a hero whose model can never land (a failed fetch reads never-ready)
+   cannot starve it. */
 function glbSetWarmWhenReady(a, b) {
   try {
     if (GlbHero.ready(a) && GlbHero.ready(b)) { GlbHero.preloadSet(); return; }

@@ -2036,7 +2036,89 @@
      #F0E6D2, Mist #B8ABA0. Display type Cinzel, UI type Inter (local
      fallbacks named in every stack). CSS + hub markup only - no
      mechanics, no card art moved, no school colours touched. */
-  .hubpage { display:flex; flex-direction:column; flex:1; min-height:0; gap:10px; font-family:'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  .hubpage { position:relative; display:flex; flex-direction:column; flex:1; min-height:0; gap:10px; font-family:'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  /* M511 (2026-12-02): THE COLISEUM VISTA - iteration 3's identity layer,
+     scoped to .hubpage (the home branch only) so the shared .menubg and
+     every other menu page keep their own sky. Layers, back to front:
+     glow > tiered arches > the ember gate > arena floor > drifting
+     smoke > rising embers > bottom scrim. */
+  .hubvista { position:fixed; inset:0; overflow:hidden; pointer-events:none;
+    background:radial-gradient(ellipse 70% 60% at 50% 38%, #2A2038 0%, rgba(42,32,56,0) 70%),
+    radial-gradient(ellipse 120% 35% at 50% 102%, rgba(232,135,58,.28), rgba(232,135,58,0) 70%),
+    linear-gradient(#120D1B, #1B1426 60%, #120D1B); }
+  .hubvista::after { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 52%, rgba(0,0,0,.55) 100%); }
+  .hv-tiers { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:12px; padding-bottom:92px;
+    -webkit-mask-image:linear-gradient(90deg, rgba(0,0,0,0), #000 14%, #000 86%, rgba(0,0,0,0)); mask-image:linear-gradient(90deg, rgba(0,0,0,0), #000 14%, #000 86%, rgba(0,0,0,0)); }
+  .hv-tier { display:flex; gap:10px; justify-content:center; width:max-content; }
+  .hv-tier i { flex:none; width:96px; height:134px; border-radius:48px 48px 0 0; background:linear-gradient(180deg, rgba(0,0,0,.55), rgba(232,135,58,.12)); box-shadow:inset 0 0 0 2px rgba(91,74,94,.32); }
+  .hv-tier.upper { opacity:.45; transform:scale(.9); }
+  .hv-tier.lower { opacity:.7; }
+  .hv-gate { position:absolute; left:50%; bottom:84px; transform:translateX(-50%); width:min(424px, 46vw); height:min(540px, 76%); border-radius:212px 212px 0 0;
+    background:radial-gradient(ellipse 70% 55% at 50% 78%, rgba(247,220,141,.5), rgba(232,135,58,.26) 40%, rgba(18,13,27,.95) 80%);
+    box-shadow:inset 0 0 0 9px #2A2030, inset 0 0 0 12px #14101D, inset 0 0 0 17px #241A2E, inset 0 0 60px rgba(0,0,0,.85), 0 0 90px rgba(232,135,58,.20); }
+  .hv-gate::before { content:""; position:absolute; top:-8px; left:50%; width:34px; height:26px; transform:translateX(-50%); background:linear-gradient(#5B4A5E, #2A2030); border-radius:4px 4px 0 0; box-shadow:0 0 0 2px #14101D; }
+  .hv-floor { position:absolute; left:0; right:0; bottom:0; height:100px; background:radial-gradient(ellipse 50% 100% at 50% 100%, rgba(232,135,58,.38), rgba(232,135,58,0) 75%), linear-gradient(rgba(74,53,36,0), #4A3524 170%); }
+  .hv-smoke { position:absolute; border-radius:50%; filter:blur(26px); mix-blend-mode:screen; opacity:.45; background:radial-gradient(circle, rgba(143,134,163,.55), rgba(143,134,163,0) 65%); animation:hubDrift 16s ease-in-out infinite alternate; }
+  .hv-smoke.a { width:340px; height:260px; left:calc(50% - 250px); bottom:120px; }
+  .hv-smoke.b { width:300px; height:235px; left:calc(50% - 40px); bottom:225px; animation-duration:22s; animation-delay:-6s; }
+  .hv-smoke.c { width:590px; height:145px; left:calc(50% - 295px); bottom:-14px; opacity:.3; animation-duration:28s; }
+  @keyframes hubDrift { from { transform:translate(-3%, 2%) scale(1); } to { transform:translate(4%, -3%) scale(1.12); } }
+  .hv-embers { position:absolute; left:50%; bottom:92px; width:262px; height:262px; transform:translateX(-50%); pointer-events:none;
+    background:radial-gradient(circle at 30% 70%, rgba(247,220,141,.9) 0 1px, rgba(247,220,141,0) 3px), radial-gradient(circle at 65% 55%, rgba(247,220,141,.8) 0 1px, rgba(247,220,141,0) 3px), radial-gradient(circle at 48% 30%, rgba(247,220,141,.7) 0 1px, rgba(247,220,141,0) 3px);
+    animation:hubRise 7s linear infinite; }
+  @keyframes hubRise { from { transform:translate(-50%, 6%); opacity:.9; } to { transform:translate(-50%, -14%); opacity:0; } }
+  .hv-scrim { position:absolute; left:0; right:0; bottom:0; height:34%; background:linear-gradient(rgba(18,13,27,0), rgba(18,13,27,.8)); }
+  .hubpage .hubtop { position:relative; z-index:2; }
+  /* M511: THE RAILS - iteration 3's stone tablets flank the arena: Build
+     on the left (Deck Builder, Collection, Heroes), Play modes on the
+     right (The Climb, Draft). hubTile() markup, labels, subs and
+     handlers are the shipped ones; only the seating and paint are new. */
+  .hubmid { position:relative; z-index:1; flex:1; min-height:0; display:flex; gap:10px; }
+  .hubrail { display:flex; flex-direction:column; gap:10px; flex:none; width:min(27%, 292px); }
+  .hubrail .tile { position:relative; flex:1; display:flex; align-items:center; gap:11px; padding:8px 13px; text-align:left; color:#F0E6D2; cursor:pointer; font:inherit;
+    background:radial-gradient(ellipse at 50% 0%, rgba(240,230,210,.08), rgba(240,230,210,0) 60%), linear-gradient(165deg, #3A2C40, #2A2030 45%, #1B1426);
+    border:1px solid #5B4A5E; border-radius:12px 12px 8px 8px;
+    box-shadow:inset 0 1px 0 rgba(240,230,210,.14), inset 0 -2px 0 rgba(0,0,0,.4), 0 4px 10px rgba(0,0,0,.5);
+    animation:tileIn .34s ease backwards; transition:transform .18s ease, filter .18s ease, box-shadow .18s ease; }
+  .hubrail .tile:nth-child(2) { animation-delay:.045s; } .hubrail .tile:nth-child(3) { animation-delay:.09s; }
+  .hubrail.r .tile { flex-direction:column; justify-content:center; text-align:center; gap:7px; }
+  .hubrail .tile:hover { transform:translateY(-2px); filter:brightness(1.12); box-shadow:inset 0 1px 0 rgba(240,230,210,.18), inset 0 0 0 1px rgba(242,194,107,.7), 0 6px 14px rgba(0,0,0,.6); }
+  .hubrail .tile:active { transform:translateY(1px) scale(.985); }
+  .hubrail .tile .tico { font-size:26px; line-height:1; flex:none; filter:drop-shadow(0 0 6px rgba(242,194,107,.35)); }
+  .hubrail.r .tile .tico { font-size:36px; }
+  .hubrail .tile .tt { font-family:'Cinzel', Georgia, serif; font-size:16px; font-weight:700; letter-spacing:.03em; color:#F0E6D2; min-width:0; }
+  .hubrail .tile .ts { font-size:11px; color:#B8ABA0; margin-top:2px; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-width:0; }
+  .hubrail.l .tile { flex-wrap:wrap; align-content:center; }
+  .hubrail.l .tile .ts { flex:1 0 100%; }
+  .hubrail .tile.locked { opacity:.55; }
+  .hubrail .tile .lock { position:absolute; top:6px; right:8px; font-size:9px; font-weight:800; letter-spacing:.1em; color:#F2C26B; }
+  /* M511: THE HERO SLOT - the selected hero stands in the arena. The art
+     is a cover-cropped painting, not a figure, so .hsart feathers every
+     edge into the vista (two-axis mask) and the slot grounds it with an
+     ember aura and a floor shadow: no hard rectangle ever shows. */
+  .hubstage { position:relative; flex:1; min-width:0; }
+  .heroslot { position:absolute; inset:0; display:block; width:100%; margin:0; padding:0; background:none; border:0; cursor:pointer; font:inherit; }
+  .heroslot::before { content:""; position:absolute; left:50%; bottom:3%; transform:translateX(-50%); width:min(400px, 96%); height:62%; background:radial-gradient(ellipse at 50% 62%, rgba(232,135,58,.30), rgba(232,135,58,0) 70%); }
+  .heroslot::after { content:""; position:absolute; left:50%; bottom:1.5%; transform:translateX(-50%); width:min(300px, 78%); height:26px; border-radius:50%; background:radial-gradient(ellipse at center, rgba(0,0,0,.55), rgba(0,0,0,0) 70%); }
+  .hsart { position:absolute; z-index:1; left:50%; bottom:5%; transform:translateX(-50%); width:min(330px, 88%); height:90%; background-size:cover; background-repeat:no-repeat;
+    -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,0) 0, #000 16%, #000 76%, rgba(0,0,0,0) 99%), linear-gradient(90deg, rgba(0,0,0,0) 0, #000 15%, #000 85%, rgba(0,0,0,0) 100%);
+    -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(180deg, rgba(0,0,0,0) 0, #000 16%, #000 76%, rgba(0,0,0,0) 99%), linear-gradient(90deg, rgba(0,0,0,0) 0, #000 15%, #000 85%, rgba(0,0,0,0) 100%);
+    mask-composite:intersect; }
+  .hssigil { display:flex; align-items:center; justify-content:center; font-size:120px; color:#F2C26B; background:none; -webkit-mask-image:none; mask-image:none; text-shadow:0 0 34px rgba(232,135,58,.5); }
+  .hscap { position:absolute; z-index:2; left:0; right:0; bottom:0; display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center; pointer-events:none; }
+  .hsname { font-family:'Cinzel', Georgia, 'Times New Roman', serif; font-weight:700; font-size:30px; letter-spacing:.05em; color:#fff; text-shadow:0 2px 12px rgba(0,0,0,.9); }
+  .hssub { font-size:12px; color:#D9CFBF; text-shadow:0 1px 6px rgba(0,0,0,.95); }
+  .hubbottom { position:relative; z-index:2; display:flex; justify-content:center; }
+  .playpill { font-family:'Cinzel', Georgia, serif; text-transform:uppercase; letter-spacing:.2em; font-size:20px; font-weight:700; color:#2A1602;
+    background:linear-gradient(180deg, #F7DC8D, #F2C26B 55%, #E8873A); border:1px solid #ffe1a0; border-radius:14px; padding:13px 56px; min-width:250px; cursor:pointer;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(90,55,5,.45), 0 6px 22px rgba(242,194,107,.4), 0 3px 8px rgba(0,0,0,.6);
+    text-shadow:0 1px 0 rgba(255,235,170,.7); animation:hubBreathe 4s ease-in-out infinite; transition:transform .18s ease, filter .18s ease; }
+  .playpill:hover { filter:brightness(1.08); }
+  .playpill:active { transform:scale(.99); }
+  @keyframes hubBreathe { 50% { box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(90,55,5,.45), 0 9px 30px rgba(242,194,107,.6), 0 3px 8px rgba(0,0,0,.6); } }
+  @media (prefers-reduced-motion: reduce) { .hv-smoke, .hv-embers, .playpill { animation:none; } }
+  @media (orientation: portrait) { .hubrail { width:31%; } .hubrail .tile { padding:6px 8px; gap:7px; } .hubrail .tile .tt { font-size:13.5px; } .hubrail .tile .tico { font-size:20px; } .hubrail.r .tile .tico { font-size:26px; } .hsname { font-size:24px; } }
   .hubtop { display:flex; align-items:flex-start; gap:8px; }
   .hubplaque { display:flex; align-items:center; gap:10px; flex:1; min-width:0; text-align:left; font:inherit; cursor:pointer; color:#F0E6D2; background:linear-gradient(160deg, #2A2030, #1B1426); border:1px solid #5B4A5E; border-radius:12px; padding:7px 10px; box-shadow:0 3px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(240,230,210,.07); }
   .hubplaque:active { transform:scale(.99); }
@@ -2055,35 +2137,20 @@
   .curchip .cur-ico { font-size:13px; line-height:1; }
   .curchip .cur-ico.gem { color:#7fd4ff; text-shadow:0 0 6px rgba(127,212,255,.7); font-size:11px; }
   .gearbtn { width:38px; height:38px; border-radius:50%; background:linear-gradient(160deg, #2A2030, #1B1426); border:1px solid #5B4A5E; color:#F0E6D2; font-size:16px; cursor:pointer; padding:0; line-height:1; }
-  .playbanner { position:relative; display:block; width:100%; flex:1; height:auto; min-height:132px; margin:0; padding:0; border-radius:16px; overflow:hidden; border:1px solid #5B4A5E; background:#150F1F; cursor:pointer; font:inherit; text-align:left; box-shadow:0 8px 22px rgba(0,0,0,.5); }
-  .playbanner .pbart { position:absolute; inset:0; background-size:cover; background-repeat:no-repeat; }
-  .playbanner .pbshade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(21,15,31,.02) 42%, rgba(21,15,31,.88) 90%), linear-gradient(100deg, rgba(21,15,31,.5), rgba(21,15,31,0) 55%); }
-  .playbanner .pbcore { position:absolute; inset:0; display:block; padding:0; height:auto; }
-  .playbanner .pbkick { position:absolute; top:10px; left:0; background:#7A2E45; color:#F0E6D2; font-size:10.5px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; padding:4px 14px 4px 10px; clip-path:polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
-  .playbanner .pbhero { position:absolute; left:14px; bottom:25px; font-family:'Cinzel', Georgia, 'Times New Roman', serif; font-weight:700; font-size:29px; letter-spacing:.02em; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.75); }
-  .playbanner .pbsub { position:absolute; left:14px; bottom:8px; font-size:11.5px; color:#B8ABA0; text-shadow:0 1px 4px rgba(0,0,0,.8); }
-  .hubbottom { display:flex; flex-direction:column; gap:9px; }
-  .hubtiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin:0; }
-  .hubtiles .tile { text-align:center; background:linear-gradient(180deg, #2A2030, #1E1729); border:1px solid #5B4A5E; border-top:3px solid #5B4A5E; border-radius:10px; padding:9px 5px 8px; color:#F0E6D2; box-shadow:inset 0 1px 0 rgba(240,230,210,.06), 0 3px 8px rgba(0,0,0,.4); }
-  .hubtiles .tile .tico { font-size:20px; line-height:1.1; }
-  .hubtiles .tile .tt { font-family:'Cinzel', Georgia, serif; text-transform:uppercase; letter-spacing:.07em; font-size:12px; font-weight:700; margin-top:4px; color:#F0E6D2; }
-  .hubtiles .tile .ts { font-size:9.5px; color:#B8ABA0; margin-top:2px; line-height:1.3; }
-  .playpill { font-family:'Cinzel', Georgia, serif; text-transform:uppercase; letter-spacing:.14em; font-size:19px; font-weight:700; color:#2A1602; background:linear-gradient(180deg, #F2C26B, #E8873A); border:1px solid #ffe1a0; border-radius:999px; padding:12px 20px; width:100%; cursor:pointer; box-shadow:0 6px 18px rgba(232,135,58,.35), inset 0 1px 0 rgba(255,255,255,.5); }
-  .playpill:active { transform:scale(.99); }
   h1.logo, .pagetitle { font-family:'Cinzel', Georgia, 'Times New Roman', serif; }
   @media (orientation: landscape) and (max-height: 540px) {
     .hubpage { gap:7px; }
-    .hubbottom { flex-direction:row; align-items:stretch; }
-    .hubtiles { flex:1; grid-template-columns:repeat(5, 1fr); }
-    .hubtiles .tile { padding:7px 3px 6px; }
-    .hubtiles .tile .tico { font-size:16px; }
-    .hubtiles .tile .tt { font-size:10.5px; }
-    .hubtiles .tile .ts { display:none; }
+    .hubrail { gap:7px; }
+    .hubrail .tile { padding:7px 9px; }
+    .hubrail .tile .tico { font-size:19px; } .hubrail.r .tile .tico { font-size:24px; }
+    .hubrail .tile .tt { font-size:12.5px; }
+    .hubrail .tile .ts { display:none; }
+    .hsname { font-size:21px; }
+    .hsart { width:min(215px, 64%); height:96%; }
     .playpill { width:auto; padding:10px 30px; font-size:17px; }
-    .playbanner { min-height:0; }
-    .playbanner .pbart { background-position:50% 30% !important; } /* M502 (Wave A): landscape only — the showcase focal (15%) put the cover band on the hood crown; 30% seats it on the face. Portrait keeps the shipped focal. */
+    .hssub { font-size:10.5px; }
+    /* M511: the M502 banner focal rule retired with the banner itself - the hero slot reads PORTRAIT_POS directly. */
     .shell.stage .board { scrollbar-width:none; } .shell.stage .board::-webkit-scrollbar { display:none; } /* M502 (Wave A): the boards' only overflow is stagger-ghost paint (measured: ghost emblems reach 6-7px past the 76px row mid-animation), which computes overflow-y:auto and painted white classic scrollbar tracks beside both boards. overflow-y:hidden would clip that paint, so the tracks are suppressed instead - nothing clipped, nothing scrollable lost (boards never scroll by design) */
-    .playbanner .pbhero { font-size:22px; bottom:22px; }
     .hubplaque { padding:5px 8px; }
     .hubplaque .pava { width:38px; height:38px; }
   }
@@ -14530,21 +14597,33 @@ function guideHtml() {
     (last ? '<button class="big" style="flex:2" onclick="guideOpen=false;render()">Done \u2713</button>' : '<button class="big" style="flex:2" onclick="guideStep++;render()">Next \u2192</button>') + '</div>' +
     '<button class="ghost" style="width:100%;margin-top:8px;font-size:12.5px;opacity:.8" onclick="guideOpen=false;render()">Close</button></div></div>';
 }
-/* M501 (2026-11-29): THE FEATURED HERO - the blueprint hub's centre
-   presentation: the hero's own portrait art full-bleed (the art does
-   not move; the scrim and type ride over it), a Banner-red FEATURED
-   ribbon, the hero's name in display type, and a quiet line of school,
-   life and the deck they pilot. The whole banner is the door to the
-   match desk (hubShow('play')); the one-tap quick start the old banner
-   carried now lives on the hub's gold PLAY pill (startMatch itself). */
-function playBannerHtml() {
+/* M511 (2026-12-02): THE COLISEUM HUB - hub iteration 3, integrated.
+   Jesse's Dec 1 ruling governs this screen: the hub is HERO-AGNOSTIC and
+   the coliseum itself is its identity, so the M501 featured-hero banner
+   is retired. The vista below (tiered arches, the ember gate, the arena
+   floor, drifting smoke) is the room; the only hero presence is the
+   player's own selected hero (setup.me) standing in the hero slot -
+   whoever they picked, presented the same way for all 18. No hero is
+   featured here, and no "featured" framing survives on this screen. */
+function vistaHtml() {
+  var arch = '<i></i>'.repeat(20);
+  return '<div class="hubvista" aria-hidden="true"><div class="hv-tiers"><div class="hv-tier upper">' + arch + '</div><div class="hv-tier lower">' + arch + '</div></div><div class="hv-gate"></div><div class="hv-floor"></div><div class="hv-smoke a"></div><div class="hv-smoke b"></div><div class="hv-smoke c"></div><div class="hv-embers"></div><div class="hv-scrim"></div></div>';
+}
+/* M511: THE HERO SLOT - the centre of the arena. The live art is a
+   cover-cropped painting (PORTRAITS + the PORTRAIT_POS showcase focal),
+   not a full figure, so the slot feathers the painting's edges into the
+   vista (the .hsart mask in the M511 CSS) and grounds it on the arena
+   floor with an ember aura and shadow - no hard rectangle ever shows.
+   The caption carries the same live line the banner carried: schools,
+   life, and the deck they pilot. The slot stays the match desk's door
+   (hubShow('play')), exactly as the banner was. */
+function heroSlotHtml() {
   var p = (typeof PORTRAITS !== 'undefined' && PORTRAITS[setup.me]) ? PORTRAITS[setup.me] : '';
   var pos = (typeof PORTRAIT_POS !== 'undefined' && PORTRAIT_POS[setup.me] || ['50% 15%', '50% 15%'])[1];
   var schools = (HERO_SCHOOLS[setup.me] || []).map(function (sc) { return SCHOOL_META[sc].icon + ' ' + SCHOOL_META[sc].name; }).join(' + ');
-  return '<button class="playbanner" onclick="hubShow(\'play\')" aria-label="Featured hero - open the match desk">' + (p ? '<span class="pbart" style="background-image:url(' + p + ');background-position:' + pos + '"></span>' : '') + '<span class="pbshade"></span>' +
-    '<span class="pbcore"><span class="pbkick">Featured hero</span>' +
-    '<span class="pbhero">' + esc(HEROES[setup.me].name) + '</span>' +
-    '<span class="pbsub">' + schools + ' \u00B7 ' + HEROES[setup.me].life + ' life \u00B7 piloting \u201C' + esc(fightingDeckLabel(setup.me)) + '\u201D</span></span></button>';
+  return '<button class="heroslot" onclick="hubShow(\'play\')" aria-label="' + esc(HEROES[setup.me].name) + ' - open the match desk">' + (p ? '<span class="hsart" style="background-image:url(' + p + ');background-position:' + pos + '"></span>' : '<span class="hsart hssigil">' + (SIGILS[setup.me] || '\u2726') + '</span>') +
+    '<span class="hscap"><span class="hsname">' + esc(HEROES[setup.me].name) + '</span>' +
+    '<span class="hssub">' + schools + ' \u00B7 ' + HEROES[setup.me].life + ' life \u00B7 piloting \u201C' + esc(fightingDeckLabel(setup.me)) + '\u201D</span></span></button>';
 }
 function settingsHtml() {
   return '<div class="overlay" onclick="settingsOpen=false;render()"><div class="box setbox' + pi() + '" style="max-width:400px" onclick="event.stopPropagation()"><h2 style="text-align:center">\u2699\uFE0F Settings</h2>' +
@@ -14791,27 +14870,31 @@ function renderMenu() {
       (function () { var pk = climbParked(); if (!pk) return ''; var rr = CLIMB_RUNGS[pk - 1]; return '<div class="parkrow" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0"><button class="big" onclick="resumeClimb()">▶ Resume at rung ' + pk + ' — ' + esc(HEROES[rr.hero].name) + '</button><span style="font-size:12px;color:#a793d6">Your place is saved on this device.</span></div>'; })() +
       '<button class="' + (climbParked() ? 'ghost big' : 'big') + '" onclick="startClimb()">' + (climbParked() ? '↺ Start fresh at rung 1' : 'Start The Climb') + '</button>' +
       (climbBest() > 1 ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><span style="font-size:12px;color:#a793d6">Practice a cleared rung:</span>' + CLIMB_RUNGS.slice(0, climbBest()).map(function (r, i) { return '<button class="ghost hit" style="padding:5px 11px;font-size:12.5px" onclick="startClimbAt(' + (i + 1) + ')">↺ Rung ' + (i + 1) + '</button>'; }).join('') + '</div>' : '') + '</div>';
-  } else { /* 'home' - M501: THE BLUEPRINT HUB. Top bar (plaque +
-     currencies + gear), the featured hero, five stone tablets, one
-     gold PLAY pill. No logo head, no scroll: the fixed page owns the
-     whole composition. Every door is the shipped one - Deck Builder
-     and The Climb ride their hub pages, Collection opens the library,
-     Heroes opens the New Match stepped flow at its hero step, Draft
-     opens the match desk (drafts are the in-duel pick-1-of-3 law;
-     the desk is their door), and PLAY is startMatch itself. How to
+  } else { /* 'home' - M511: THE COLISEUM HUB (iteration 3). Top bar (plaque +
+     currencies + gear), then the arena: Build tablets on the left rail
+     (Deck Builder, Collection, Heroes), Play-mode tablets on the right
+     (The Climb, Draft), the selected hero standing in the centre slot
+     over the ember gate, and one gold PLAY pill beneath. No logo head,
+     no scroll: the fixed page owns the whole composition. Every door is
+     the shipped one - Deck Builder and The Climb ride their hub pages,
+     Collection opens the library, Heroes opens the New Match stepped
+     flow at its hero step, Draft opens the match desk (drafts are the
+     in-duel pick-1-of-3 law; the desk is their door), the hero slot
+     opens the match desk too, and PLAY is startMatch itself. How to
      Play / Glossary / Guide / Settings live in the account area now
      (the profile sheet's doors) and on the More page behind it. */
     var climbSub = climbParked() ? ('Paused at rung ' + climbParked() + ' of ' + CLIMB_RUNGS.length + ' - resume anytime') : (climbBest() > 0 ? ('Best: rung ' + climbBest() + ' of ' + CLIMB_RUNGS.length + ' \u00B7 Umbra waits at the summit') : (CLIMB_RUNGS.length + ' rungs. Umbra waits at the summit'));
     var collN = Object.keys(CARDS).filter(function (id) { return !CARDS[id].generatedOnly; }).length;
-    html = '<div class="hubpage">' + hubHtml(rec) + playBannerHtml() +
-      '<div class="hubbottom"><div class="hubtiles">' +
+    html = '<div class="hubpage">' + vistaHtml() + hubHtml(rec) +
+      '<div class="hubmid"><div class="hubrail l">' +
       hubTile('\uD83C\uDCCF', 'Deck Builder', 'Piloting \u201C' + esc(fightingDeckLabel(setup.me)) + '\u201D', 'hubShow(\'decks\')', false) +
       hubTile('\uD83D\uDCDA', 'Collection', 'Card Library \u00B7 ' + collN + ' cards', 'hubShow(\'collection\')', false) +
-      hubTile('\uD83E\uDDD7', 'The Climb', climbSub, 'hubShow(\'climb\')', false) + // M509 (Wave L J-7): the tablet is named for the room it opens — it was "Quests" while opening The Climb
       hubTile('\uD83E\uDDB8', 'Heroes', 'All ' + Object.keys(HEROES).length + ' heroes - pick your fighter', 'openMatchSetup(1)', false) +
+      '</div><div class="hubstage">' + heroSlotHtml() + '</div><div class="hubrail r">' +
+      hubTile('\uD83E\uDDD7', 'The Climb', climbSub, 'hubShow(\'climb\')', false) + // M509 (Wave L J-7): the tablet is named for the room it opens — it was "Quests" while opening The Climb
       hubTile('\uD83C\uDCC4', 'Draft', 'Pick 1 of 3 - drafts ride every duel', 'hubShow(\'play\')', false) +
-      '</div>' +
-      '<button class="playpill" onclick="startMatch()">\u25B6 Play</button></div></div>';
+      '</div></div>' +
+      '<div class="hubbottom"><button class="playpill" onclick="startMatch()">\u25B6 Play</button></div></div>';
   }
   $app.innerHTML = '<div class="fixedpage menupage' + pi() + '">' + bg + html + '</div>';
 }

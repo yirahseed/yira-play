@@ -2196,6 +2196,16 @@
        clipping Done. Widen + compact, the sheetbox treatment. */
     .overlay .box.setbox { width:min(520px, 94vw); max-width:520px !important; padding:14px 20px; }
     .setbox .setcol button.big { padding:9px 6px; font-size:13.5px; }
+  /* M516: match chrome — settings sections + segmented theme radios */
+  .mc-sec { text-align:left; font-size:11px; font-weight:800; letter-spacing:.16em; color:#a793d6; text-transform:uppercase; margin:9px 0 5px; }
+  .overlay .box.setbox { padding:16px 20px; }
+  .overlay .box.setbox > h2 { margin:0 0 2px; font-size:21px; }
+  .mc-seg { display:flex; gap:6px; }
+  .mc-seg button { flex:1 1 0; min-height:44px; padding:6px 4px; font-size:12.5px; border-radius:10px; background:rgba(20,14,34,.65); color:#c4b6e8; border:1.5px solid rgba(200,170,255,.25); cursor:pointer; }
+  .mc-seg button[aria-checked="true"] { background:linear-gradient(180deg,#6d28d9,#4c1d95); color:#fff; border-color:#d8b45a; box-shadow:0 0 0 1px rgba(216,180,90,.5), 0 2px 8px rgba(0,0,0,.45); font-weight:700; }
+  .mc-resume { grid-column:1 / -1; min-height:52px; }
+  .sheetbox .sheetgrid > button.big { min-height:44px; }
+
     .overlay .box.setbox > button.big { margin-top:10px; }
     /* M309: the hero profile sheet, two columns — the stacked sheet ran
        606px (foe) / 648px (mine) tall here, unscrollable, with the blurb
@@ -9719,18 +9729,23 @@ function showSheet() { try { sfx('click'); } catch (e) {} sheetOpen = true; rend
 function closeSheet() { sheetOpen = false; render(); }
 function sheetConcede() { if (concedeArmed) { sheetOpen = false; concede(); } else concede(); }
 function sheetHtml() {
+  /* M516: match chrome iteration 1's pause hierarchy — the live context
+     line rides under the title, Resume is the full-width gold primary,
+     the exits sit beneath at the 44px floor. Every control is the
+     shipped one; concede keeps its two-tap arm (no dialog added). */
   return '<div class="overlay" onclick="closeSheet()"><div class="box sheetbox' + pi() + '" onclick="event.stopPropagation()"><div class="sheetgrid"><h2 style="text-align:center">⏸ Paused</h2>' +
-    '<button class="big" onclick="closeSheet()">▶ Resume</button>' +
+    '<p style="font-size:12px;color:#a793d6;text-align:center">Turn ' + (typeof G !== 'undefined' && G ? G.turnNumber : '—') + (typeof G !== 'undefined' && G && G.winner === null ? (G.active === humanIdx ? ' · your move' : ' · their move') : '') + ' · ❤️ you ' + (typeof G !== 'undefined' && G ? G.players[humanIdx].life : '—') + ' · foe ' + (typeof G !== 'undefined' && G ? G.players[aiIdx].life : '—') + (typeof climb !== 'undefined' && climb ? ' · ⛰️ Climb rung ' + climb.rung + ' of ' + CLIMB_RUNGS.length : '') + '<br><span class="pmdrop">The foe waits. Nothing moves while you are here.</span></p>' +
+    '<button class="big mc-resume" onclick="closeSheet()">▶ Resume</button>' +
     '<button class="ghost big" onclick="toggleMute();showSheet()">' + (muted ? '🔇 Sound: off' : '🔊 Sound: on') + '</button>' +
-    '<div class="volrow" style="display:flex;align-items:center;gap:8px;margin:4px 0 2px;min-height:44px"><span style="font-size:13px;color:#c4b6e8">Volume</span><input type="range" min="0" max="100" value="' + volume + '" oninput="setVolume(this.value)" onchange="volTick()" style="flex:1;height:28px;accent-color:#8b5cf6"></div>' +
     '<button class="ghost big" onclick="toggleCalm()">' + (calm ? '🍃 Motion: calm (animations near-instant)' : '🎞️ Motion: full') + '</button>' +
+    '<div class="volrow" style="display:flex;align-items:center;gap:8px;margin:4px 0 2px;min-height:44px"><span style="font-size:13px;color:#c4b6e8">Volume</span><input type="range" min="0" max="100" value="' + volume + '" oninput="setVolume(this.value)" onchange="volTick()" style="flex:1;height:28px;accent-color:#8b5cf6"></div>' +
     '<button class="ghost big" onclick="sheetOpen=false;showLog()">📜 Battle log</button>' +
     '<button class="ghost big" onclick="sheetOpen=false;openIntro()">🎓 How to play</button>' +
     '<button class="ghost big" onclick="sheetOpen=false;openGlossary()">📖 Glossary</button>' +
     '<button class="ghost big" onclick="sheetOpen=false;startMatch()">↻ Restart match</button>' +
     '<button class="ghost big" onclick="sheetConcede()">' + (concedeArmed ? '🏳 Tap again to yield the match' : '🏳 Concede') + '</button>' +
     '<button class="ghost big" onclick="sheetOpen=false;backToMenu()">🚪 Abandon match — back to menu</button>' +
-    '<p style="font-size:12px;color:#a793d6;text-align:center">Turn ' + (typeof G !== 'undefined' && G ? G.turnNumber : '—') + (typeof G !== 'undefined' && G && G.winner === null ? (G.active === humanIdx ? ' · your move' : ' · their move') : '') + ' · ❤️ you ' + (typeof G !== 'undefined' && G ? G.players[humanIdx].life : '—') + ' · foe ' + (typeof G !== 'undefined' && G ? G.players[aiIdx].life : '—') + (typeof climb !== 'undefined' && climb ? ' · ⛰️ Climb rung ' + climb.rung + ' of ' + CLIMB_RUNGS.length : '') + '<br><span class="pmdrop">The foe waits. Nothing moves while you are here.</span></p></div></div></div>';
+    '</div></div></div>';
 }
 function showLog() { try { sfx('click'); } catch (e) {} logOpen = true; try { var lb = document.querySelector('.pause-btn'); if (lb) lb.classList.remove('hasnews'); } catch (e) {} render(); }
 function closeLog() { logOpen = false; render(); }
@@ -14878,12 +14893,18 @@ function heroSlotHtml() {
     '<span class="hssub">' + schools + ' \u00B7 ' + HEROES[setup.me].life + ' life \u00B7 piloting \u201C' + esc(fightingDeckLabel(setup.me)) + '\u201D</span></span></button>';
 }
 function settingsHtml() {
+  /* M516: match chrome iteration 1's sectioned panel, carrying ONLY the
+     build's real controls. Theme rides a segmented radio group at the
+     44px tap floor (the mock's segmented radios were 40px — its one
+     must-fix, fixed here). */
   return '<div class="overlay" onclick="settingsOpen=false;render()"><div class="box setbox' + pi() + '" style="max-width:400px" onclick="event.stopPropagation()"><h2 style="text-align:center">\u2699\uFE0F Settings</h2>' +
-    '<label>Theme (skin)</label><select onchange="setTheme(this.value)">' + Object.keys(THEMES).map(function (id) { return '<option value="' + id + '"' + (id === theme ? ' selected' : '') + '>' + THEMES[id] + '</option>'; }).join('') + '</select>' +
-    '<div class="setrow"><div class="setcol"><label>Sound</label><button class="ghost big" onclick="toggleMute()">' + (muted ? '\uD83D\uDD07 Sound: off' : '\uD83D\uDD0A Sound: on') + '</button>' +
-    '</div><div class="setcol"><label>Motion</label><button class="ghost big" onclick="toggleCalm()">' + (calm ? '\uD83C\uDF43 Calm: on (animations near-instant)' : '\uD83C\uDF9E\uFE0F Calm: off') + '</button>' +
-    '</div></div><label>Volume</label><input type="range" min="0" max="100" value="' + volume + '" oninput="setVolume(this.value)" onchange="volTick()" style="width:100%;height:28px;accent-color:#8b5cf6">' +
-    '<button class="big" style="margin-top:14px" onclick="settingsOpen=false;render()">Done</button></div></div>';
+    '<div class="mc-sec">Display</div>' +
+    '<div class="mc-seg" role="radiogroup" aria-label="Theme (skin)">' + Object.keys(THEMES).map(function (id) { return '<button role="radio" aria-checked="' + (id === theme) + '" onclick="setTheme(\'' + id + '\')">' + THEMES[id] + '</button>'; }).join('') + '</div>' +
+    '<button class="ghost big" style="width:100%;min-height:48px;margin-top:6px" onclick="toggleCalm()">' + (calm ? '\uD83C\uDF43 Motion: calm (animations near-instant)' : '\uD83C\uDF9E\uFE0F Motion: full') + '</button>' +
+    '<div class="mc-sec">Audio</div>' +
+    '<button class="ghost big" style="width:100%;min-height:48px" onclick="toggleMute()">' + (muted ? '\uD83D\uDD07 Sound: off' : '\uD83D\uDD0A Sound: on') + '</button>' +
+    '<div style="display:flex;align-items:center;gap:8px;margin-top:6px;min-height:44px"><span style="font-size:13px;color:#c4b6e8">Volume</span><input type="range" min="0" max="100" value="' + volume + '" oninput="setVolume(this.value)" onchange="volTick()" style="flex:1;height:44px;accent-color:#8b5cf6"></div>' +
+    '<button class="big" style="margin-top:10px" onclick="settingsOpen=false;render()">Done</button></div></div>';
 }
 function hubGo(id) { try { sfx('click'); } catch (e) {} var n = document.getElementById(id); if (n) n.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); }
 function hubTile(ico, t, sub, onclick, locked) {

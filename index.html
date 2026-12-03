@@ -328,9 +328,16 @@
   .emblem-glyph { font-size:27px; line-height:1; }
   .emblem-pow, .emblem-hp { position:absolute; bottom:9px; min-width:23px; height:23px; padding:0 4px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
                  font-size:11.5px; font-weight:800; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.6); border:1.5px solid rgba(20,10,2,.75); box-shadow:inset 0 1px 2px rgba(255,255,255,.5), inset 0 -2px 3px rgba(0,0,0,.35), 0 1px 3px rgba(0,0,0,.5); z-index:3; }
-  .emblem-pow { left:-5px; background:radial-gradient(circle at 35% 28%, #ffd98a, #e08a1e 55%, #9c4d0d 90%); clip-path:polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); box-shadow:inset 0 1px 2px rgba(255,255,255,.5), inset 0 -2px 3px rgba(0,0,0,.35); filter:drop-shadow(0 1px 2px rgba(0,0,0,.55)); }
-  .emblem-hp { right:-5px; background:radial-gradient(circle at 35% 28%, #b9ffd0, #35b263 55%, #146c33 90%); }
-  .emblem-hp.hurt { background:radial-gradient(circle at 35% 28%, #ffc2cd, #e04a63 55%, #8c1f30 90%); }
+  /* M514 (battlefield 3 / template 2): the emblem's stat chips are the
+     same socketed gems the cards wear — sapphire power, ruby health. */
+  .emblem-pow { left:-5px; background:radial-gradient(circle at 35% 28%, #cfe4ff, #3f74d6 52%, #16307a 88%); box-shadow:inset 0 1px 2px rgba(255,255,255,.5), inset 0 -2px 3px rgba(0,0,0,.35), 0 1px 3px rgba(0,0,0,.5), 0 0 0 2px #221809, 0 0 0 3px rgba(216,178,90,.45); }
+  .emblem-hp { right:-5px; background:radial-gradient(circle at 35% 28%, #ffc9d2, #d92c47 52%, #6d0f22 88%); box-shadow:inset 0 1px 2px rgba(255,255,255,.5), inset 0 -2px 3px rgba(0,0,0,.35), 0 1px 3px rgba(0,0,0,.5), 0 0 0 2px #221809, 0 0 0 3px rgba(216,178,90,.45); }
+  .emblem-hp.hurt { background:linear-gradient(118deg, transparent 44%, rgba(15,0,3,.55) 47%, rgba(15,0,3,.55) 50%, transparent 54%), radial-gradient(circle at 35% 28%, #e8a7b2, #a11c33 52%, #42060f 88%); }
+  /* M514: a signature creature wears the garnet signet seal on its emblem. */
+  .emblem-seal { position:absolute; top:-5px; right:-5px; width:14px; height:14px; z-index:4; pointer-events:none; border-radius:50%;
+                 background:radial-gradient(circle at 36% 30%, #e56a7e, #a41230 52%, #5d0a1e 88%);
+                 border:1.5px solid #2a060d; box-shadow:0 1px 4px rgba(0,0,0,.65), inset 0 1px 2px rgba(255,255,255,.55), inset 0 -2px 3px rgba(0,0,0,.5), 0 0 0 2px rgba(212,84,108,.30); }
+  .emblem-seal::after { content:'\2605'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:8px; line-height:1; color:#ffd9de; text-shadow:0 1px 1px rgba(0,0,0,.6); }
   .emblem-pow.buffed, .emblem-hp.buffed { color:#c9ffe0; }
   .emblem-pow.debuffed, .emblem-hp.debuffed { color:#ffd2c4; }
   .emblem-pip { position:absolute; left:50%; bottom:-5px; z-index:3; transform:translateX(-50%); width:11px; height:11px; border-radius:50%; z-index:2;
@@ -9198,7 +9205,7 @@ function emblemHtml(inst, ownerIdx, opts) {
   if (wardNow) kwBig += '<span class="kw-ward" title="Ward"></span>';
   if (allKw.indexOf('sneak') >= 0 && (!inst.sneakUsed || d.sneakInfinite)) kwBig += '<span class="kw-sneak" title="Sneak"></span>'; // M209 (Jesse B9): the veil marks LIVE sneak only — once spent, the creature wears its normal face again; sneakInfinite never spends, so its veil never lifts
   return '<div class="emblem' + (opts.cls || '') + openHit + wounded + '" data-uid="' + inst.uid + '"' + (opts.onclick ? ' onclick="' + opts.onclick + '"' : '') + '>' +
-    '<div class="emblem-head' + (d.signatureFor ? ' sighead' : '') + '"><div class="emblem-rim"' + rimStyle + '></div><div class="emblem-face">' + face + '</div>' + kwBig +
+    '<div class="emblem-head' + (d.signatureFor ? ' sighead' : '') + '"><div class="emblem-rim"' + rimStyle + '></div><div class="emblem-face">' + face + '</div>' + (d.signatureFor ? '<span class="emblem-seal"></span>' : '') + kwBig +
     '<span class="emblem-pow' + ((inst.permPower + (inst.tempPower || 0)) > 0 ? ' buffed' : (inst.permPower + (inst.tempPower || 0)) < 0 ? ' debuffed' : '') + '">' + effPow(inst) + '⚔</span>' +
     '<span class="emblem-hp' + (inst.permHealth > 0 ? ' buffed' : inst.permHealth < 0 ? ' debuffed' : '') + (inst.damage > 0 ? ' hurt' : '') + '">' + hpLeft + '♥</span><span class="emblem-pip"></span>' + (opts.zz ? '<span class="emblem-zz">Zz</span>' : '') + (inst.doom > 0 ? '<span class="emblem-doom" title="Doomed — dies when the counter runs out">💀' + inst.doom + '</span>' : '') + '</div>' +
     (opts.chev ? '<div class="chev">⌄⌄⌄</div>' : '') + (opts.sick ? '<div class="sickchip" title="Summoned this turn — it can attack next turn">⏳</div>' : '') + (opts.blocking ? '<div class="blockchip" title="Blocking">🛡️</div>' : '') +

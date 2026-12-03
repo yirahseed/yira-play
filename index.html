@@ -1023,6 +1023,178 @@
   .bigcard.sheet .cname { background:none; background-image:none; background-color:transparent; color:#e9d8a6; text-shadow:none; box-shadow:none; padding:0; font-size:20px; white-space:normal; clip-path:none; filter:none; } /* M213: clip-path/filter also reset — the base nameplate's pointed-end clip was slicing the first glyphs of the left-aligned profile name */
   .bigcard.sheet .ctext { background:none; background-image:none; color:#cfc2ee; box-shadow:none; padding:0; }
 
+  /* ============ M515: THE CLIMB — the mountain (iteration 1 port) ============ */
+  .cl-wrap { --clu:clamp(2.6px, min(1vh, .56vw), 9px); --cl-panel-w:clamp(250px, 27vw, 380px);
+    position:fixed; inset:0; z-index:40; overflow:hidden; color:#e9e2d0;
+    font-family:"Cinzel","Trajan Pro","Palatino Linotype","Book Antiqua",Georgia,serif;
+    background:radial-gradient(ellipse 60% 45% at 40% 18%, rgba(60,40,90,.55), transparent 70%),
+      radial-gradient(ellipse 120% 30% at 40% 104%, rgba(200,87,31,.32), transparent 70%),
+      linear-gradient(#08070d, #141020 55%, #0d0b14); }
+  .cl-wrap button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .cl-stars { position:absolute; inset:0 0 40% 0; pointer-events:none; opacity:.7;
+    background:radial-gradient(circle at 12% 18%,#fff 0 .06vmin,transparent .14vmin),radial-gradient(circle at 27% 8%,#fff 0 .05vmin,transparent .12vmin),
+      radial-gradient(circle at 61% 12%,#fff 0 .07vmin,transparent .15vmin),radial-gradient(circle at 78% 26%,#fff 0 .05vmin,transparent .12vmin),
+      radial-gradient(circle at 88% 7%,#fff 0 .06vmin,transparent .14vmin),radial-gradient(circle at 44% 30%,#fff 0 .04vmin,transparent .1vmin),
+      radial-gradient(circle at 6% 40%,#fff 0 .05vmin,transparent .12vmin),radial-gradient(circle at 70% 44%,#fff 0 .04vmin,transparent .1vmin); }
+  .cl-ui { position:absolute; inset:0; z-index:2; display:grid; grid-template-columns:minmax(0,1fr) var(--cl-panel-w); grid-template-rows:auto 1fr;
+    gap:calc(2*var(--clu)) calc(3*var(--clu)); grid-template-areas:"top top" "mount panel";
+    padding:max(calc(2.4*var(--clu)),env(safe-area-inset-top)) max(calc(4*var(--clu)),env(safe-area-inset-right)) max(calc(2.4*var(--clu)),env(safe-area-inset-bottom)) max(calc(4*var(--clu)),env(safe-area-inset-left)); }
+  .cl-wrap::after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at 45% 50%, transparent 55%, rgba(0,0,0,.72) 100%); }
+  .cl-glass { background:rgba(27,22,38,.78); box-shadow:inset 0 0 0 calc(.25*var(--clu)) rgba(217,168,60,.35); }
+  .cl-top { grid-area:top; display:flex; align-items:center; gap:calc(2.4*var(--clu)); }
+  .cl-back { flex:none; display:flex; align-items:center; gap:calc(1*var(--clu)); min-height:44px; height:calc(7*var(--clu)); padding:0 calc(2.6*var(--clu)) 0 calc(1.8*var(--clu)); border-radius:calc(4*var(--clu)); font:600 max(12px,calc(2.4*var(--clu))) system-ui,sans-serif; }
+  .cl-back svg { width:max(16px,calc(3*var(--clu))); height:max(16px,calc(3*var(--clu))); fill:none; stroke:#d9a83c; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .cl-title { display:flex; flex-direction:column; gap:calc(.4*var(--clu)); min-width:0; }
+  .cl-title h1 { font-size:max(17px,calc(4.4*var(--clu))); letter-spacing:.14em; line-height:1; font-weight:700; text-shadow:0 0 calc(2*var(--clu)) rgba(0,0,0,.9); white-space:nowrap; margin:0; }
+  .cl-title p { font:max(10px,calc(2.1*var(--clu))) system-ui,sans-serif; color:#b9b0c9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0; }
+  .cl-legend { margin-left:auto; display:flex; gap:calc(1.2*var(--clu)); list-style:none; padding:calc(.8*var(--clu)) calc(1.6*var(--clu)); border-radius:calc(4*var(--clu)); }
+  .cl-legend li { display:flex; align-items:center; gap:calc(.9*var(--clu)); font:600 max(11px,calc(2.1*var(--clu))) system-ui,sans-serif; color:#d6cee4; white-space:nowrap; padding-right:calc(.6*var(--clu)); }
+  .cl-mini { position:relative; flex:none; width:max(20px,calc(4.2*var(--clu))); height:max(20px,calc(4.2*var(--clu))); border-radius:50%; display:grid; place-items:center; }
+  .cl-mini svg { width:62%; height:62%; fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+  .cl-mini.cleared { background:radial-gradient(circle at 38% 32%,#f3d27a,#d9a83c 50%,#8a6620); box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(90,55,5,.5),0 3px 8px rgba(0,0,0,.6); }
+  .cl-mini.cleared svg { stroke:#2a1a05; }
+  .cl-mini.current { background:radial-gradient(circle at 50% 60%,#f3aa5a,#c8571f 60%,#5a1f08); box-shadow:0 0 0 2px #f3d27a; }
+  .cl-mini.current svg { stroke:#fff6e4; }
+  .cl-mini.locked { background:rgba(20,17,26,.82); box-shadow:inset 0 0 0 2px rgba(143,134,163,.18); outline:2px dashed rgba(185,176,201,.55); outline-offset:-2px; }
+  .cl-mini.locked svg { stroke:#b9b0c9; }
+  .cl-mount { grid-area:mount; position:relative; min-width:0; min-height:0; container-type:size; display:grid; place-items:center; }
+  .cl-stage { --ar:1.42; position:relative; container-type:size; width:min(100cqw, calc(100cqh * var(--ar))); height:min(100cqh, calc(100cqw / var(--ar))); }
+  .cl-stage > * { position:absolute; }
+  .cl-ridge, .cl-face, .cl-snow { inset:0; pointer-events:none; }
+  .cl-ridge { background:linear-gradient(180deg,#2a2536,#15121c 70%); opacity:.75; clip-path:polygon(-12% 100%,8% 52%,18% 58%,31% 30%,40% 38%,52% 12%,63% 34%,74% 22%,86% 47%,96% 40%,112% 100%); }
+  .cl-face { background:radial-gradient(ellipse 30% 22% at 50% 8%, rgba(143,134,163,.35), transparent 70%), linear-gradient(100deg, rgba(0,0,0,.45), transparent 45%, rgba(0,0,0,.25) 70%, rgba(0,0,0,.55)), linear-gradient(180deg,#4a4452,#2f2b37 45%,#1d1a24 85%); clip-path:polygon(-10% 100%,6% 82%,14% 74%,22% 62%,30% 55%,35% 44%,41% 36%,45% 24%,50% 6%,55% 23%,60% 31%,66% 42%,71% 50%,79% 60%,87% 72%,95% 83%,110% 100%); filter:drop-shadow(0 0 6px rgba(0,0,0,.6)); }
+  .cl-face::after { content:""; position:absolute; inset:0; opacity:.35; background:repeating-linear-gradient(172deg, transparent 0 22px, rgba(0,0,0,.35) 22px 23px, transparent 23px 46px, rgba(255,255,255,.05) 46px 47px); }
+  .cl-snow { background:linear-gradient(180deg,rgba(233,226,208,.22),rgba(143,134,163,.05)); clip-path:polygon(43% 27%,46% 21%,50% 6%,54% 20%,57% 26%,53% 24%,50% 28%,47% 24%); }
+  .cl-coliseum { left:-1%; bottom:-1%; width:15%; height:12%; pointer-events:none; background:radial-gradient(ellipse 60% 70% at 50% 100%, rgba(243,170,90,.35), transparent 70%), repeating-linear-gradient(90deg, rgba(13,11,20,.95) 0 9%, rgba(82,77,90,.9) 9% 13%); -webkit-mask:radial-gradient(ellipse 50% 100% at 50% 100%, #000 60%, transparent 62%); mask:radial-gradient(ellipse 50% 100% at 50% 100%, #000 60%, transparent 62%); }
+  .cl-basefog { left:-10%; right:-10%; bottom:-6%; height:22%; pointer-events:none; filter:blur(8px); background:radial-gradient(ellipse 50% 60% at 50% 70%, rgba(200,87,31,.28), transparent 70%),linear-gradient(transparent,rgba(13,11,20,.9)); }
+  .cl-void { left:50%; top:9%; width:34%; height:26%; transform:translate(-50%,-50%); pointer-events:none; border-radius:50%; filter:blur(10px); mix-blend-mode:screen; opacity:.55; background:radial-gradient(circle at 40% 55%, rgba(143,134,163,.55), transparent 60%),radial-gradient(circle at 65% 40%, rgba(177,140,255,.25), transparent 55%); animation:cl-drift 14s ease-in-out infinite alternate; }
+  @keyframes cl-drift { from { transform:translate(-53%,-48%) scale(1); } to { transform:translate(-46%,-54%) scale(1.15); } }
+  .cl-embers { left:6%; bottom:2%; width:20%; height:30%; pointer-events:none; background:radial-gradient(circle at 30% 80%,rgba(243,170,90,.9) 0 1.2%,transparent 2.2%),radial-gradient(circle at 62% 60%,rgba(243,170,90,.8) 0 1%,transparent 2%), radial-gradient(circle at 46% 35%,rgba(243,170,90,.6) 0 .9%,transparent 1.8%); animation:cl-rise 7s linear infinite; }
+  @keyframes cl-rise { from { transform:translateY(8%); opacity:.9; } to { transform:translateY(-30%); opacity:0; } }
+  .cl-trail { inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+  .cl-trail polyline { fill:none; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+  .cl-trail .ahead { stroke:rgba(185,176,201,.45); stroke-width:2.5; stroke-dasharray:2 7; }
+  .cl-trail .behind-glow { stroke:rgba(243,170,90,.35); stroke-width:10; filter:blur(3px); }
+  .cl-trail .behind { stroke:#d9a83c; stroke-width:3.5; }
+  .cl-trail-p { display:none; }
+  .cl-node { --n:clamp(32px, 8.4cqmin, 60px); left:calc(var(--x) * 1%); top:calc(var(--y) * 1%); width:var(--n); height:var(--n); transform:translate(-50%,-50%); border-radius:50%; display:grid; place-items:center; z-index:3; padding:0; transition:filter .18s ease; }
+  .cl-node::before { content:""; position:absolute; inset:calc(min(0px, (var(--n) - 44px) / 2)); border-radius:50%; }
+  .cl-node .num { position:relative; font-weight:700; font-size:calc(var(--n) * .4); line-height:1; letter-spacing:.02em; }
+  .cl-node .badge { position:absolute; right:-12%; bottom:-12%; width:46%; height:46%; min-width:16px; min-height:16px; border-radius:50%; display:grid; place-items:center; background:#14111a; box-shadow:0 0 0 2px #14111a; }
+  .cl-node .badge svg { width:64%; height:64%; fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+  .cl-node:hover { filter:brightness(1.18); }
+  .cl-node:active { transform:translate(-50%,-50%) scale(.94); }
+  .cl-node[data-state="cleared"] { background:radial-gradient(circle at 38% 32%,#f3d27a,#d9a83c 50%,#8a6620); box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(90,55,5,.5),0 3px 8px rgba(0,0,0,.6); }
+  .cl-node[data-state="cleared"] .num { color:#2a1a05; text-shadow:0 1px 0 rgba(255,235,170,.6); }
+  .cl-node[data-state="cleared"] .badge svg { stroke:#f3d27a; }
+  .cl-node[data-state="locked"] { background:rgba(20,17,26,.82); box-shadow:inset 0 0 0 2px rgba(143,134,163,.18); outline:2px dashed rgba(185,176,201,.55); outline-offset:-2px; }
+  .cl-node[data-state="locked"] .num { color:#9c94ad; }
+  .cl-node[data-state="locked"] .badge svg { stroke:#b9b0c9; }
+  .cl-node[data-state="current"] { --n:clamp(42px, 11.2cqmin, 80px); z-index:5; background:radial-gradient(circle at 50% 60%,#f3aa5a,#c8571f 55%,#5a1f08); box-shadow:0 0 0 3px #14111a,0 0 0 6px #f3d27a,0 0 22px 6px rgba(243,170,90,.55),inset 0 -4px 0 rgba(0,0,0,.35); }
+  .cl-node[data-state="current"] .num { color:#fff6e4; text-shadow:0 2px 4px rgba(60,20,0,.8); }
+  .cl-node[data-state="current"] .badge { box-shadow:0 0 0 2px #f3d27a; }
+  .cl-node[data-state="current"] .badge svg { stroke:#f3d27a; }
+  .cl-node .halo { position:absolute; inset:-6px; border-radius:50%; border:2px solid #f3d27a; animation:cl-halo 2.2s ease-out infinite; pointer-events:none; }
+  @keyframes cl-halo { from { transform:scale(1); opacity:.85; } to { transform:scale(1.55); opacity:0; } }
+  .cl-node.summit { --n:clamp(40px, 10.4cqmin, 76px); border-radius:18%; background:none !important; box-shadow:none !important; outline:none !important; }
+  .cl-node.summit::after { content:""; position:absolute; inset:0; border-radius:inherit; transform:rotate(45deg); z-index:-1; }
+  .cl-node.summit[data-state="locked"]::after { background:radial-gradient(circle at 50% 45%,#2b2238,#0d0b14); box-shadow:0 0 0 2px #14111a,0 0 0 4px rgba(177,140,255,.55),0 0 24px rgba(177,140,255,.35); }
+  .cl-node.summit[data-state="current"]::after { background:radial-gradient(circle at 50% 60%,#f3aa5a,#c8571f 55%,#5a1f08); box-shadow:0 0 0 3px #14111a,0 0 0 6px #f3d27a,0 0 26px 8px rgba(243,170,90,.6); }
+  .cl-node.summit[data-state="cleared"]::after { background:radial-gradient(circle at 38% 32%,#f3d27a,#d9a83c 50%,#8a6620); box-shadow:0 3px 8px rgba(0,0,0,.6); }
+  .cl-node.summit .badge { right:-24%; bottom:-24%; }
+  .cl-summit-tag { left:calc(var(--x) * 1% + clamp(30px, 8cqmin, 56px)); top:calc(var(--y) * 1%); transform:translateY(-50%); display:flex; flex-direction:column; align-items:flex-start; gap:2px; pointer-events:none; z-index:4; white-space:nowrap; }
+  .cl-summit-tag b { font-size:max(11px,4.2cqmin); letter-spacing:.24em; color:#e4d8ff; text-shadow:0 0 10px rgba(177,140,255,.8),0 2px 4px #000; }
+  .cl-summit-tag i { font:italic max(10px,2.6cqmin) "Cinzel",Georgia,serif; color:#b9b0c9; text-shadow:0 1px 4px #000; }
+  .cl-you { --side:-1; --off:clamp(36px, 10cqmin, 70px); z-index:6; pointer-events:none; display:flex; flex-direction:column; align-items:center; transform:translate(-50%,-50%); left:calc(var(--x) * 1% + var(--side) * var(--off)); top:calc(var(--y) * 1%); }
+  .cl-you .medal { width:clamp(26px,6.6cqmin,46px); height:clamp(26px,6.6cqmin,46px); border-radius:50%; overflow:hidden; background:radial-gradient(circle at 50% 30%,#3b2c52,#0d0b14); box-shadow:0 0 0 2px #f3d27a,0 4px 10px rgba(0,0,0,.7); }
+  .cl-you .medal img, .cl-you .medal svg { width:100%; height:100%; object-fit:cover; display:block; }
+  .cl-you .flag { margin-top:-3px; padding:1px 7px; border-radius:4px; background:#f3d27a; color:#2a1a05; font:800 max(9px,2.1cqmin) system-ui,sans-serif; letter-spacing:.12em; box-shadow:0 2px 6px rgba(0,0,0,.6); }
+  .cl-you.below { left:calc(var(--x) * 1%); top:calc(var(--y) * 1% + var(--off) * 1.05); }
+  .cl-panel { grid-area:panel; min-height:0; display:flex; flex-direction:column; gap:calc(1.6*var(--clu)); padding:calc(2.6*var(--clu)); border-radius:calc(2.2*var(--clu)); background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.06),transparent 60%),linear-gradient(170deg,rgba(58,54,64,.92),rgba(37,34,43,.94) 60%,rgba(20,17,26,.96)); box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(217,168,60,.25),0 calc(1.4*var(--clu)) calc(4*var(--clu)) rgba(0,0,0,.6); }
+  .cl-eyebrow { font:700 max(10px,calc(1.9*var(--clu))) system-ui,sans-serif; letter-spacing:.18em; color:#d9a83c; text-transform:uppercase; }
+  .cl-rungline { display:flex; align-items:baseline; gap:calc(1.6*var(--clu)); }
+  .cl-rungline .big { font-size:max(30px,calc(9*var(--clu))); font-weight:700; line-height:.9; color:#f3d27a; text-shadow:0 0 calc(3*var(--clu)) rgba(243,170,90,.45); }
+  .cl-rungline .of { font:600 max(12px,calc(2.5*var(--clu))) system-ui,sans-serif; color:#cfc6dd; line-height:1.25; }
+  .cl-wrap .cl-opp { flex:1 1 auto; min-height:0; position:relative; display:flex; flex-direction:column; justify-content:flex-end; border-radius:calc(1.6*var(--clu)); overflow:hidden; text-align:left; padding:0; background:radial-gradient(ellipse 80% 70% at 50% 40%,rgba(200,87,31,.22),rgba(13,11,20,.9)); box-shadow:inset 0 0 0 1px rgba(143,134,163,.3); transition:filter .18s ease, box-shadow .18s ease; }
+  .cl-wrap .cl-opp:hover { filter:brightness(1.12); box-shadow:inset 0 0 0 1px rgba(217,168,60,.7); }
+  .cl-portrait { position:absolute; inset:0; -webkit-mask:radial-gradient(ellipse 62% 78% at 50% 46%, #000 52%, transparent 100%); mask:radial-gradient(ellipse 62% 78% at 50% 46%, #000 52%, transparent 100%); }
+  .cl-portrait img, .cl-portrait svg { width:100%; height:100%; object-fit:cover; display:block; }
+  .cl-opp .cap { position:relative; padding:calc(1.6*var(--clu)) calc(2*var(--clu)); background:linear-gradient(transparent,rgba(13,11,20,.92) 45%); display:block; }
+  .cl-opp .name { display:block; font-size:max(15px,calc(3.6*var(--clu))); font-weight:700; letter-spacing:.06em; line-height:1.1; }
+  .cl-opp .sub { display:flex; align-items:center; gap:calc(1*var(--clu)); margin-top:calc(.6*var(--clu)); font:max(11px,calc(2*var(--clu))) system-ui,sans-serif; color:#c9c0d8; }
+  .cl-opp .more { margin-left:auto; color:#f3d27a; font-weight:700; white-space:nowrap; }
+  .cl-dot { display:inline-block; width:.75em; height:.75em; border-radius:50%; vertical-align:-.05em; flex:none; }
+  .cl-prog { font:max(11px,calc(2.1*var(--clu))) system-ui,sans-serif; color:#c9c0d8; display:flex; justify-content:space-between; gap:8px; }
+  .cl-prog b { color:#e9e2d0; }
+  .cl-wrap .cl-fight, .cl-page .cl-fight { flex:none; display:flex; align-items:center; justify-content:center; gap:calc(1.6*var(--clu)); min-height:48px; padding:8px 14px; border-radius:calc(2.2*var(--clu)); font-size:max(16px,calc(4.2*var(--clu))); font-weight:700; letter-spacing:.12em; white-space:normal; text-align:center; line-height:1.15; color:#2a1a05; background:linear-gradient(180deg,#f3d27a,#d9a83c 55%,#8a6620); box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(90,55,5,.5),0 0 calc(5*var(--clu)) rgba(217,168,60,.45),0 calc(1.4*var(--clu)) calc(3*var(--clu)) rgba(0,0,0,.65); text-shadow:0 1px 0 rgba(255,235,170,.7); transition:transform .18s ease,filter .18s ease; animation:cl-breathe 4s ease-in-out infinite; }
+  .cl-wrap .cl-fight svg, .cl-page .cl-fight svg { width:1em; height:1em; flex:none; fill:none; stroke:#2a1a05; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+  .cl-wrap .cl-fight:hover, .cl-page .cl-fight:hover { filter:brightness(1.1); }
+  .cl-wrap .cl-fight:active, .cl-page .cl-fight:active { transform:translateY(2px) scale(.985); }
+  @keyframes cl-breathe { 50% { box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(90,55,5,.5),0 0 calc(8*var(--clu)) rgba(243,210,122,.7),0 calc(1.4*var(--clu)) calc(3*var(--clu)) rgba(0,0,0,.65); } }
+  .cl-fresh { flex:none; min-height:44px; padding:6px 12px; border-radius:calc(2*var(--clu)); font:600 max(12px,calc(2.3*var(--clu))) system-ui,sans-serif; color:#cfc6dd; box-shadow:inset 0 0 0 1px rgba(185,176,201,.4); }
+  .cl-as { display:flex; align-items:center; gap:calc(1.2*var(--clu)); font:max(10px,calc(1.9*var(--clu))) system-ui,sans-serif; color:#a9a0ba; min-width:0; }
+  .cl-as .m { flex:none; width:max(20px,calc(4*var(--clu))); height:max(20px,calc(4*var(--clu))); border-radius:50%; overflow:hidden; background:radial-gradient(circle at 50% 30%,#3b2c52,#0d0b14); box-shadow:0 0 0 1.5px #d9a83c; }
+  .cl-as .m img, .cl-as .m svg { width:100%; height:100%; object-fit:cover; display:block; }
+  .cl-as span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cl-as b { color:#e9e2d0; }
+  /* detail page */
+  .cl-page { position:fixed; inset:0; z-index:70; display:grid; background:radial-gradient(ellipse 70% 60% at 30% 50%,rgba(200,87,31,.22),transparent 70%),radial-gradient(ellipse 60% 60% at 80% 20%,rgba(60,40,90,.5),transparent 70%),linear-gradient(#0b0a11,#16111f); color:#e9e2d0; font-family:"Cinzel","Trajan Pro","Palatino Linotype","Book Antiqua",Georgia,serif; --clu:clamp(2.6px, min(1vh, .56vw), 9px); }
+  .cl-page button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+  .cl-page-in { padding:max(calc(2.4*var(--clu)),env(safe-area-inset-top)) max(calc(4*var(--clu)),env(safe-area-inset-right)) max(calc(2.8*var(--clu)),env(safe-area-inset-bottom)) max(calc(4*var(--clu)),env(safe-area-inset-left)); display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto 1fr; gap:calc(2.4*var(--clu)) calc(5*var(--clu)); grid-template-areas:"ptop ptop" "pfig pinfo"; min-height:0; }
+  .cl-ptop { grid-area:ptop; display:flex; align-items:center; gap:calc(2*var(--clu)); }
+  .cl-ptop h2 { flex:1; min-width:0; font-size:max(15px,calc(4*var(--clu))); letter-spacing:.12em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0; }
+  .cl-steppers { flex:none; display:flex; gap:calc(1.2*var(--clu)); }
+  .cl-step { width:max(44px,calc(7*var(--clu))); height:max(44px,calc(7*var(--clu))); border-radius:50%; display:grid; place-items:center; }
+  .cl-step svg { width:45%; height:45%; fill:none; stroke:#d9a83c; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .cl-step[disabled] { opacity:.35; cursor:default; }
+  .cl-pfig { grid-area:pfig; position:relative; min-height:0; overflow:hidden; background:radial-gradient(ellipse 55% 60% at 50% 55%,rgba(200,87,31,.22),transparent 72%); }
+  .cl-pfig .cl-portrait { -webkit-mask:radial-gradient(ellipse 58% 70% at 50% 48%, #000 50%, transparent 100%); mask:radial-gradient(ellipse 58% 70% at 50% 48%, #000 50%, transparent 100%); }
+  .cl-pinfo { grid-area:pinfo; min-height:0; display:flex; flex-direction:column; justify-content:center; gap:calc(2*var(--clu)); }
+  .cl-chip { align-self:flex-start; display:inline-flex; align-items:center; gap:calc(1*var(--clu)); padding:calc(.8*var(--clu)) calc(2*var(--clu)) calc(.8*var(--clu)) calc(1*var(--clu)); border-radius:99px; font:700 max(11px,calc(2.2*var(--clu))) system-ui,sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+  .cl-chip .cl-mini { width:max(22px,calc(4.4*var(--clu))); height:max(22px,calc(4.4*var(--clu))); }
+  .cl-pinfo h3 { font-size:max(24px,calc(7*var(--clu))); letter-spacing:.06em; line-height:1; margin:0; }
+  .cl-pinfo .meta { font:max(12px,calc(2.4*var(--clu))) system-ui,sans-serif; color:#c9c0d8; display:flex; flex-wrap:wrap; gap:calc(.6*var(--clu)) calc(2*var(--clu)); align-items:center; }
+  .cl-pinfo blockquote { font:italic max(14px,calc(3*var(--clu))) "Cinzel",Georgia,serif; color:#e4d8ff; text-shadow:0 0 12px rgba(177,140,255,.5); margin:0; }
+  .cl-pinfo .status { font:max(12px,calc(2.4*var(--clu))) system-ui,sans-serif; color:#d6cee4; max-width:46ch; line-height:1.45; margin:0; }
+  .cl-pinfo .cl-fight { align-self:flex-start; padding:8px calc(6*var(--clu)); min-width:220px; }
+  .cl-lockline { display:flex; align-items:center; gap:calc(1.2*var(--clu)); min-height:48px; padding:6px calc(3*var(--clu)); border-radius:calc(2.2*var(--clu)); align-self:flex-start; outline:2px dashed rgba(185,176,201,.5); outline-offset:-2px; font:600 max(12px,calc(2.4*var(--clu))) system-ui,sans-serif; color:#b9b0c9; }
+  .cl-lockline svg { width:1.3em; height:1.3em; flex:none; fill:none; stroke:#b9b0c9; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  @media (orientation:portrait) {
+    .cl-wrap { --clu:clamp(2.6px, min(.62vh, 1vw), 8px); }
+    .cl-ui { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; grid-template-areas:"top" "mount" "panel"; gap:calc(1.6*var(--clu)); }
+    .cl-top { flex-wrap:wrap; }
+    .cl-legend { flex-basis:100%; justify-content:center; margin:0; order:3; }
+    .cl-stage { --ar:.66; }
+    .cl-node, .cl-you, .cl-summit-tag { left:calc(var(--xp) * 1%); }
+    .cl-node, .cl-you { top:calc(var(--yp) * 1%); }
+    .cl-you { left:calc(var(--xp) * 1% + var(--sidep) * var(--off)); }
+    .cl-you.below { left:calc(var(--xp) * 1%); top:calc(var(--yp) * 1% + var(--off) * 1.05); }
+    .cl-summit-tag { left:calc(var(--xp) * 1% + clamp(30px, 8cqmin, 56px)); top:calc(var(--yp) * 1%); }
+    .cl-trail-l { display:none; }
+    .cl-trail-p { display:block; }
+    .cl-panel { display:grid; grid-template-columns:auto 1fr; grid-template-areas:"rung opp" "prog prog" "fight fight" "as as"; align-items:center; gap:calc(1.4*var(--clu)) calc(2.4*var(--clu)); padding:calc(2.2*var(--clu)); }
+    .cl-eyebrow, .cl-fresh { display:none; }
+    .cl-rungline { grid-area:rung; flex-direction:column; align-items:center; gap:2px; }
+    .cl-rungline .of { text-align:center; }
+    .cl-opp { grid-area:opp; height:max(64px,calc(13*var(--clu))); }
+    .cl-prog { grid-area:prog; }
+    .cl-fight { grid-area:fight; }
+    .cl-as { grid-area:as; justify-content:center; }
+    .cl-page-in { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; grid-template-areas:"ptop" "pfig" "pinfo"; gap:calc(2*var(--clu)); }
+    .cl-pinfo { justify-content:flex-start; gap:calc(1.6*var(--clu)); }
+    .cl-pinfo .cl-fight, .cl-lockline { align-self:stretch; justify-content:center; }
+  }
+  @media (orientation:landscape) and (max-height:460px) {
+    .cl-wrap { --cl-panel-w:clamp(220px, 30vw, 300px); }
+    .cl-title p { display:none; }
+    .cl-legend { padding:2px 8px; }
+    .cl-panel { gap:6px; padding:10px; }
+    .cl-as { display:none; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .cl-void, .cl-embers, .cl-fight, .cl-node .halo { animation:none; }
+  }
+
   .ladder { display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin:8px 0 4px; }
   .rung { font-size:11.5px; white-space:nowrap; color:#c4b6e8; border:1px solid rgba(200,170,255,.25); border-radius:999px; padding:3px 9px; background:rgba(14,9,26,.4); }
   .rung.done { color:#9df0b6; border-color:rgba(120,220,150,.4); }
@@ -14933,23 +15105,8 @@ function renderMenu() {
       '<button class="ghost big pmdrop" onclick="openIntro()">🎓 How to play — 30 seconds</button>' +
       '<div class="record pmdrop">Your record on this device: ' + rec.w + ' wins · ' + rec.l + ' losses' + ((rec.w + rec.l) > 0 ? ' · ' + Math.round(rec.w / (rec.w + rec.l) * 100) + '% win rate' : '') + '</div>';
   } else if (hubTab === 'climb') {
-    /* M293 fit revision (2026-11-15): the Climb stands on its OWN page.
-       The blueprint (§5 rec. 2) shared the Play page with it, but the
-       §4.6 census measured the shared page at 1,211px on the standard
-       cell and 1,271px on the small one in the worst state (parked run
-       + best + practice) — no honest compaction closes that gap, and
-       Jesse's law outranks the recommendation. The dashboard's Climb
-       tile was always its own door; now the room behind it is too.
-       Every control in the panel is the shipped one, unmoved. */
-    html = pageHead('The Climb', climbBest() ? 'Best: ' + climbBest() + ' / ' + CLIMB_RUNGS.length : '') +
-      '<div class="panel" id="panel-climb"><h2>🧗 The Climb</h2>' +
-      '<p class="climbline pmdrop">Twenty rungs · you lead every rung · each guardian starts stronger than the last · Umbra waits at the summit · the ladder remembers where you left off</p>' +
-      '<div class="ladder">' + CLIMB_RUNGS.map(function (r, i) { var done = climbBest() > i; return '<span class="rung' + (done ? ' done' : '') + '">' + (done ? '✓ ' : '') + (i + 1) + ' · ' + (SIGILS[r.hero] || '') + ' ' + esc(HEROES[r.hero].name) + (r.bonus ? ' +' + r.bonus + '♥' : '') + '</span>'; }).join('') + '</div>' +
-      (function () { var nb = climbBest(); if (nb >= CLIMB_RUNGS.length) return ''; var nx = CLIMB_RUNGS[nb]; return '<p style="color:#c4b6e8;font-size:12.5px;text-align:center;margin:6px 0 0">Next guardian: ' + esc(HEROES[nx.hero].name) + ' — ' + esc(HEROES[nx.hero].blurb || '') + (typeof DECK_NAMES !== 'undefined' && DECK_NAMES[nx.hero] ? ' Running \u201C' + esc(DECK_NAMES[nx.hero]) + '.\u201D' : '') + '</p>'; })() +
-      (climbBest() ? '<div class="record pmdrop">Best height on this device: ' + climbBest() + ' of ' + CLIMB_RUNGS.length + ' rungs cleared' + (climbBest() >= CLIMB_RUNGS.length ? ' — SUMMITED 🏔️' : '') + '</div>' : '') +
-      (function () { var pk = climbParked(); if (!pk) return ''; var rr = CLIMB_RUNGS[pk - 1]; return '<div class="parkrow" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0"><button class="big" onclick="resumeClimb()">▶ Resume at rung ' + pk + ' — ' + esc(HEROES[rr.hero].name) + '</button><span style="font-size:12px;color:#a793d6">Your place is saved on this device.</span></div>'; })() +
-      '<button class="' + (climbParked() ? 'ghost big' : 'big') + '" onclick="startClimb()">' + (climbParked() ? '↺ Start fresh at rung 1' : 'Start The Climb') + '</button>' +
-      (climbBest() > 1 ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><span style="font-size:12px;color:#a793d6">Practice a cleared rung:</span>' + CLIMB_RUNGS.slice(0, climbBest()).map(function (r, i) { return '<button class="ghost hit" style="padding:5px 11px;font-size:12.5px" onclick="startClimbAt(' + (i + 1) + ')">↺ Rung ' + (i + 1) + '</button>'; }).join('') + '</div>' : '') + '</div>';
+    /* M515: the Climb stands on its own page as the mountain — see climbHtml(). */
+    html = climbHtml();
   } else { /* 'home' - M511: THE COLISEUM HUB (iteration 3). Top bar (plaque +
      currencies + gear), then the arena: Build tablets on the left rail
      (Deck Builder, Collection, Heroes), Play-mode tablets on the right
@@ -15111,6 +15268,124 @@ function parkClimb(n) { try { if (n >= 1 && n <= CLIMB_RUNGS.length) localStorag
 function resumeClimb() { var n = climbParked(); if (n) startClimbAt(n); }
 function startClimb() { parkClimb(1); climb = { rung: 1 }; startMatch(); }
 function startClimbAt(n) { parkClimb(n); climb = { rung: n }; startMatch(); }
+/* M515: THE CLIMB — the mountain (Climb iteration 1, ported). The ladder
+   of chips becomes a switchback trail up a rendered face: 20 rung nodes
+   whose state reads by shape, glyph and light, never colour alone
+   (cleared = solid gold disc + check; current = ember core in a double
+   gold ring + crossed swords; locked = hollow dashed ring + padlock;
+   the summit is a diamond capstone). Every shipped control keeps its
+   exact behaviour: startClimb / resumeClimb / startClimbAt (practice),
+   the park (win advances it, a fall parks the rung that beat you) and
+   climbBest are untouched — only the room changed. Tapping a node or
+   the panel's guardian card opens that rung's detail page (a tapped-into
+   page under the fixed-screen law), where practice lives now. */
+var climbDetail = 0;
+var CLIMB_LAND = [[13,89],[30,89],[47,89],[64,89],[81,89],[84,74],[68,74],[52,74],[36,74],[20,74],[27,59],[42,59],[57,59],[72,59],[64,45],[50,45],[36,45],[42,31],[58,31],[50,13]];
+var CLIMB_PORT = [[13,91],[37,91],[61,91],[85,91],[85,79],[62,79],[39,79],[16,79],[24,67],[50,67],[76,67],[75,55],[50,55],[25,55],[29,43],[50,43],[71,43],[63,31],[37,31],[50,12]];
+var CLIMB_SCHOOL_HEX = { tides: '#4d9fff', ember: '#ff7a4d', grave: '#b18cff', dawn: '#ffd166', worldroot: '#7dd87d', none: '#8d84a8' };
+var CLIMB_GLYPH = {
+  cleared: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  current: '<svg viewBox="0 0 24 24"><path d="M4 4l10 10M4 4h4M4 4v4M20 4L10 14M20 4h-4M20 4v4M7.5 16.5l-3 3M16.5 16.5l3 3M6 13.5l4.5 4.5M18 13.5L13.5 18"/></svg>',
+  locked: '<svg viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>'
+};
+var CLIMB_WORD = { cleared: 'Cleared', current: 'Your fight', locked: 'Locked' };
+function climbOpenDetail(r) { climbDetail = r; render(); }
+function climbCloseDetail() { climbDetail = 0; render(); }
+function climbStepDetail(d) { var n = climbDetail + d; if (n >= 1 && n <= CLIMB_RUNGS.length) { climbDetail = n; render(); } }
+function climbCurRung() { var best = climbBest(), pk = climbParked(); if (best >= CLIMB_RUNGS.length) return 0; return pk || (best + 1); }
+function climbStateOf(r) { var best = climbBest(), cur = climbCurRung(); if (r === cur) return 'current'; if (r <= best) return 'cleared'; return 'locked'; }
+function climbSchoolsBits(heroId) { return (HERO_SCHOOLS[heroId] || []).map(function (x) { var m = SCHOOL_META[x] || SCHOOL_META.none; return '<span style="display:inline-flex;align-items:center;gap:5px"><span class="cl-dot" style="background:' + (CLIMB_SCHOOL_HEX[x] || '#8d84a8') + '"></span>' + m.name + '</span>'; }).join('<span style="opacity:.6">+</span>'); }
+function climbTrail(layout, start, upto) { return [start].concat(layout.slice(0, upto).map(function (p) { return p.join(','); })).join(' '); }
+function climbTrailAll(layout, start) { return [start].concat(layout.map(function (p) { return p.join(','); })).join(' '); }
+function climbYouSide(layout, c) { var p = layout[c - 1], nx = layout[c]; if (!nx) return 0; if (Math.abs(nx[1] - p[1]) < 1) return nx[0] > p[0] ? -1 : 1; return p[0] >= 50 ? 1 : -1; }
+function climbHtml() {
+  var best = climbBest(), pk = climbParked(), total = CLIMB_RUNGS.length, done = best >= total;
+  var cur = climbCurRung() || total;
+  var curRung = CLIMB_RUNGS[cur - 1], curHero = HEROES[curRung.hero];
+  var nodes = CLIMB_RUNGS.map(function (r, i) {
+    var n = i + 1, st = climbStateOf(n), L = CLIMB_LAND[i], P = CLIMB_PORT[i];
+    return '<button class="cl-node' + (n === total ? ' summit' : '') + '" data-state="' + st + '" style="--x:' + L[0] + ';--y:' + L[1] + ';--xp:' + P[0] + ';--yp:' + P[1] + '" onclick="climbOpenDetail(' + n + ')" aria-label="Rung ' + n + (n === total ? ', the summit, Umbra' : '') + ' — ' + CLIMB_WORD[st] + '. Open details.">' +
+      (st === 'current' ? '<span class="halo"></span>' : '') + '<span class="num">' + n + '</span><span class="badge">' + CLIMB_GLYPH[st] + '</span></button>';
+  }).join('');
+  var youPos = CLIMB_LAND[cur - 1], youPosP = CLIMB_PORT[cur - 1];
+  var you = '<div class="cl-you' + (cur === total ? ' below' : '') + '" style="--x:' + youPos[0] + ';--y:' + youPos[1] + ';--xp:' + youPosP[0] + ';--yp:' + youPosP[1] + ';--side:' + climbYouSide(CLIMB_LAND, cur) + ';--sidep:' + climbYouSide(CLIMB_PORT, cur) + '" aria-hidden="true"><span class="medal">' + heroPortrait(setup.me) + '</span><span class="flag">YOU</span></div>';
+  var fightBtn;
+  if (done) fightBtn = '<button class="cl-fight" onclick="startClimb()">' + CLIMB_GLYPH.current + '<span>CLIMB AGAIN</span></button>';
+  else if (pk) fightBtn = '<button class="cl-fight" onclick="resumeClimb()">' + CLIMB_GLYPH.current + '<span>RESUME RUNG ' + pk + '</span></button>';
+  else if (cur === 1) fightBtn = '<button class="cl-fight" onclick="startClimb()">' + CLIMB_GLYPH.current + '<span>START THE CLIMB</span></button>';
+  else fightBtn = '<button class="cl-fight" onclick="startClimbAt(' + cur + ')">' + CLIMB_GLYPH.current + '<span>FIGHT RUNG ' + cur + '</span></button>';
+  var panel =
+    '<aside class="cl-panel" aria-label="Your next fight">' +
+      '<div class="cl-eyebrow">' + (done ? 'The summit is yours' : (pk ? 'Your climb waits' : 'Your next fight')) + '</div>' +
+      '<div class="cl-rungline"><span class="big">' + (done ? '✓' : cur) + '</span><span class="of">' + (done ? 'Summit<br>conquered' : (cur === total ? 'The<br>summit' : 'Rung<br>of ' + total)) + '</span></div>' +
+      '<button class="cl-opp" onclick="climbOpenDetail(' + cur + ')" aria-label="Open rung ' + cur + ' details"><span class="cl-portrait">' + heroPortrait(curRung.hero) + '</span>' +
+        '<span class="cap"><span class="name">' + esc(curHero.name) + '</span>' +
+        '<span class="sub">' + climbSchoolsBits(curRung.hero) + (curRung.bonus ? '<span>· +' + curRung.bonus + '♥</span>' : '') + '<span class="more">Details ›</span></span></span></button>' +
+      '<div class="cl-prog"><span><b>' + best + '</b> cleared</span><span><b>' + (total - best) + '</b> to the summit</span></div>' +
+      fightBtn +
+      (pk && !done ? '<button class="cl-fresh" onclick="startClimb()">↺ Start fresh at rung 1</button>' : '') +
+      '<div class="cl-as"><span class="m">' + heroPortrait(setup.me) + '</span><span>Climbing as <b>' + esc(HEROES[setup.me].name) + '</b> · “' + esc(fightingDeckLabel(setup.me)) + '”</span></div>' +
+    '</aside>';
+  var wrap =
+    '<div class="cl-wrap"><div class="cl-stars" aria-hidden="true"></div><div class="cl-ui">' +
+      '<header class="cl-top">' +
+        '<button class="cl-back cl-glass" onclick="hubShow(\'home\')" aria-label="Back to the hub"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Hub</button>' +
+        '<div class="cl-title"><h1>THE CLIMB</h1><p>20 rungs. Umbra waits at the summit</p></div>' +
+        '<ul class="cl-legend cl-glass" aria-label="Rung key">' +
+          '<li><span class="cl-mini cleared">' + CLIMB_GLYPH.cleared + '</span>Cleared</li>' +
+          '<li><span class="cl-mini current">' + CLIMB_GLYPH.current + '</span>Your fight</li>' +
+          '<li><span class="cl-mini locked">' + CLIMB_GLYPH.locked + '</span>Locked</li>' +
+        '</ul>' +
+      '</header>' +
+      '<section class="cl-mount" aria-label="The mountain: 20 rungs"><div class="cl-stage">' +
+        '<div class="cl-ridge" aria-hidden="true"></div><div class="cl-face" aria-hidden="true"></div><div class="cl-snow" aria-hidden="true"></div>' +
+        '<div class="cl-void" aria-hidden="true"></div><div class="cl-coliseum" aria-hidden="true"></div><div class="cl-basefog" aria-hidden="true"></div><div class="cl-embers" aria-hidden="true"></div>' +
+        '<svg class="cl-trail cl-trail-l" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="ahead" points="' + climbTrailAll(CLIMB_LAND, '6,97') + '"/><polyline class="behind-glow" points="' + climbTrail(CLIMB_LAND, '6,97', cur) + '"/><polyline class="behind" points="' + climbTrail(CLIMB_LAND, '6,97', cur) + '"/></svg>' +
+        '<svg class="cl-trail cl-trail-p" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="ahead" points="' + climbTrailAll(CLIMB_PORT, '4,99') + '"/><polyline class="behind-glow" points="' + climbTrail(CLIMB_PORT, '4,99', cur) + '"/><polyline class="behind" points="' + climbTrail(CLIMB_PORT, '4,99', cur) + '"/></svg>' +
+        '<div class="cl-summit-tag" style="--x:' + CLIMB_LAND[total - 1][0] + ';--y:' + CLIMB_LAND[total - 1][1] + ';--xp:' + CLIMB_PORT[total - 1][0] + ';--yp:' + CLIMB_PORT[total - 1][1] + '" aria-hidden="true"><b>UMBRA</b><i>“Nothing leaves the void.”</i></div>' +
+        nodes + you +
+      '</div></section>' +
+      panel +
+    '</div></div>';
+  return wrap + (climbDetail ? climbDetailHtml(climbDetail) : '');
+}
+function climbDetailHtml(r) {
+  var total = CLIMB_RUNGS.length, rung = CLIMB_RUNGS[r - 1], hero = HEROES[rung.hero], st = climbStateOf(r), pk = climbParked(), cur = climbCurRung();
+  var meta = climbSchoolsBits(rung.hero) + '<span>♥ ' + hero.life + (rung.bonus ? ' +' + rung.bonus + ' on the Climb' : '') + '</span>' +
+    (typeof DECK_NAMES !== 'undefined' && DECK_NAMES[rung.hero] ? '<span>Running “' + esc(DECK_NAMES[rung.hero]) + '”</span>' : '') +
+    (hero.blurb ? '<span>' + esc(hero.blurb) + '</span>' : '');
+  var status, action;
+  if (st === 'cleared') {
+    status = 'You won this rung on the way up.';
+    action = '<button class="cl-fight" onclick="startClimbAt(' + r + ')">' + CLIMB_GLYPH.current + '<span>PRACTICE RUNG ' + r + '</span></button>';
+  } else if (st === 'current') {
+    status = r === total ? 'The last rung. Win here and the mountain is yours.' : (pk ? 'Your climb is parked on this rung. Win to climb to rung ' + (r + 1) + '.' : 'This is where you stand. Win to climb to rung ' + (r + 1) + '.');
+    action = '<button class="cl-fight" onclick="' + (pk ? 'resumeClimb()' : (r === 1 ? 'startClimb()' : 'startClimbAt(' + r + ')')) + '">' + CLIMB_GLYPH.current + '<span>' + (pk ? 'RESUME RUNG ' + r : (r === total ? 'FACE UMBRA' : 'FIGHT RUNG ' + r)) + '</span></button>';
+  } else {
+    status = 'Not yet reachable.';
+    action = '<div class="cl-lockline">' + CLIMB_GLYPH.locked + '<span>' + (r - cur === 1 ? 'Win rung ' + cur + ' to reach it' : 'Win rungs ' + cur + '–' + (r - 1) + ' to reach it') + '</span></div>';
+  }
+  return '<section class="cl-page" role="dialog" aria-modal="true" aria-label="Rung ' + r + ' details"><div class="cl-page-in">' +
+    '<header class="cl-ptop">' +
+      '<button class="cl-back cl-glass" onclick="climbCloseDetail()" aria-label="Back to the mountain"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Mountain</button>' +
+      '<h2>RUNG ' + r + ' <span style="color:#9c94ad">/ ' + total + '</span></h2>' +
+      '<div class="cl-steppers">' +
+        '<button class="cl-step cl-glass" onclick="climbStepDetail(-1)" aria-label="Rung below"' + (r <= 1 ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>' +
+        '<button class="cl-step cl-glass" onclick="climbStepDetail(1)" aria-label="Rung above"' + (r >= total ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>' +
+      '</div>' +
+    '</header>' +
+    '<div class="cl-pfig"><span class="cl-portrait">' + heroPortrait(rung.hero) + '</span></div>' +
+    '<div class="cl-pinfo">' +
+      '<span class="cl-chip cl-glass"><span class="cl-mini ' + st + '">' + CLIMB_GLYPH[st] + '</span>' + CLIMB_WORD[st] + '</span>' +
+      '<h3>' + esc(hero.name) + '</h3>' +
+      '<div class="meta">' + meta + '</div>' +
+      (r === total ? '<blockquote>“Nothing leaves the void.”</blockquote>' : '') +
+      '<p class="status">' + status + '</p>' +
+      '<div>' + action + '</div>' +
+    '</div>' +
+  '</div></section>';
+}
+
 function climbNext() { if (climb && climb.rung < CLIMB_RUNGS.length) { climb.rung++; parkClimb(climb.rung); } startMatch(); }
 
 /* ---------- card collection ---------- */

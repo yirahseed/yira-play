@@ -2254,6 +2254,31 @@
   .vcard .vname { color:#F0E6D2; } .vcard .vrole { color:#B8ABA0; }
   .colltitle { font-size:13.5px; letter-spacing:.01em; }
   .bnote { color:#D89AAE; }
+
+  /* M512 (2026-12-03): BATTLEFIELD ITERATION 1, INTEGRATED (Claude Project
+     battlefield pass; referee: hidden_files/2026-12-02-battlefield-iteration-1-referee.md;
+     Jesse's push-as-they-come direction, Dec 3). The mock's composition
+     already lives in the shipped stage - diagonal .bfig seats (M4.3), the
+     M500 gold seam, M191/M501 clean-count pile chips, the M34/M102
+     whole-strip hand, the M27 angled action cluster - so this block lands
+     the one composition delta the mock holds over the live build: hero
+     figure PRESENCE. Both figures grow toward the mock's large-figure
+     framing (its heroes stand ~60% of stage height) and gain a soft
+     school-coloured aura (--figc, already carried by heroFigure) so dark
+     figures lift off dark stone at phone sizes, where the shipped figures
+     all but vanished in the 844x390 / 390x844 probe renders. Paint and
+     scale only: no markup, handler, or play-geometry changes. The mock's
+     headline flaw - its open fan covering the player's hero plate - was
+     probed on the live build at 1280x720 / 844x390 / 390x844, hand open
+     and closed: zero card/plate overlap at every size (the M73/M123
+     layering already guarantees it), so no fix was needed or made there;
+     the probe in this integration's drive.js is the regression gate. */
+  .shell.stage .bfig::before { content:''; position:absolute; inset:-10% -22%; pointer-events:none;
+    background:radial-gradient(ellipse at 50% 46%, var(--figc, rgba(200,87,31,.55)) 0%, rgba(0,0,0,0) 62%); opacity:.30; filter:blur(7px); }
+  .shell.stage .bfig img { position:relative; height:248px; }
+  .shell.stage .bfig.foe img { height:230px; }
+  @media (max-width:560px) { .shell.stage .bfig img { height:152px; } .shell.stage .bfig.foe img { height:142px; } .shell.stage .bfig { opacity:.96; } }
+  @media (orientation:landscape) and (max-height:540px) { .shell.stage .bfig img { height:206px; } .shell.stage .bfig.foe img { height:192px; } }
 </style>
 </head>
 <body>

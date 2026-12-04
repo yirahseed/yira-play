@@ -2814,6 +2814,73 @@
 .qstagem { font-size:11px; color:#9a8fa8; }
 @media (max-width:900px) { .qgrid { grid-template-columns:repeat(2, 1fr); } .qchains { grid-template-columns:repeat(2, 1fr); } }
 @media (max-height:540px) { .qcard, .qdoor { min-height:96px; } .qpage { gap:6px; } }
+
+/* ===== M524 CSS — PROFILE ITERATION 1 (the hall of honours) ===== */
+.bigcard.sheet.prof { max-height:92dvh; overflow-y:auto; }
+.prof-plaque { display:flex; gap:12px; align-items:center; }
+.prof-ava { width:56px; height:56px; border-radius:50%; overflow:hidden; border:2px solid #d8b454; background:#241640; display:flex; align-items:center; justify-content:center; font-size:28px; color:#efe9ff; flex:0 0 auto; }
+.prof-ava img { width:100%; height:100%; object-fit:cover; }
+.prof-name { font-family:Georgia, 'Palatino Linotype', serif; font-size:20px; font-weight:700; color:#f7e9c6; text-align:left; }
+.prof-saved { font-size:12px; color:#a793d6; text-align:left; margin-top:2px; }
+.prof-namelab { display:block; text-align:left; margin:10px 0 4px; color:#c4b6e8; font-size:12.5px; }
+.prof-namerow { display:flex; gap:8px; }
+.prof-namerow input { flex:1; box-sizing:border-box; padding:8px 10px; border-radius:8px; background:rgba(20,12,38,.8); border:1px solid rgba(177,140,255,.4); color:#efe9ff; font-size:16px; min-width:0; }
+.prof-niche { display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; margin-top:12px; text-align:left; cursor:pointer; font:inherit;
+  background:linear-gradient(180deg, rgba(43,33,60,.92), rgba(20,14,34,.95)); border:1px solid rgba(216,180,84,.45); border-radius:12px; padding:10px 13px; color:#f0e6d2;
+  box-shadow:inset 0 1px 0 rgba(240,230,210,.12), 0 3px 8px rgba(0,0,0,.4); }
+.prof-eyebrow { font-size:9.5px; font-weight:800; letter-spacing:.18em; color:#b8aba0; }
+.prof-hname { font-family:Georgia, 'Palatino Linotype', serif; font-size:17.5px; font-weight:700; color:#f7e9c6; }
+.prof-hmeta { font-size:12px; color:#cbbfd9; }
+.prof-ped { display:grid; grid-template-columns:1fr 1.25fr 1.25fr; gap:9px; margin-top:10px; }
+.prof-cell { background:rgba(16,10,28,.55); border:1px solid rgba(177,140,255,.25); border-radius:11px; padding:9px 10px; display:flex; flex-direction:column; align-items:flex-start; gap:5px; font:inherit; color:#e7d9ff; text-align:left; }
+button.prof-cell { cursor:pointer; width:100%; }
+.prof-medal { width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:Georgia, serif; font-size:20px; font-weight:700; color:#2a1602;
+  background:radial-gradient(circle at 35% 28%, #ffe9a8, #dfae4a 55%, #a8741f); box-shadow:0 0 0 2px #221809, 0 0 0 3.5px rgba(216,178,90,.6), 0 2px 6px rgba(0,0,0,.5); }
+.prof-pips { display:flex; gap:3px; }
+.prof-pips i { width:14px; height:6px; border-radius:3px; background:rgba(255,255,255,.14); }
+.prof-pips i.on { background:linear-gradient(90deg, #e8875a, #f2c26b); }
+.prof-cellsub { font-size:11px; color:#a793d6; line-height:1.3; }
+.prof-league { font-size:12px; font-weight:700; color:#f0e6d2; }
+.prof-wl { display:flex; align-items:center; gap:10px; }
+.prof-w, .prof-l { display:flex; flex-direction:column; }
+.prof-w b, .prof-l b { font-size:21px; color:#fff; line-height:1; }
+.prof-w small, .prof-l small { font-size:9px; letter-spacing:.12em; color:#a793d6; font-weight:700; margin-top:3px; }
+.prof-dash { color:#6b5a94; font-size:16px; }
+.prof-climbv { display:flex; align-items:center; gap:7px; font-family:Georgia, serif; font-size:15.5px; font-weight:700; color:#f7e9c6; }
+.prof-climbv svg { width:18px; height:18px; color:#e9c979; }
+.prof-track { display:flex; gap:2px; }
+.prof-track i { width:7px; height:9px; border-radius:2px; background:rgba(255,255,255,.13); }
+.prof-track i.on { background:linear-gradient(180deg, #f2c26b, #b8861e); }
+.prof-cabh { font-family:Georgia, 'Palatino Linotype', serif; font-size:13px; font-weight:700; letter-spacing:.22em; color:#f0e6d2; margin:14px 0 7px; text-align:left; }
+.prof-cab { display:flex; flex-direction:column; gap:7px; }
+.prof-door { display:flex; align-items:center; gap:11px; width:100%; text-align:left; cursor:pointer; font:inherit; color:#f0e6d2;
+  background:linear-gradient(180deg, rgba(43,33,60,.92), rgba(20,14,34,.95)); border:1px solid rgba(216,180,84,.35); border-radius:11px; padding:8px 12px; min-height:52px;
+  box-shadow:inset 0 1px 0 rgba(240,230,210,.10), 0 2px 6px rgba(0,0,0,.4); }
+.prof-med { width:38px; height:38px; flex:none; display:flex; align-items:center; justify-content:center; font-size:19px; border-radius:50%;
+  border:1.5px solid rgba(233,201,121,.6); background:radial-gradient(circle at 35% 28%, rgba(84,64,120,.55), rgba(16,10,28,.9) 75%); }
+.prof-dt { display:flex; flex-direction:column; gap:1px; min-width:0; }
+.prof-dt b { font-family:Georgia, 'Palatino Linotype', serif; font-size:15px; color:#f7e9c6; }
+.prof-dt small { font-size:11.5px; color:#b8aba0; }
+.prof-tag { margin-left:auto; flex:none; font-size:8.5px; font-weight:800; letter-spacing:.09em; border-radius:4px; padding:2.5px 6px; }
+.prof-tag.prop { color:#0d2b26; background:#9fd3c7; }
+.prof-tag.lock { color:#9a8fa8; background:rgba(255,255,255,.08); border:1px solid rgba(154,143,168,.5); }
+.prof-note { margin-top:10px; font-size:12.5px; color:#cbbfd9; background:rgba(16,10,28,.7); border:1px solid rgba(177,140,255,.35); border-radius:10px; padding:8px 12px; text-align:left; }
+@media (max-width:560px) { .prof-ped { grid-template-columns:1fr; } }
+
+/* ===== M523c — hub/quests corrections from the render pass ===== */
+.qcard, .qdoor, .qchain, .qach { background:linear-gradient(180deg, rgba(43,33,60,.97), rgba(20,14,34,.985)); }
+@media (max-width:560px) {
+  .hubplaque { flex-wrap:wrap; row-gap:7px; }
+  .hubplaque .pstats { margin-left:0; padding-left:0; border-left:none; }
+  .hubplaque .pgo { margin-left:auto; }
+  .hubrail .tile .ts { -webkit-line-clamp:3; font-size:10px; }
+}
+
+/* ===== M523d — portrait plaque wrap, made real ===== */
+@media (max-width:560px) {
+  .hubplaque .pwho { flex:1 1 148px; }
+  .hubplaque .pstats { flex:none; margin-left:auto; }
+}
 </style>
 </head>
 <body>
@@ -15109,6 +15176,7 @@ function renderTitle() {
 }
 function enterTitle() { titleDismissed = true; try { fxBakeStart(); } catch (e) {} try { soundInit(); sfx('play'); } catch (e) {} render(); } // M293: the M191 hub-in class add is retired — the dashboard root carries .pagein via the mount-once page key (pageKeyNow), so the settle replays only on the entry render // M243: fxBakeStart warms the stream sprite bake on title entry, so a session's first plant already flies canvas // M191: the hub settles in once, on entry only — the class rides this DOM, so later re-renders never replay it // M191: the hub settles in once, on entry only — the class rides this DOM, so later re-renders never replay it
 var profileOpen = false, pvpOpen = false, glossaryOpen = false;
+var profileNote = ''; // M524: the profile cabinet's proposed-door note line
 var hubTab = 'home', settingsOpen = false;
 var questsPage = 'board', questsNote = ''; // M523: the Quests screen's internal pages (board / achievements / currency / codex) // M154: the hub is sectioned screens, not one long scroll // M293: the hub OPENS on the dashboard ('home') — the sections are tap-in pages now, and the tab bar is folded into it (blueprint 3.2)
 function hubShow(tab) {
@@ -15441,21 +15509,40 @@ function profileHtml() {
   var decks = 0; try { decks = loadVault().decks.length; } catch (e) {}
   var stk = 0; try { stk = (JSON.parse(localStorage.getItem('yira_streak') || '{"c":0}').c) || 0; } catch (e) {}
   var lvl = 1 + Math.floor(rec.w / 5);
+  var band = rec.w % 5;
+  var cb = climbBest();
   var colN = Object.keys(CARDS).filter(function (id) { return !CARDS[id].generatedOnly; }).length;
   var ava = (typeof PORTRAITS !== 'undefined' && PORTRAITS[setup.me]) ? '<img src="' + PORTRAITS[setup.me] + '" alt="">' : (SIGILS[setup.me] || '\u2726');
-  function stat(b, label) { return '<div class="stat"><b>' + b + '</b><span>' + label + '</span></div>'; }
-  return '<div class="overlay" onclick="profileOpen=false;render()"><div class="bigcard sheet' + pi() + '" style="max-width:430px;width:94%" onclick="event.stopPropagation()">' +
-    '<div style="display:flex;gap:12px;align-items:center"><div style="width:56px;height:56px;border-radius:50%;overflow:hidden;border:2px solid #d8b454;background:#241640;display:flex;align-items:center;justify-content:center;font-size:28px;color:#efe9ff;flex:0 0 auto">' + ava + '</div>' +
-    '<div><div class="cname" style="text-align:left;margin:0">' + esc(profileName()) + '</div><div class="ctext" style="text-align:left">Local profile \u00B7 on this device \u00B7 Lv ' + lvl + '</div></div></div>' +
-    '<label style="display:block;text-align:left;margin:10px 0 4px;color:#c4b6e8;font-size:12.5px">Your name</label><div style="display:flex;gap:8px"><input id="pnameInput" type="text" value="' + esc(profileName()) + '" onchange="setProfileName(this.value)" style="flex:1;box-sizing:border-box;padding:8px 10px;border-radius:8px;background:rgba(20,12,38,.8);border:1px solid rgba(177,140,255,.4);color:#efe9ff;font-size:16px"><button class="ghost" onclick="setProfileName(document.getElementById(\'pnameInput\') ? document.getElementById(\'pnameInput\').value : \'\')">Save name</button></div>' +
-    '<div class="statgrid">' +
-    stat(rec.w, 'WINS') + stat(rec.l, 'LOSSES') + stat(games ? Math.round(rec.w / games * 100) + '%' : '\u2014', 'WIN RATE') +
-    stat(lg.icon + ' ' + lg.name, 'LEAGUE') + stat(climbBest() + ' / ' + CLIMB_RUNGS.length, 'CLIMB BEST') + stat(stk >= 2 ? '\uD83D\uDD25 ' + stk : '0', 'WIN STREAK') +
+  var schools = (HERO_SCHOOLS[setup.me] || []).map(function (sc) { return SCHOOL_META[sc].icon + ' ' + SCHOOL_META[sc].name; }).join(' + ');
+  var pips = ''; for (var pi2 = 0; pi2 < 5; pi2++) pips += '<i class="' + (pi2 < band ? 'on' : '') + '"></i>';
+  var track = ''; for (var ti = 0; ti < CLIMB_RUNGS.length; ti++) track += '<i class="' + (ti < cb ? 'on' : '') + '"></i>';
+  function door(icon, title, sub, tag, onclick) {
+    return '<button class="prof-door" onclick="' + onclick + '"><span class="prof-med">' + icon + '</span><span class="prof-dt"><b>' + title + '</b><small>' + sub + '</small></span>' + (tag ? '<span class="prof-tag ' + tag[1] + '">' + tag[0] + '</span>' : '') + '</button>';
+  }
+  function note(msg) { return "profileNote='" + msg + "';render()"; }
+  /* M524 (profile iteration 1): the hall of honours. Real values only;
+     proposed things wear their tags in the open. */
+  return '<div class="overlay" onclick="profileOpen=false;profileNote=\'\';render()"><div class="bigcard sheet prof' + pi() + '" style="max-width:560px;width:94%" onclick="event.stopPropagation()">' +
+    '<div class="prof-plaque"><div class="prof-ava">' + ava + '</div><div class="prof-who"><div class="prof-name">' + esc(profileName()) + ' <span class="pchip">LOCAL</span></div><div class="prof-saved">Saved on this device \u00B7 no account, no sign-in, nothing leaves the phone</div></div></div>' +
+    '<label class="prof-namelab">Your name</label><div class="prof-namerow"><input id="pnameInput" type="text" value="' + esc(profileName()) + '" onchange="setProfileName(this.value)"><button class="ghost" onclick="setProfileName(document.getElementById(\'pnameInput\') ? document.getElementById(\'pnameInput\').value : \'\')">Save name</button></div>' +
+    '<button class="prof-niche" onclick="profileOpen=false;openMatchSetup(1)"><span class="prof-eyebrow">FIGHTING AS</span><span class="prof-hname">' + esc(HEROES[setup.me].name) + '</span><span class="prof-hmeta">' + schools + ' \u00B7 ' + HEROES[setup.me].life + ' life \u00B7 piloting \u201C' + esc(fightingDeckLabel(setup.me)) + '\u201D</span></button>' +
+    '<div class="prof-ped">' +
+      '<div class="prof-cell prof-lvl"><span class="prof-eyebrow">LEVEL</span><span class="prof-medal">' + lvl + '</span><span class="prof-pips">' + pips + '</span><span class="prof-cellsub">' + band + ' of 5 wins toward Lv ' + (lvl + 1) + '</span><span class="prof-league">' + lg.icon + ' ' + lg.name + ' League</span></div>' +
+      '<div class="prof-cell"><span class="prof-eyebrow">CAREER RECORD</span><div class="prof-wl"><span class="prof-w"><b>' + rec.w + '</b><small>\uD83E\uDE99 WINS</small></span><span class="prof-dash">\u2014</span><span class="prof-l"><b>' + rec.l + '</b><small>LOSSES</small></span></div><span class="prof-cellsub">' + (games ? 'vs AI \u00B7 ' + Math.round(rec.w / games * 100) + '% win rate \u00B7 ' + games + ' games' : 'vs AI opponents \u00B7 no games yet') + (stk >= 2 ? ' \u00B7 \uD83D\uDD25 ' + stk + ' streak' : '') + '</span></div>' +
+      '<button class="prof-cell prof-climb" onclick="profileOpen=false;hubShow(\'climb\')"><span class="prof-eyebrow">CLIMB BEST</span><span class="prof-climbv">' + SVG_SUMMIT + (cb > 0 ? 'Rung ' + cb + ' of ' + CLIMB_RUNGS.length : '\u2014') + '</span><span class="prof-track">' + track + '</span><span class="prof-cellsub">' + (cb > 0 ? 'Highest rung reached' : 'No climb yet') + '</span></button>' +
     '</div>' +
-    '<div class="ctext">\uD83D\uDCDA ' + colN + ' of the 466 originals recovered in the library \u00B7 \uD83D\uDDEF\uFE0F ' + decks + ' deck' + (decks === 1 ? '' : 's') + ' in your vault<br>This profile lives on this device \u2014 no account, no sign-in, nothing leaves the phone.</div>' +
+    '<div class="prof-cabh">THE CABINET</div><div class="prof-cab">' +
+    door('\uD83C\uDFC6', 'Achievements', 'Long-term honours \u00B7 two settled, the rest to be defined', ['PROPOSED', 'prop'], "profileOpen=false;profileNote='';questsPage='achievements';hubShow('quests')") +
+    door('\uD83D\uDCDA', 'Collection', colN + ' collectible cards \u00B7 ' + decks + ' deck' + (decks === 1 ? '' : 's') + ' in your vault', null, 'profileOpen=false;openCollection()') +
+    door('\uD83D\uDC8E', 'Diamond forms', 'Crafted luxury versions of every card', ['PROPOSED', 'prop'], note('Diamond crafting arrives with the crafting system \u2014 the Diamond count is a proposed slot until then.')) +
+    door('\uD83E\uDDB8', 'Hero Record', 'Wins with each of the 18 heroes', ['PROPOSED', 'prop'], note('Per-hero wins are not tracked yet \u2014 the Hero Record is a proposed slot, and no record is invented for it.')) +
+    door('\uD83D\uDD12', 'PvP Ladder', 'Ranked play against other players', ['ARRIVES WITH PVP', 'lock'], note('PvP arrives with friend codes first \u2014 the ladder unlocks then.')) +
+    '</div>' +
+    (profileNote ? '<div class="prof-note">' + esc(profileNote) + '</div>' : '') +
     '<div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap"><button class="ghost" onclick="profileOpen=false;settingsOpen=true;render()">\u2699\uFE0F Settings</button><button class="ghost" onclick="profileOpen=false;openGuide()">\uD83C\uDF93 How to Play</button><button class="ghost" onclick="profileOpen=false;openGlossary()">\uD83D\uDCD6 Glossary</button><button class="ghost" onclick="profileOpen=false;openGuide()">\uD83E\uDDED Guide</button></div>' +
-    '<button class="ghost big" style="margin-top:12px" onclick="profileOpen=false;render()">Close</button></div></div>';
+    '<button class="ghost big" style="margin-top:12px" onclick="profileOpen=false;profileNote=\'\';render()">Close</button></div></div>';
 }
+
 function pvpHtml() {
   return '<div class="overlay"><div class="bigcard sheet' + pi() + '" style="max-width:430px;width:94%">' +
     '<div class="cname">\uD83D\uDC65 The Coliseum Gates</div>' +

@@ -2720,6 +2720,100 @@
   .emblem-cost { width:18px; height:18px; font-size:10px; top:-4px; left:-4px; }
   .board { min-height:64px; padding:8px 2px 6px; }
 }
+
+/* ===== M523 CSS — HUB ITERATION 3 + QUESTS ===== */
+/* the plaque is the Profile door: glass, gilt, the record inside it */
+.hubplaque { background:linear-gradient(180deg, rgba(38,28,58,.88), rgba(18,12,32,.92));
+  border:1px solid rgba(216,180,84,.55); border-radius:14px;
+  box-shadow:inset 0 1px 0 rgba(240,230,210,.16), inset 0 0 0 3px rgba(0,0,0,.35), 0 4px 12px rgba(0,0,0,.5); }
+.hubplaque .pwho { min-width:0; }
+.hubplaque .pstats { display:flex; gap:16px; align-items:center; margin-left:auto; padding-left:14px; border-left:1px solid rgba(216,180,84,.30); }
+.hubplaque .pstat { display:flex; align-items:center; gap:7px; }
+.hubplaque .pstat .cur-ico { font-size:17px; display:inline-flex; }
+.hubplaque .pstat .cur-ico.svg { color:#e9c979; }
+.hubplaque .pstat .cur-ico.svg svg { width:17px; height:17px; }
+.hubplaque .pstat .psv { display:flex; flex-direction:column; align-items:flex-start; line-height:1.05; }
+.hubplaque .pstat .psv b { font-size:16px; color:#f7e9c6; font-family:Georgia, 'Palatino Linotype', serif; }
+.hubplaque .pstat .psv small { font-size:8.5px; letter-spacing:.14em; color:#b8aba0; font-weight:700; }
+.hubplaque .pgo { font-family:Georgia, 'Palatino Linotype', serif; font-size:13.5px; font-weight:700; color:#e9c979; letter-spacing:.04em; white-space:nowrap; margin-left:12px; }
+.gearbtn { align-self:flex-start; }
+/* door medallions: gold line on dark glass */
+.hubrail .tile .tico.med { width:44px; height:44px; flex:none; display:flex; align-items:center; justify-content:center;
+  border-radius:50%; border:1.5px solid rgba(233,201,121,.65); color:#e9c979;
+  background:radial-gradient(circle at 35% 28%, rgba(84,64,120,.55), rgba(16,10,28,.9) 75%);
+  box-shadow:inset 0 1px 0 rgba(240,230,210,.18), 0 2px 6px rgba(0,0,0,.5); filter:none; }
+.hubrail .tile .tico.med svg { width:24px; height:24px; }
+.hubrail.r .tile .tico.med { width:48px; height:48px; }
+.hubrail.r .tile .tico.med svg { width:26px; height:26px; }
+/* ===== the Quests screen ===== */
+.qpage { display:flex; flex-direction:column; gap:9px; min-height:0; }
+.qmock { align-self:flex-start; font-size:10.5px; font-weight:800; letter-spacing:.12em; color:#9fd3c7;
+  border:1.5px dashed rgba(127,199,184,.75); border-radius:999px; padding:4px 12px;
+  background:repeating-linear-gradient(45deg, rgba(125,211,199,.16) 0 10px, rgba(125,211,199,.05) 10px 20px); }
+.qcur { display:flex; align-items:center; gap:10px; align-self:flex-start; cursor:pointer; font:inherit; color:#f0e6d2;
+  background:rgba(14,20,22,.72); border:1.5px dashed rgba(127,199,184,.75); border-radius:12px; padding:6px 14px 6px 10px; }
+.qcur .qseal.big { font-size:20px; color:#9fd3c7; }
+.qcur .qcurl { display:flex; flex-direction:column; align-items:flex-start; line-height:1.15; }
+.qcur .qcurl small { font-size:10px; letter-spacing:.1em; color:#b8aba0; font-weight:700; text-transform:uppercase; }
+.qcur .qcurl b { font-size:14.5px; color:#f7e9c6; font-family:Georgia, 'Palatino Linotype', serif; }
+.qcur .qgo, .qdoor .qgo { color:#e9c979; font-size:18px; font-weight:700; }
+.qex { font-style:normal; font-size:9px; font-weight:800; letter-spacing:.08em; color:#0d2b26; background:#9fd3c7; border-radius:4px; padding:1px 5px; vertical-align:2px; }
+.qsec { font-family:Georgia, 'Palatino Linotype', serif; font-size:14px; font-weight:700; letter-spacing:.22em; color:#f0e6d2; margin-top:4px; }
+.qsec .qsecnote { font-family:inherit; font-size:11px; letter-spacing:.04em; color:#b8aba0; font-weight:400; margin-left:10px; }
+.qgrid { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+.qcard { background:linear-gradient(180deg, rgba(43,33,60,.92), rgba(20,14,34,.95)); border:1px solid rgba(216,180,84,.35);
+  border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:6px; min-height:118px;
+  box-shadow:inset 0 1px 0 rgba(240,230,210,.10), 0 3px 8px rgba(0,0,0,.45); }
+.qcard .qic { width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:15px;
+  background:rgba(10,6,18,.65); box-shadow:inset 0 0 0 1px rgba(231,201,131,.4); }
+.qcard .qtitle { font-family:Georgia, 'Palatino Linotype', serif; font-size:14.5px; font-weight:700; color:#f7e9c6; line-height:1.2; }
+.qtag { font-size:8.5px; font-weight:800; letter-spacing:.1em; color:#0d2b26; background:#9fd3c7; border-radius:4px; padding:1.5px 5px; vertical-align:2px; white-space:nowrap; }
+.qticks { display:flex; gap:3px; }
+.qticks i { flex:1; height:6px; border-radius:3px; background:rgba(255,255,255,.14); }
+.qticks i.on { background:linear-gradient(90deg, #e8875a, #f2c26b); }
+.qstate { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; }
+.qst { font-size:12px; font-weight:700; }
+.qst.inprog { color:#e9c979; } .qst.done { color:#f2c26b; } .qst.claimed { color:#9a8fa8; }
+.qfrac { font-size:12px; color:#b8aba0; font-weight:700; }
+.qrew { font-size:12.5px; color:#9fd3c7; font-weight:700; }
+.qrew .qseal { margin-right:4px; }
+.qclaim { background:linear-gradient(180deg, #ffe9a8, #dfae4a 55%, #b8861e); color:#2a1602; border:none; border-radius:9px;
+  font-weight:800; font-size:12.5px; letter-spacing:.06em; padding:8px 14px; min-height:36px; cursor:pointer;
+  box-shadow:0 2px 6px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.6); }
+.qdoor { background:linear-gradient(180deg, rgba(52,36,72,.92), rgba(24,16,40,.95)); border:1px solid rgba(216,180,84,.5);
+  border-radius:12px; padding:12px; display:flex; flex-direction:column; align-items:flex-start; gap:5px; cursor:pointer; font:inherit; text-align:left; color:#f0e6d2; min-height:118px;
+  box-shadow:inset 0 1px 0 rgba(240,230,210,.12), 0 3px 8px rgba(0,0,0,.45); }
+.qdoor .qdooric { font-size:26px; }
+.qdoor .qdoort { font-family:Georgia, 'Palatino Linotype', serif; font-size:16.5px; font-weight:700; color:#f7e9c6; }
+.qdoor .qdoors { font-size:11.5px; color:#b8aba0; }
+.qdoor .qgo { margin-left:auto; }
+.qinmatch { font-size:8.5px; font-weight:800; letter-spacing:.08em; color:#ffb84d; border:1px solid rgba(255,184,77,.6); border-radius:4px; padding:1px 4px; }
+.qrot p { margin:2px 0; font-size:12px; color:#cbbfd9; line-height:1.35; }
+.qrott { font-size:11px; font-weight:800; letter-spacing:.14em; color:#f0e6d2; }
+.qnote { font-size:12.5px; color:#cbbfd9; background:rgba(16,10,28,.7); border:1px solid rgba(177,140,255,.35); border-radius:10px; padding:8px 12px; }
+.qback { align-self:flex-start; min-height:44px; }
+.qach { display:flex; align-items:center; gap:10px; background:linear-gradient(180deg, rgba(43,33,60,.92), rgba(20,14,34,.95));
+  border:1px solid rgba(216,180,84,.3); border-radius:11px; padding:9px 12px; }
+.qach .qic { width:30px; height:30px; flex:none; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:15px; background:rgba(10,6,18,.65); box-shadow:inset 0 0 0 1px rgba(231,201,131,.4); }
+.qach .qacht { font-family:Georgia, 'Palatino Linotype', serif; font-size:14.5px; font-weight:700; color:#f7e9c6; }
+.qach .qachs { margin-left:auto; font-size:12px; color:#b8aba0; text-align:right; }
+.qlock { color:#9a8fa8; font-weight:700; }
+.qheroes { display:flex; flex-wrap:wrap; gap:5px; }
+.qhero { font-size:11px; font-weight:700; color:#cbbfd9; background:rgba(16,10,28,.7); border:1px solid rgba(177,140,255,.3); border-radius:999px; padding:3px 9px; }
+.qrow { display:flex; justify-content:space-between; align-items:center; background:rgba(16,10,28,.55); border:1px solid rgba(177,140,255,.22); border-radius:9px; padding:7px 12px; font-size:13.5px; color:#e7d9ff; }
+.qtbd { font-size:9.5px; font-weight:800; letter-spacing:.1em; color:#0d2b26; background:#9fd3c7; border-radius:4px; padding:2px 7px; }
+.qnotcur { font-size:13px; color:#cbbfd9; line-height:1.45; background:rgba(16,10,28,.55); border:1px solid rgba(177,140,255,.22); border-radius:10px; padding:9px 13px; }
+.qnotcur p { margin:3px 0; }
+.qcodexnote { font-size:13px; color:#cbbfd9; line-height:1.5; background:rgba(16,10,28,.55); border:1px solid rgba(177,140,255,.22); border-radius:10px; padding:9px 13px; }
+.qchains { display:grid; grid-template-columns:repeat(5, 1fr); gap:10px; }
+.qchain { background:linear-gradient(180deg, rgba(43,33,60,.92), rgba(20,14,34,.95)); border:1px solid rgba(216,180,84,.3); border-radius:11px; padding:9px 10px; display:flex; flex-direction:column; gap:7px; }
+.qchainh { font-family:Georgia, 'Palatino Linotype', serif; font-weight:700; font-size:13.5px; color:#f7e9c6; }
+.qstage { display:flex; flex-direction:column; gap:1px; border-top:1px solid rgba(177,140,255,.18); padding-top:6px; }
+.qstagen { font-size:9.5px; font-weight:800; letter-spacing:.1em; color:#b8aba0; }
+.qstagename { font-size:12.5px; font-weight:700; color:#e7d9ff; line-height:1.25; }
+.qstagem { font-size:11px; color:#9a8fa8; }
+@media (max-width:900px) { .qgrid { grid-template-columns:repeat(2, 1fr); } .qchains { grid-template-columns:repeat(2, 1fr); } }
+@media (max-height:540px) { .qcard, .qdoor { min-height:96px; } .qpage { gap:6px; } }
 </style>
 </head>
 <body>
@@ -15015,7 +15109,8 @@ function renderTitle() {
 }
 function enterTitle() { titleDismissed = true; try { fxBakeStart(); } catch (e) {} try { soundInit(); sfx('play'); } catch (e) {} render(); } // M293: the M191 hub-in class add is retired — the dashboard root carries .pagein via the mount-once page key (pageKeyNow), so the settle replays only on the entry render // M243: fxBakeStart warms the stream sprite bake on title entry, so a session's first plant already flies canvas // M191: the hub settles in once, on entry only — the class rides this DOM, so later re-renders never replay it // M191: the hub settles in once, on entry only — the class rides this DOM, so later re-renders never replay it
 var profileOpen = false, pvpOpen = false, glossaryOpen = false;
-var hubTab = 'home', settingsOpen = false; // M154: the hub is sectioned screens, not one long scroll // M293: the hub OPENS on the dashboard ('home') — the sections are tap-in pages now, and the tab bar is folded into it (blueprint 3.2)
+var hubTab = 'home', settingsOpen = false;
+var questsPage = 'board', questsNote = ''; // M523: the Quests screen's internal pages (board / achievements / currency / codex) // M154: the hub is sectioned screens, not one long scroll // M293: the hub OPENS on the dashboard ('home') — the sections are tap-in pages now, and the tab bar is folded into it (blueprint 3.2)
 function hubShow(tab) {
   /* M190: the library is its own SCREEN (mode 'collection', renderCollection),
      not a hub panel — renderMenu has no 'collection' branch, so routing the
@@ -15040,7 +15135,7 @@ var lastPageKey = '', pageAnim = false;
    this is Chromium-drive-verified, not pin-verified. */
 function pageKeyNow() {
   try {
-    return [mode, hubTab, matchStep, builderView, profileOpen ? 1 : 0, deckPickOpen ? 1 : 0, pvpOpen ? 1 : 0, glossaryOpen ? 1 : 0, settingsOpen ? 1 : 0, guideOpen ? guideStep : -1, collFiltersOpen ? 1 : 0, collSectionsOpen ? 1 : 0, builderFiltersOpen ? 1 : 0, builderDetailsOpen ? 1 : 0, builderLoadoutOpen ? 1 : 0, builderMoreOpen ? 1 : 0, deckCodeOpen ? 1 : 0, introStep, firstRunStage || '', sheetOpen ? 1 : 0, logOpen ? 1 : 0, graveIdx, deckIdx, profileIdx, inspectCardId || '', (typeof G !== 'undefined' && G && G.winner !== null) ? 'end' : ''].join('|');
+    return [mode, hubTab, matchStep, builderView, profileOpen ? 1 : 0, deckPickOpen ? 1 : 0, pvpOpen ? 1 : 0, glossaryOpen ? 1 : 0, settingsOpen ? 1 : 0, guideOpen ? guideStep : -1, collFiltersOpen ? 1 : 0, collSectionsOpen ? 1 : 0, builderFiltersOpen ? 1 : 0, builderDetailsOpen ? 1 : 0, builderLoadoutOpen ? 1 : 0, builderMoreOpen ? 1 : 0, deckCodeOpen ? 1 : 0, introStep, firstRunStage || '', sheetOpen ? 1 : 0, logOpen ? 1 : 0, graveIdx, deckIdx, profileIdx, inspectCardId || '', (typeof G !== 'undefined' && G && G.winner !== null) ? 'end' : '', (hubTab === 'quests' ? questsPage : '')].join('|');
   } catch (e) { return ''; }
 }
 function pi() { return pageAnim ? ' pagein' : ''; }
@@ -15109,7 +15204,7 @@ function heroSlotHtml() {
   var p = (typeof PORTRAITS !== 'undefined' && PORTRAITS[setup.me]) ? PORTRAITS[setup.me] : '';
   var pos = (typeof PORTRAIT_POS !== 'undefined' && PORTRAIT_POS[setup.me] || ['50% 15%', '50% 15%'])[1];
   var schools = (HERO_SCHOOLS[setup.me] || []).map(function (sc) { return SCHOOL_META[sc].icon + ' ' + SCHOOL_META[sc].name; }).join(' + ');
-  return '<button class="heroslot" onclick="hubShow(\'play\')" aria-label="' + esc(HEROES[setup.me].name) + ' - open the match desk">' + (p ? '<span class="hsart" style="background-image:url(' + p + ');background-position:' + pos + '"></span>' : '<span class="hsart hssigil">' + (SIGILS[setup.me] || '\u2726') + '</span>') +
+  return '<button class="heroslot" onclick="openMatchSetup(1)" aria-label="' + esc(HEROES[setup.me].name) + ' - open Heroes">' + (p ? '<span class="hsart" style="background-image:url(' + p + ');background-position:' + pos + '"></span>' : '<span class="hsart hssigil">' + (SIGILS[setup.me] || '\u2726') + '</span>') +
     '<span class="hscap"><span class="hsname">' + esc(HEROES[setup.me].name) + '</span>' +
     '<span class="hssub">' + schools + ' \u00B7 ' + HEROES[setup.me].life + ' life \u00B7 piloting \u201C' + esc(fightingDeckLabel(setup.me)) + '\u201D</span></span></button>';
 }
@@ -15128,8 +15223,92 @@ function settingsHtml() {
     '<button class="big" style="margin-top:10px" onclick="settingsOpen=false;render()">Done</button></div></div>';
 }
 function hubGo(id) { try { sfx('click'); } catch (e) {} var n = document.getElementById(id); if (n) n.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); }
+/* M523: hub iteration 3's line medallions — one icon language, drawn in
+   gold line on the medallion glass. The summit glyph serves the header's
+   Climb stat and The Climb door; Draft's medallion is three fanned cards
+   (the diamond belongs to the Diamond tier only, per the re-glyph ruling). */
+var SVG_SUMMIT = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 20.5 9 8l4 6 2.5-3.5 6 10z"/><path d="M9 8V3.5l3 1.2-3 1"/></svg>';
+var SVG_DECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="11" height="15" rx="1.5"/><path d="M9 21h10a1.5 1.5 0 0 0 1.5-1.5V8"/></svg>';
+var SVG_COLL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="7" height="7" rx="1"/><rect x="13.5" y="4" width="7" height="7" rx="1"/><rect x="3.5" y="13" width="7" height="7" rx="1"/><rect x="13.5" y="13" width="7" height="7" rx="1"/></svg>';
+var SVG_HEROES = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-4 0-6.5 3-6.5 6.5 0 2 .8 3.4.8 4.6C4.4 17 3.5 19.5 3.2 21h17.6c-.3-1.5-1.2-4-3.1-6.9 0-1.2.8-2.6.8-4.6C18.5 6 16 3 12 3z"/></svg>';
+var SVG_DRAFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="7" height="11" rx="1.2" transform="rotate(-14 6.5 13)"/><rect x="14" y="7.5" width="7" height="11" rx="1.2" transform="rotate(14 17.5 13)"/><rect x="8.5" y="4" width="7" height="11.5" rx="1.2"/><path d="M10.3 9.9l1.2 1.2 2.3-2.5"/></svg>';
+var SVG_QUESTS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4h11a2 2 0 0 1 2 2v12.5a1.5 1.5 0 0 1-1.5 1.5H8.5a2 2 0 0 1-2-2z"/><path d="M6.5 18a2 2 0 0 0-2-2V6a2 2 0 0 1 2-2"/><path d="M9.5 9.2l1.4 1.4 2.8-3M9.5 14h6.5"/></svg>';
+
+/* M523: THE QUESTS SCREEN (iteration 2, integrated) — Jesse's Dec 3
+   ruling as a real screen: rotating daily/weekly quests and long-term
+   achievements, paying a currency for packs and crafting. The tracking
+   system does not exist yet, so the screen is honest about what it is:
+   a PREVIEW banner rides every page, example numbers wear EX. tags,
+   undecided values wear TBD, and nothing here invents an economy. The
+   hub's coin and summit chip are NOT currency and are never merged. */
+function questsShow(page) { questsPage = page; questsNote = ''; try { sfx('click'); } catch (e) {} render(); }
+function questsClaim() { questsNote = 'Quest rewards arrive with the quest system \u2014 this board previews the design approved on Dec 3.'; try { sfx('click'); } catch (e) {} render(); }
+function qTicks(n, of) { var h = '<span class="qticks">'; for (var i = 0; i < of; i++) h += '<i class="' + (i < n ? 'on' : '') + '"></i>'; return h + '</span>'; }
+function qCard(icon, title, tag, stateHtml, ticks, reward) {
+  return '<div class="qcard"><div class="qic">' + icon + '</div><div class="qtitle">' + title + (tag ? ' <span class="qtag">' + tag + '</span>' : '') + '</div>' + ticks + '<div class="qstate">' + stateHtml + '</div><div class="qrew"><span class="qseal">\u2726</span> +' + reward + ' <span class="qex">EX.</span></div></div>';
+}
+function questsHtml() {
+  var head = '<button class="qcur" onclick="questsShow(\'currency\')" aria-label="About the quest currency"><span class="qseal big">\u2726</span><span class="qcurl"><small>Currency \u00B7 name TBD</small><b>balance <span class="qex">EX.</span></b></span><span class="qgo">\u203A</span></button>' +
+    '<div class="qmock">PREVIEW \u00B7 quest tracking arrives with the quest system \u00B7 numbers are examples</div>';
+  if (questsPage === 'achievements') return head + questsAchHtml();
+  if (questsPage === 'currency') return head + questsCurrencyHtml();
+  if (questsPage === 'codex') return head + questsCodexHtml();
+  var daily = '<div class="qsec">DAILY <span class="qsecnote">New quest in <span class="qex">6h 12m EX.</span></span></div><div class="qgrid">' +
+    qCard('\u2694\uFE0F', 'Win 3 battles', '', '<span class="qst inprog">\u203A In progress</span><span class="qfrac">1 / 3</span>', qTicks(1, 3), 50) +
+    qCard('\u2691', 'Play 3 battles', '', '<span class="qst done">\uD83C\uDF81 Complete</span><button class="qclaim" onclick="questsClaim()">\uD83C\uDF81 CLAIM</button>', qTicks(3, 3), 50) +
+    qCard('\uD83D\uDD25', 'Use 3 Ember cards in a match', '', '<span class="qst claimed">\u2713 Claimed</span><span class="qfrac">3 / 3</span>', qTicks(3, 3), 50) +
+    '<button class="qdoor" onclick="questsShow(\'achievements\')"><span class="qdooric">\uD83C\uDFC6</span><span class="qdoort">Achievements</span><span class="qdoors">1 of 6 earned <span class="qex">SAMPLE</span></span><span class="qgo">\u203A</span></button>' +
+    '</div>';
+  var weekly = '<div class="qsec">WEEKLY <span class="qsecnote">Resets in <span class="qex">3d 6h EX.</span></span></div><div class="qgrid">' +
+    qCard('\u2694\uFE0F', 'Win 10 battles', 'PROPOSED', '<span class="qst inprog">\u203A In progress</span><span class="qfrac">6 / 10</span>', qTicks(6, 10), 250) +
+    qCard('\u221E', 'Finish a school chain in a match', 'PROPOSED', '<span class="qst inprog">\u203A In progress</span><span class="qfrac">0 / 1</span>', qTicks(0, 1), 250) +
+    '<div class="qcard qrot"><div class="qrott">\u29D6 HOW QUESTS ROTATE <span class="qtag">PROPOSED</span></div><p>\u25C6 One new daily quest each day.</p><p>\u25C6 Missed a day? Unfinished quests wait, up to <span class="qex">3 EX.</span> held.</p><p>\u25C6 Weekly quests reset once a week.</p></div>' +
+    '<button class="qdoor" onclick="questsShow(\'codex\')"><span class="qdooric">\uD83D\uDD17</span><span class="qdoort">Chain Codex</span><span class="qdoors"><span class="qinmatch">IN-MATCH</span> 5 school chains</span><span class="qgo">\u203A</span></button>' +
+    '</div>';
+  return '<div class="qpage">' + head + daily + weekly + (questsNote ? '<div class="qnote">' + esc(questsNote) + '</div>' : '') + '</div>';
+}
+function questsAchHtml() {
+  function ach(icon, title, tag, state) { return '<div class="qach"><span class="qic">' + icon + '</span><span class="qacht">' + title + (tag ? ' <span class="qtag">' + tag + '</span>' : '') + '</span><span class="qachs">' + state + '</span></div>'; }
+  var heroes = Object.keys(HEROES).filter(function (id) { return !HEROES[id].held; }).map(function (id) { return '<span class="qhero">' + esc(heroShortName(id)) + '</span>'; }).join('');
+  return '<div class="qpage"><button class="ghost hit qback" onclick="questsShow(\'board\')">\u2190 Quest board</button>' +
+    '<div class="qsec">ACHIEVEMENTS <span class="qsecnote">long-term honours</span></div>' +
+    ach('\uD83C\uDFC6', 'Reach a PvP ladder rank', 'RULING', '<span class="qlock">\uD83D\uDD12 Arrives with PvP</span>') +
+    ach('\uD83D\uDC51', 'Win a game with every hero', 'RULING', '<span class="qst inprog">In progress \u00B7 SAMPLE \u2014 per-hero wins are not tracked yet</span>') +
+    '<div class="qheroes">' + heroes + '</div>' +
+    ach('\uD83D\uDC8E', 'Craft a Diamond card', '', '<span class="qlock">\uD83D\uDD12 Arrives with crafting</span>') +
+    ach('\u2694\uFE0F', 'Win 25 battles', 'PROPOSED', '<span class="qst inprog">Proposed \u00B7 SAMPLE</span>') +
+    ach('\uD83C\uDFEB', 'Finish a school chain in a match', 'PROPOSED', '<span class="qst inprog">Proposed \u00B7 SAMPLE</span>') +
+    ach('\uD83E\uDDD7', 'Reach rung 10 of the Climb', 'PROPOSED', '<span class="qst inprog">Proposed \u00B7 SAMPLE</span>') +
+    '<div class="qnote">The full achievement list is still Jesse\u2019s to define \u2014 only the two RULING entries are settled.</div></div>';
+}
+function questsCurrencyHtml() {
+  function row(label) { return '<div class="qrow"><span>' + label + '</span><span class="qtbd">TBD</span></div>'; }
+  return '<div class="qpage"><button class="ghost hit qback" onclick="questsShow(\'board\')">\u2190 Quest board</button>' +
+    '<div class="qsec">EARN</div>' + row('Complete a daily quest') + row('Complete a weekly quest') + row('Earn an achievement') +
+    '<div class="qsec">SPEND</div>' + row('Card pack') + row('Craft a card') + row('Craft a Diamond form') +
+    '<div class="qsec">NOT CURRENCY</div>' +
+    '<div class="qnotcur"><p>\uD83E\uDE99 The hub coin is your <b>total career wins</b>.</p><p><span class="qsummit">' + '\u26F0\uFE0F' + '</span> The hub summit chip is your <b>Climb best</b>.</p><p>Level and XP are <b>derived from wins</b>. None of it is currency, and none of it merges with the quest currency when it lands.</p></div></div>';
+}
+function questsCodexHtml() {
+  var schools = ['tides', 'ember', 'grave', 'dawn', 'worldroot'];
+  function stage(sc, n) {
+    var best = null;
+    Object.keys(CARDS).forEach(function (id) { var c = CARDS[id]; if (c.cardSchool === sc && c.schoolStage === n) { if (!best || (best.generatedOnly && !c.generatedOnly)) best = c; } });
+    if (!best) return '<div class="qstage"><span class="qstagen">Stage ' + n + '</span><span class="qstagename">\u2014</span></div>';
+    var meta = best.type + (best.type === 'creature' ? ' \u00B7 ' + best.power + '/' + best.health : '') + (best.charges ? ' \u00B7 ' + best.charges + ' charges' : '');
+    return '<div class="qstage"><span class="qstagen">Stage ' + n + ' \u00B7 ' + best.cost + ' mana</span><span class="qstagename">' + esc(best.name) + '</span><span class="qstagem">' + esc(meta) + '</span></div>';
+  }
+  var cols = schools.map(function (sc) {
+    var m = SCHOOL_META[sc]; if (!m) return '';
+    return '<div class="qchain"><div class="qchainh">' + m.icon + ' ' + m.name + '</div>' + stage(sc, 1) + stage(sc, 2) + stage(sc, 3) + '</div>';
+  }).join('');
+  return '<div class="qpage"><button class="ghost hit qback" onclick="questsShow(\'board\')">\u2190 Quest board</button>' +
+    '<div class="qcodexnote">Chains happen <b>inside a match</b>: run the school\u2019s class card and its stage 1 slips into the top 3 after your mulligan; each stage played slips the next in after it. Every match starts fresh \u2014 nothing carries over, and this codex keeps no progress.</div>' +
+    '<div class="qchains">' + cols + '</div></div>';
+}
+
 function hubTile(ico, t, sub, onclick, locked) {
-  return '<button class="tile' + (locked ? ' locked' : '') + '" onclick="' + onclick + '">' + (locked ? '<span class="lock">\uD83D\uDD12 SOON</span>' : '') + '<div class="tico">' + ico + '</div><div class="tt">' + t + '</div><div class="ts">' + sub + '</div></button>';
+  return '<button class="tile' + (locked ? ' locked' : '') + '" onclick="' + onclick + '">' + (locked ? '<span class="lock">\uD83D\uDD12 SOON</span>' : '') + '<div class="tico med">' + ico + '</div><div class="tt">' + t + '</div><div class="ts">' + sub + '</div></button>';
 }
 /* M115 (Jesse): the account FRAME — a local profile shell with the real
    on-device record inside it. No server, no sign-in, nothing collected;
@@ -15157,20 +15336,32 @@ function hubTile(ico, t, sub, onclick, locked) {
    honest numbers this game tracks; there is no currency system and
    none is faked. */
 function hubHtml(rec) {
-  var lg = leagueOf(rec.w); var stk = 0; try { stk = (JSON.parse(localStorage.getItem('yira_streak') || '{"c":0}').c) || 0; } catch (e) {}
-  var ava = (typeof PORTRAITS !== 'undefined' && PORTRAITS[setup.me]) ? '<img src="' + PORTRAITS[setup.me] + '" alt="">' : (SIGILS[setup.me] || '\u2726');
+  var lg = leagueOf(rec.w);
   var lvl = 1 + Math.floor(rec.w / 5);
+  var ava = (typeof PORTRAITS !== 'undefined' && PORTRAITS[setup.me]) ? '<img src="' + PORTRAITS[setup.me] + '" alt="">' : (SIGILS[setup.me] || '\u2726');
+  var cb = climbBest();
+  /* M523 (hub iteration 3, wholesale): the plaque IS the Profile door.
+     Its stats are the build's two honest numbers — career wins (coin) and
+     Climb best (summit glyph, an em dash before the first rung) — with
+     their words on screen. No currency chip: there is no currency yet,
+     and the future quest-currency slot stays unbuilt until the Quests
+     system lands. Level + XP remain what they have always been: derived
+     from wins. The gear keeps its M501 route (the profile sheet carries
+     Settings). */
   return '<div class="hubtop">' +
-    '<button class="hubplaque" onclick="try{sfx(&quot;click&quot;)}catch(e){};profileOpen=true;render()" aria-label="Your account - profile, settings and guides">' +
+    '<button class="hubplaque" onclick="try{sfx(\'click\')}catch(e){};profileOpen=true;render()" aria-label="Your profile - record, honours and settings">' +
     '<span class="pava">' + ava + '</span><span class="pwho">' +
     '<span class="pname">' + esc(profileName()) + ' <span class="pchip">LOCAL</span></span>' +
-    '<span class="psub"><span class="pseg">' + lg.icon + ' ' + lg.name + ' League</span><span class="pseg">' + rec.w + 'W\u2013' + rec.l + 'L</span>' + (stk >= 2 ? '<span class="pseg">\uD83D\uDD25 ' + stk + ' streak</span>' : '') + '<span class="pseg plv">Lv ' + lvl + '</span></span>' +
-    '<span class="xpbar"><i style="width:' + (rec.w % 5) * 20 + '%"></i></span></span></button>' +
-    '<div class="hubside">' +
-    '<span class="curchip" title="Total wins" aria-label="Total wins: ' + rec.w + '"><span class="cur-ico">\uD83E\uDE99</span>' + rec.w + '</span>' +
-    '<span class="curchip" title="Climb best - highest rung reached" aria-label="Climb best: rung ' + climbBest() + '"><span class="cur-ico gem">\u26F0\uFE0F</span>' + climbBest() + '</span>' +
-    '<button class="gearbtn hit" onclick="try{sfx(&quot;click&quot;)}catch(e){};profileOpen=true;render()" aria-label="Account and settings">\u2699</button>' +
-    '</div></div>';
+    '<span class="psub"><span class="pseg">' + lg.icon + ' ' + lg.name + ' League</span><span class="pseg plv">Lv ' + lvl + '</span></span>' +
+    '<span class="xpbar"><i style="width:' + (rec.w % 5) * 20 + '%"></i></span></span>' +
+    '<span class="pstats">' +
+    '<span class="pstat"><span class="cur-ico">\uD83E\uDE99</span><span class="psv"><b>' + rec.w + '</b><small>WINS</small></span></span>' +
+    '<span class="pstat"><span class="cur-ico svg">' + SVG_SUMMIT + '</span><span class="psv"><b>' + (cb > 0 ? cb : '\u2014') + '</b><small>CLIMB BEST</small></span></span>' +
+    '</span>' +
+    '<span class="pgo">Profile \u203A</span>' +
+    '</button>' +
+    '<button class="gearbtn hit" onclick="try{sfx(\'click\')}catch(e){};profileOpen=true;render()" aria-label="Account and settings">\u2699</button>' +
+    '</div>';
 }
 /* M137: THE GLOSSARY — the inspect law has always said keyword
    explanations "live in the glossary"; until now there wasn't one. Every
@@ -15317,7 +15508,9 @@ function renderMenu() {
     return '<div class="pagehead"><button class="ghost hit backmini" onclick="hubShow(\'home\')" aria-label="Back to the dashboard">←</button><span class="pagetitle">' + title + '</span>' + (recLine ? '<span class="phrec">' + recLine + '</span>' : '') + '</div>';
   }
   var html = '';
-  if (hubTab === 'decks') {
+  if (hubTab === 'quests') {
+    html = pageHead('Quests', '') + questsHtml();
+  } else if (hubTab === 'decks') {
     html = pageHead('Decks', '') +
       '<div class="deckscols"><div class="panel"><h2>🃏 Deck builder</h2>' +
       '<p style="color:#c4b6e8;font-size:13.5px;margin:4px 0 10px">Build and name decks in your vault — the active one fights in matches and The Climb. The AI keeps its tuned default decks.</p>' +
@@ -15366,12 +15559,13 @@ function renderMenu() {
     var collN = Object.keys(CARDS).filter(function (id) { return !CARDS[id].generatedOnly; }).length;
     html = '<div class="hubpage">' + vistaHtml() + hubHtml(rec) +
       '<div class="hubmid"><div class="hubrail l">' +
-      hubTile('\uD83C\uDCCF', 'Deck Builder', 'Piloting \u201C' + esc(fightingDeckLabel(setup.me)) + '\u201D', 'hubShow(\'decks\')', false) +
-      hubTile('\uD83D\uDCDA', 'Collection', 'Card Library \u00B7 ' + collN + ' cards', 'hubShow(\'collection\')', false) +
-      hubTile('\uD83E\uDDB8', 'Heroes', 'All ' + Object.keys(HEROES).length + ' heroes - pick your fighter', 'openMatchSetup(1)', false) +
+      hubTile(SVG_DECK, 'Deck Builder', 'Piloting \u201C' + esc(fightingDeckLabel(setup.me)) + '\u201D', 'hubShow(\'decks\')', false) +
+      hubTile(SVG_COLL, 'Collection', 'Card Library \u00B7 ' + collN + ' cards', 'hubShow(\'collection\')', false) +
+      hubTile(SVG_HEROES, 'Heroes', 'All ' + Object.keys(HEROES).length + ' heroes - pick your fighter', 'openMatchSetup(1)', false) +
       '</div><div class="hubstage">' + heroSlotHtml() + '</div><div class="hubrail r">' +
-      hubTile('\uD83E\uDDD7', 'The Climb', climbSub, 'hubShow(\'climb\')', false) + // M509 (Wave L J-7): the tablet is named for the room it opens — it was "Quests" while opening The Climb
-      hubTile('\uD83C\uDCC4', 'Draft', 'Pick 1 of 3 - drafts ride every duel', 'hubShow(\'play\')', false) +
+      hubTile(SVG_SUMMIT, 'The Climb', climbSub, 'hubShow(\'climb\')', false) + // M509 (Wave L J-7): the tablet is named for the room it opens — it was "Quests" while opening The Climb
+      hubTile(SVG_DRAFT, 'Draft', 'Pick 1 of 3 \u00B7 drafts ride every duel', 'hubShow(\'play\')', false) +
+      hubTile(SVG_QUESTS, 'Quests', 'Daily & weekly \u00B7 achievements', 'hubShow(\'quests\')', false) +
       '</div></div>' +
       '<div class="hubbottom"><button class="playpill" onclick="startMatch()">\u25B6 Play</button></div></div>';
   }

@@ -2898,9 +2898,9 @@ button.prof-cell { cursor:pointer; width:100%; }
   /* ===== M526 (Battlefield it.4 integration): the artifact RELIQUARY =====
      Each hero's artifacts leave the creature row AND the old right-edge
      dock for a dedicated zone inside the hero bar, beside the portrait
-     cluster: two gilt octagonal sockets (always drawn; an unused socket
-     is the same octagon carved into stone, engraved with the artifact
-     mark). An equipped artifact is a gilt octagon in its school metal
+     cluster: gilt octagonal tokens, one per equipped artifact (M533:
+     occupancy only — no artifacts, no reliquary; the carved-stone
+     empty sockets Jesse ruled clutter are retired). An equipped artifact is a gilt octagon in its school metal
      wearing its real painting; its charge count is a plain numeral on a
      disc at its corner — no pips. The enemy's reliquary mirrors the
      geometry a step quieter: a dulling filter and a stone charge disc
@@ -3218,6 +3218,86 @@ button.prof-cell { cursor:pointer; width:100%; }
      measured 61px of name in a 56px box at the old fit floor). */
   .shell.stage .hcluster { width:84px; }
   .shell.stage .hcluster .hname { max-width:84px; }
+
+  /* ================= M533: OCCUPANCY + THE DRAFT SHEET, COMPOSED (2026-12-04) =================
+     Two Jesse rulings. (1) "Artifacts dont need permanent empty icons,
+     some decks dont even use them. so theyd just be clutter on the ui"
+     — the reliquary half of that ruling is the reliquaryHtml change
+     above; its .sock.empty CSS stays in the file as history, like the
+     retired dock's. (2) On the M532-fixed draft sheet: "draft screen
+     looks better, but still a mess" + "the center piece of the cards
+     is also a mess on the draft screen." Causes and proofs:
+     INTEGRATION-LOG.md in integration-2026-12-04-m533. */
+  /* The sheet takes the screen: narrow overlay padding, the panel at
+     full width, tighter panel padding and row gaps. The packaging
+     between the screen edge and the first pick was 23% of the phone's
+     width; the picks' uniform scale rises 0.81 -> ~1.0 at 393px, and
+     every die-unit of name/text size is worth ~24% more on screen. */
+  .overlay.draft-overlay { padding:6px; }
+  .bigcard.draftsheet { padding:12px 8px 10px; }
+  .bigcard.draftsheet .draftrow { gap:6px; padding:0; }
+  .bigcard.draftsheet .draftcap { font-size:12px; }
+  /* ONE border language: the panel is the container, the card's own
+     struck metal is the pick's frame. The extra gold hairline ring and
+     the violet halo the picks wore (a tray inside the panel) go. */
+  .draftrow .card { box-shadow:0 10px 22px rgba(0,0,0,.5); }
+  /* The generic clickable-hover rule repainted the hovered pick's
+     struck-metal border as a flat lavender border (border-color over a
+     transparent border kills the border-box metal). On the picks the
+     metal survives hover too — resting and hovered presentations keep
+     the same frame. (This rule, caught by the M532 drive's parked
+     pointer, is what painted the lavender frame on the middle pick of
+     the M532 still; Rod of Ruin's own metal is ember, like the Fiend's.) */
+  .draftrow .card.clickable:hover { border-color:transparent; }
+  /* The nameplate's left seat padding (20px) double-counts its
+     margin-left seat past the cost gem: the gem's box ends ~31px
+     into the card and the plate starts at ~22px, so 13px of padding
+     puts the glyphs at ~35px — clear of the gem — while returning
+     7px to the glyphs against the die's 20px.
+     The name fit's real budget (see fitDraftNames) is the plate width
+     minus this padding; at 20px almost nothing honest fits. */
+  .draftrow .card .cname, .sheetcard .card .cname { padding-left:13px; }
+  /* Two margin pixels return to the rules text: seating the band in
+     its own row (below) cost the text box the straddle's -9px, and the
+     trio's longest texts were exact fits in the die. */
+  .draftrow .card .cname { margin-bottom:1px; }
+  .draftrow .card .cart { margin-bottom:1px; }
+  /* The centre band, composed: the cartouche leaves the seam and sits
+     BETWEEN the art window and the rules text — no -9px straddle into
+     either, the chevron points squared off, the cluster centred
+     (the die's space-between row pinned the charge pips to the band's
+     edge and shrank the type word into a mid-word break). The type
+     word rides inside (draftHtml now passes showType, template 2's
+     own intent) at one size on one line for ordinary words; the
+     library's long two-word subtypes ("creature · dwarf artificer",
+     26 chars — measured, they fit at no honest size) wrap at the word
+     boundary into two centred lines instead. An artifact's charge
+     pips — real data — ride the same row; keyword badges keep their
+     seat. */
+  .draftrow .card .ctyperow { align-self:stretch; width:auto; max-width:none; margin:2px -13px 0; clip-path:none; border-radius:8px; min-height:20px; padding:1.5px 6px; gap:2px; flex-wrap:nowrap; align-items:center; justify-content:center; }
+  .draftrow .card .ctyperow .ctype { display:block; text-transform:uppercase; font-size:8px; letter-spacing:.02em; line-height:1.1; text-align:center; min-width:0; }
+  /* A creature pick's socketed orbs stood over the text box's bottom
+     corners: M532 socketed them by taking the stat row out of flow,
+     the text box grew into the corners, and a long creature text ran
+     under its own gems (measured: Grindstone Fiend's last line under
+     its power orb; margins and padding provably cannot move the
+     content-floored box). So the row keeps a 14px footprint IN the
+     flow — the text box ends above the orbs — and a translateY
+     sockets the row onto the frame edge where M532 put it; the
+     orbs' rendered position is unchanged (probe-verified). */
+  .draftrow .card .cstats { position:relative; left:0; right:0; bottom:auto; height:14px; margin-top:0; transform:translateY(18px); }
+  /* The ✦ "generated" badge is true of every draft pick by construction
+     (a copy joins your hand) — in the draft it discriminates nothing
+     and reads as a stray star. Off, on the draft presentation only;
+     everywhere else the badge keeps its meaning. */
+  .draftrow .card .badge.gen { display:none; }
+  /* A full-health ruby reads as a GEM on the draft: the M513 claw
+     setting (conic gold spokes around the stone) comes off here — at
+     pick size it read as a cracked pinwheel, damage on an undamaged
+     card. The hurt fracture is a different mechanism (.hurt) and is
+     untouched; the standard face keeps its setting (die-level call,
+     Jesse's, per the M532 residual). */
+  .draftrow .card .orb.hp::before { content:none; }
 </style>
 </head>
 <body>
@@ -10428,12 +10508,15 @@ function artifactMedalHtml(p, isMe) {
    pips are retired on the battlefield; the full card keeps its own).
    Exactly the build's medal wiring survives: tap activates via medAct,
    targeting modes route through targetOwnArtifact / targetArtifact, and
-   the eye still opens the inspect sheet. Two sockets always draw — an
-   unused socket is the same octagon carved into stone — and a third
-   distinct artifact (the engine merges only same-card plays, and caps
-   nothing) simply takes a third socket rather than vanishing. */
+   the eye still opens the inspect sheet. M533 (Jesse's ruling,
+   2026-12-04): the reliquary is OCCUPANCY ONLY — it renders exactly
+   the equipped artifacts and, with none equipped, does not render at
+   all; the carved-stone empty sockets were permanent clutter in decks
+   that never use artifacts. A third distinct artifact (the engine
+   merges only same-card plays, and caps nothing) simply takes a
+   third token rather than vanishing. */
 function reliquaryHtml(p, isMe) {
-  if (!p.artifacts) return '';
+  if (!p.artifacts || !p.artifacts.length) return ''; // M533: occupancy only (Jesse's ruling, 2026-12-04) — no artifacts, no reliquary at all; the permanent empty sockets were clutter in decks that never use them
   var out = '<div class="rel ' + (isMe ? 'me' : 'foe') + '" aria-label="' + (isMe ? 'Your' : "Opponent's") + ' artifacts">';
   p.artifacts.forEach(function (a) {
     var d = D(a);
@@ -10443,7 +10526,7 @@ function reliquaryHtml(p, isMe) {
     var eye = '<span class="amedal-eye" role="button" aria-label="Read this artifact" onclick="event.stopPropagation();openInspect(null,' + a.uid + ')" title="Read this artifact">\uD83D\uDC41</span>';
     out += '<div class="sock tok' + (a.usedThisTurn ? ' used' : '') + (isMe && !a.usedThisTurn && a.charges > 0 ? ' ready' : '') + (!isMe && foeArtifactTargetable() ? ' targetable clickable' : '') + (isMe && ownArtifactTargetable() ? ' targetable clickable' : '') + '"' + click + ' style="--a:' + sc[0] + ';--b:' + sc[1] + '" title="' + esc(d.name) + ' \u00B7 ' + a.charges + ' charge' + (a.charges === 1 ? '' : 's') + (isMe ? ' \u00B7 tap to activate' : '') + '"><i class="o o0"></i><i class="o o1"></i><span class="tok-face">' + face + '</span><span class="chg"><b>' + a.charges + '</b></span>' + eye + '</div>';
   });
-  for (var k = p.artifacts.length; k < 2; k++) out += '<div class="sock empty" role="img" aria-label="' + (isMe ? 'Your' : "Opponent's") + ' empty artifact socket"><i class="o o0"></i><i class="o o1"></i><i class="o o2"></i>' + '<svg class="emb" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.2" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 1.5v3.3M12 19.2v3.3M1.5 12h3.3M19.2 12h3.3M4.6 4.6l2.3 2.3M17.1 17.1l2.3 2.3M4.6 19.4l2.3-2.3M17.1 6.9l2.3-2.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>' + '</div>';
+  /* M533: the empty-socket fill loop is retired — the reliquary renders exactly the equipped artifacts, and nothing when there are none. */
   return out + '</div>';
 }
 
@@ -11008,7 +11091,7 @@ function showTurnBanner(txt, foe, kind) {
 }
 function render() {
   try { ambientStart(); } catch (e) {}
-  renderBody(); fitAllText();
+  renderBody(); fitAllText(); fitDraftNames(); // M533: draft + sheet-card names re-fit at the draft floor after the standard pass
   try { applyPileFx(); } catch (e) {} // M272: stamp soundWatch's queued pile FX onto the nodes this render just built
   // M70: the original's banner grammar — quiet between actions, loud at the turn change.
   // M247: the banner YIELDS the moment the match ends (concede-during-
@@ -17283,7 +17366,58 @@ function fitDraftPicks() {
       var s = Math.min(pick.clientWidth / natW, (vh - 205) / natH, 1.7);
       if (!(s > 0)) s = 1;
       card.style.transform = 'scale(' + s.toFixed(3) + ')';
-      card.style.marginBottom = Math.round(natH * (s - 1)) + 'px';
+      card.style.marginBottom = Math.round(natH * (s - 1) + 10 * s + 2) + 'px'; // M533: + the orbs' scaled dangle (10s) and 2px — the caption now sits fully clear below the lowest orb at any scale (its own 5px margin-top adds the rest)
+    });
+  } catch (e) {}
+}
+/* M533: draft + sheet-card names get a real floor. The standard pass
+   (fitCardName: floor 6, then tracking, then a half-pixel) settled the
+   draft trio at 5.5px in the die — under the picks' old 0.81 scale that
+   was ~4.5px on Jesse's phone: mush. Its fit test can never pass on
+   this plate, measured: nameStillOver's width budget subtracts BOTH
+   of the plate's seat paddings (69px plate, 24px left for glyphs) and
+   its height clause compares a 25px scrollHeight against the plate's
+   fixed 21px, so every card name is fitted as if it overflowed. This
+   pass runs after fitAllText and re-fits ONLY the names on the draft
+   sheet and its sibling sheet cards (scry, debut choice), measuring
+   with the game's own probe (fitTextEl._p) against the plate's real
+   budget — glyphs start after the left seat (8px in the draft; the
+   cost gem clears it) and may paint across the right seat to the
+   plate's edge. Largest size from 9.5 down that honestly fits,
+   tracking tightened before size is surrendered, hard floor 6.5px in
+   the die — multiplied by fitDraftPicks' growth (uniform scale ~1.0
+   at phone width, up from 0.81). A name still over at the floor keeps
+   the floor; the library's longest names are the measured edge,
+   recorded in the wave log. */
+function fitDraftNames() {
+  try {
+    if (!document.querySelectorAll) return;
+    var els = document.querySelectorAll('.draftrow .card .cname, .sheetcard .card .cname');
+    if (!els.length || typeof fitTextEl !== 'function' || !fitTextEl._p) return;
+    var probe = fitTextEl._p;
+    var sizes = [9.5, 9, 8.5, 8, 7.5, 7, 6.5], spacings = ['0px', '-0.3px', '-0.6px', '-0.9px'];
+    els.forEach(function (el) {
+      if (!el.firstChild || el.firstChild.nodeType !== 3) return;
+      var cs = getComputedStyle(el);
+      var avail = el.clientWidth - parseFloat(cs.paddingLeft) - 2;
+      if (!(avail > 10)) return;
+      probe.style.fontFamily = cs.fontFamily;
+      probe.style.fontWeight = cs.fontWeight;
+      probe.style.fontStyle = cs.fontStyle;
+      probe.textContent = el.firstChild.nodeValue;
+      var done = false;
+      for (var si = 0; si < sizes.length && !done; si++) {
+        for (var pi = 0; pi < spacings.length && !done; pi++) {
+          probe.style.fontSize = sizes[si] + 'px';
+          probe.style.letterSpacing = spacings[pi];
+          if (probe.getBoundingClientRect().width <= avail) {
+            el.style.fontSize = sizes[si] + 'px';
+            el.style.letterSpacing = spacings[pi];
+            done = true;
+          }
+        }
+      }
+      if (!done) { el.style.fontSize = '6.5px'; el.style.letterSpacing = '-0.9px'; }
     });
   } catch (e) {}
 }
@@ -17314,16 +17448,16 @@ function draftHtml() {
   var dkind = pd.kind || 'signature';
   var dtitle = dkind === 'signature' ? 'Draft a signature \u2014 pick one' : dkind === 'trap' ? 'Draft a trap \u2014 pick one' : dkind === 'deck' ? 'Draft from your deck \u2014 pick one' : dkind === 'foeStart' ? 'Draft from their starting deck \u2014 pick one' : dkind === 'legendary' ? 'Draft a legendary \u2014 pick one' : dkind === 'graveZombie' ? 'Draft a Zombie \u2014 pick one' : dkind === 'artifact' ? 'Draft an artifact \u2014 pick one' : dkind === 'creature' ? 'Draft a creature \u2014 pick one' : 'Draft a spell \u2014 pick one'; // M234: a creature draft (Animal Arrow, patch-final) names itself // M187: a legendary draft (Hero's Call, Survivor's Regalia) names itself \u2014 it fell through to the spell title before // M174: a deck draft (Anticipate) names its source // M283: the grave draft (Zombify) and the artifact draft (Tinker) fell through to the spell title too \u2014 they name themselves now
   var dsub = dkind === 'signature' ? 'Three signature cards from across every hero\'s set. The other two are gone.' : dkind === 'deck' ? 'The top of your deck, offered up. Choose one to draw. The other two are gone.' : dkind === 'foeStart' ? 'Three cards from your opponent\'s starting deck. Choose one \u2014 a copy joins your hand, and their originals stay put. The other two are gone.' : dkind === 'legendary' ? (pd.discount ? 'A legendary creature \u2014 and this draft shaves ' + pd.discount + ' off its cost. Choose one \u2014 the other two are gone.' : 'A legendary creature, at the cost printed on it. Choose one \u2014 the other two are gone.') : dkind === 'graveZombie' ? 'A Zombie from your graveyard. Choose one \u2014 it rises onto the field at once. The others stay in the graveyard.' : dkind === 'artifact' ? 'Choose one \u2014 it takes the dock at once, with its printed charges. The other two are gone.' : dkind === 'creature' ? (pd.summon ? 'Choose one \u2014 it takes the field at once' + (pd.grantKeyword ? ', granted ' + pd.grantKeyword.charAt(0).toUpperCase() + pd.grantKeyword.slice(1) : '') + '. The other two are gone.' : pd.upgradePick ? 'Choose one \u2014 it joins your hand carrying a random upgrade. The other two are gone.' : 'Choose one to add to your hand. The other two are gone.') : 'Choose one to add to your hand. The other two are gone.'; // M234: the Arrow's pick takes its Essence as it lands // M283: the creature subtitle was the Arrow's own text worn by every creature draft \u2014 a summon draft's pick takes the field (Unholy Recruitment), the Throne's pick simply joins the hand; the grave and artifact subtitles now say where their picks land, and the legendary line reads the draft's own discount (the Call shaves 2, the Regalia none)
-  return '<div class="overlay"><div class="bigcard" style="max-width:660px;width:96%"><div class="cname">' + dtitle + '</div>' +
+  return '<div class="overlay draft-overlay"><div class="bigcard draftsheet" style="max-width:660px;width:100%"><div class="cname">' + dtitle + '</div>' +
     '<div class="ctext">' + dsub + '</div>' +
-    '<div class="draftrow">' + pd.options.map(function (inst, dpi) { var dd = D(inst); var cap = dd.signatureFor && HEROES[dd.signatureFor] ? esc(HEROES[dd.signatureFor].name) + '\'s signature' : ((dd.cardSchool && SCHOOL_META[dd.cardSchool] ? SCHOOL_META[dd.cardSchool].name + ' ' : '') + dd.type); return '<div class="draftpick" style="animation-delay:' + (dpi * 90) + 'ms">' + cardHtml(inst, humanIdx, { cls: ' clickable', onpd: 'draftPressStart(' + inst.uid + ')', onpu: 'draftTapEnd(' + inst.uid + ')', onpl: 'draftPressEnd()', ownpress: true }) + '<div class="draftcap">' + cap + '</div></div>'; }).join('') + '</div></div></div>';
+    '<div class="draftrow">' + pd.options.map(function (inst, dpi) { var dd = D(inst); var cap = dd.signatureFor && HEROES[dd.signatureFor] ? esc(HEROES[dd.signatureFor].name) + '\'s signature' : ((dd.cardSchool && SCHOOL_META[dd.cardSchool] ? SCHOOL_META[dd.cardSchool].name + ' ' : '') + dd.type); return '<div class="draftpick" style="animation-delay:' + (dpi * 90) + 'ms">' + cardHtml(inst, humanIdx, { cls: ' clickable', showType: true, onpd: 'draftPressStart(' + inst.uid + ')', onpu: 'draftTapEnd(' + inst.uid + ')', onpl: 'draftPressEnd()', ownpress: true }) + '<div class="draftcap">' + cap + '</div></div>'; }).join('') + '</div></div></div>';
 }
 function scryHtml() {
   var top = G.players[humanIdx].deck[0];
   if (!top) return '';
   return '<div class="overlay"><div class="bigcard" style="max-width:340px;width:92%"><div class="cname">Top of your deck</div>' +
     '<div class="ctext">Keep it there, or send it to the bottom.</div>' +
-    '<div style="display:flex;justify-content:center;margin:10px 0">' + cardHtml(top, humanIdx, {}) + '</div>' +
+    '<div class="sheetcard" style="display:flex;justify-content:center;margin:10px 0">' + cardHtml(top, humanIdx, {}) + '</div>' +
     '<div style="display:flex;gap:10px;justify-content:center"><button class="actbtn" onclick="resolveScryChoice(false)">Keep on top</button><button class="actbtn" onclick="resolveScryChoice(true)">Put on bottom</button></div></div></div>';
 }
 /* M174: the modal-choice overlay — a Debut that asks its creature's
@@ -17337,7 +17471,7 @@ function choiceHtml() {
   var gloss = {}; GLOSS_KEYWORDS.forEach(function (r) { gloss[r[0]] = r; });
   return '<div class="overlay"><div class="bigcard" style="max-width:420px;width:94%"><div class="cname">' + (d ? esc(d.name) : 'Choose') + '</div>' +
     '<div class="ctext">Its debut is a choice — pick one. The other is gone.</div>' +
-    (inst ? '<div style="display:flex;justify-content:center;margin:10px 0">' + cardHtml(inst, humanIdx, {}) + '</div>' : '') +
+    (inst ? '<div class="sheetcard" style="display:flex;justify-content:center;margin:10px 0">' + cardHtml(inst, humanIdx, {}) + '</div>' : '') +
     '<div style="display:flex;gap:10px;justify-content:center">' + pc.options.map(function (k) { var g = gloss[k]; return '<button class="actbtn" onclick="pickChoice(\'' + k + '\')">' + (KW_ICONS[k] || '') + ' ' + (g ? g[1] : k) + '</button>'; }).join('') + '</div>' +
     pc.options.map(function (k) { var g = gloss[k]; return g ? '<div class="ctext" style="margin-top:8px">' + (KW_ICONS[k] || '') + ' <b>' + g[1] + '</b> — ' + g[2] + '</div>' : ''; }).join('') +
     '</div></div>';

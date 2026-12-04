@@ -3151,6 +3151,23 @@ button.prof-cell { cursor:pointer; width:100%; }
   .handghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;transform-origin:0 0;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55))}
   .handghost.hot .card{box-shadow:0 0 0 3px #8fe388,0 0 26px rgba(120,255,150,.45)}
   .handghost.nope .card{box-shadow:0 0 0 3px #e35d5d,0 0 26px rgba(255,90,90,.4)}
+
+/* Persistence hardening (Dec 4): the home-screen invitation surfaces.
+   Profile row rides the sheet's own door language; the end-screen strip
+   is a quiet line under the result buttons — neither can grow the fixed
+   screens: the sheet scrolls internally as before, and the strip wraps. */
+.a2hs-row { margin: 2px 0 10px; }
+.a2hs-row .a2hs-main { width: 100%; text-align: left; }
+.a2hs-how { margin-top: 8px; padding: 9px 11px; border: 1px solid var(--box); border-radius: 10px;
+  background: rgba(0,0,0,.22); color: #d9cff5; font-size: 13px; line-height: 1.45; text-align: left; }
+.a2hs-off { display: block; margin: 7px auto 0; background: none; border: none; color: #9a8bc4;
+  font-size: 12px; text-decoration: underline; cursor: pointer; min-height: 32px; padding: 4px 10px; }
+.a2hs-strip { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--box); border-radius: 12px;
+  background: rgba(0,0,0,.22); text-align: left; }
+.a2hs-strip-t { display: block; color: #d9cff5; font-size: 13px; line-height: 1.45; }
+.a2hs-strip-b { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.a2hs-strip-b .ghost { min-height: 40px; }
+.a2hs-strip .a2hs-how { margin-top: 9px; }
 </style>
 </head>
 <body>
@@ -11288,7 +11305,7 @@ function gameOverHtml() {
     var quoteFallback = stage ? '' : (wl ? '<br><i>\u201c' + esc(wl) + '\u201d \u2014 ' + esc(wp.hero.name) + '</i>' : '');
     var tiles = '<div class="statgrid">' + [['Turns', G.players[humanIdx].ownTurns], ['Nightmares planted', (s.nightmaresPlantedBy ? s.nightmaresPlantedBy[humanIdx] : s.nightmaresPlanted)], ['Life drained', (s.nightmareLifeDrainedBy ? s.nightmareLifeDrainedBy[humanIdx] : s.nightmareLifeDrained)], ['Traps sprung', (s.trapsTriggeredBy ? s.trapsTriggeredBy[humanIdx] : s.trapsTriggered)], ['Cards drawn', s.drawsByPlayer[humanIdx]], ['Countered', (s.cardsCounteredBy ? s.cardsCounteredBy[humanIdx] : s.cardsCountered)]].map(function (t) { return '<div class="stattile"><b>' + t[1] + '</b><span>' + t[0] + '</span></div>'; }).join('') + '</div>';
     var story = (typeof durLine !== 'undefined' && durLine ? durLine : '') + (turnLine || ''); /* M127: the life-race sparkline retired — the turning-point line tells the same story in words */
-    return '<div class="overlay"><div class="box flowin endbox">' + stage + (won ? '<div class="winburst"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' : '') + '<div class="ribbon"><span>' + title + '</span></div>' + concedeLine + (er272 ? '<p style="color:#ffd98a;font-size:13.5px">' + er272.text + '</p>' : '') + (leagueCrossed && !leagueSeen && !climb ? '<button class="big leaguebanner" onclick="showLeague()">✦ New League — ' + leagueCrossed.icon + ' ' + esc(leagueCrossed.name) + ' ✦</button>' : '') + '<p>' + text + quoteFallback + '</p>' + tiles + (story ? '<p style="color:#c4b6e8;font-size:12.5px;margin:2px 0 4px">' + story + '</p>' : '') + '<div class="endbtns">' + buttons + '</div></div></div>';
+    return '<div class="overlay"><div class="box flowin endbox">' + stage + (won ? '<div class="winburst"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' : '') + '<div class="ribbon"><span>' + title + '</span></div>' + concedeLine + (er272 ? '<p style="color:#ffd98a;font-size:13.5px">' + er272.text + '</p>' : '') + (leagueCrossed && !leagueSeen && !climb ? '<button class="big leaguebanner" onclick="showLeague()">✦ New League — ' + leagueCrossed.icon + ' ' + esc(leagueCrossed.name) + ' ✦</button>' : '') + '<p>' + text + quoteFallback + '</p>' + tiles + (story ? '<p style="color:#c4b6e8;font-size:12.5px;margin:2px 0 4px">' + story + '</p>' : '') + '<div class="endbtns">' + buttons + '</div>' + a2hsStripHtml() + '</div></div>';
   }
   if (climb) {
     var r = climb.rung;
@@ -15835,6 +15852,102 @@ function glossaryHtml() {
    "How to Play" door opens the guide carousel at its first step via
    openGuide() — the same landing as its "Guide" door — instead of the
    intro carousel. Both door labels stand. */
+/* ---------- PERSISTENCE HARDENING (release plan v1.0, Dec 4) ----------
+   Three small, guarded pieces, all foundation for the future wrapped
+   app as much as for the web build (the web app is the BASE the store
+   app will wrap — nothing here is web-only scaffolding):
+
+   1. storageSweep() — a boot-time save-integrity sweep. Every storage
+      reader in the build already guards itself (M282: record() shape-
+      validates, loadVault() reads a corrupt vault as an empty one,
+      loadCustomDeck()/seenCardSet() parse inside try/catch, the scalar
+      reads clamp). The sweep makes the guarantee structural: the four
+      JSON keys are parsed once at boot; a key holding unparseable data
+      is discarded on its own, so its readers mint their defaults —
+      never a white screen, never a neighbour key touched. Discarding a
+      corrupt vault also re-opens loadVault's legacy-migration path, so
+      mirrored single decks (yira_custom_*) can still be recovered.
+   2. requestPersistence() — asks the platform for persistent storage
+      (navigator.storage.persist) at the first meaningful interaction
+      (the profile's first pointerdown anywhere), never at boot. This
+      is the direct counter to Safari/ITP's ~7-day eviction of
+      script-written storage for sites not on the home screen. A
+      graceful no-op everywhere the API does not exist — including the
+      future wrapper, whose storage is not evictable in the first
+      place.
+   3. The home-screen invitation — Safari only fully exempts a site
+      from eviction once it lives on the home screen, so the game
+      asks, in its own voice, in two non-interruptive places: a
+      standing row in the profile sheet (until dismissed there), and a
+      one-time quiet strip on the end screen after a match. Both are
+      silent forever once the game runs standalone (already installed)
+      and both die forever on one tap of their dismiss. Neither ever
+      blocks play, opens a modal, or appears mid-match. */
+function isStandalone() {
+  try {
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+    if (typeof navigator !== 'undefined' && navigator.standalone === true) return true; // iOS Safari's own flag
+  } catch (e) {}
+  return false;
+}
+function a2hsOff() { try { return localStorage.getItem('yira_a2hs_off') === '1'; } catch (e) { return false; } }
+function a2hsShow() { return !isStandalone() && !a2hsOff(); }
+function a2hsDismiss() { try { localStorage.setItem('yira_a2hs_off', '1'); } catch (e) {} render(); }
+var a2hsHowOpen = false;
+function a2hsHowToggle() { a2hsHowOpen = !a2hsHowOpen; render(); }
+function a2hsInstructions() {
+  var ua = ''; try { ua = (typeof navigator !== 'undefined' && navigator.userAgent) || ''; } catch (e) {}
+  if (/iPhone|iPad|iPod/i.test(ua)) return 'On this device: tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>. YIRAH gets its own icon, opens full-screen, and your saves stay put.';
+  if (/Android/i.test(ua)) return 'On this device: open the browser menu, then tap <b>Install app</b> (or <b>Add to Home screen</b>). YIRAH gets its own icon, opens full-screen, and your saves stay put.';
+  return 'In Safari: <b>Share → Add to Home Screen</b>. In Chrome: the menu → <b>Install app</b> / <b>Add to Home screen</b>. YIRAH gets its own icon, opens full-screen, and your saves stay put.';
+}
+function a2hsRowHtml() { // the profile sheet's standing invitation
+  if (!a2hsShow()) return '';
+  return '<div class="a2hs-row">' +
+    '<button class="prof-door a2hs-main" onclick="a2hsHowToggle()"><span class="prof-med">📲</span><span class="prof-dt"><b>Keep YIRAH on your home screen</b><small>A browser can clear a saved game after a week away. On your home screen, your decks, record and Climb stay safe.</small></span></button>' +
+    (a2hsHowOpen ? '<div class="a2hs-how">' + a2hsInstructions() + '</div>' : '') +
+    '<button class="a2hs-off" onclick="a2hsDismiss()">Don’t show this again</button></div>';
+}
+var a2hsLatch = null; // the match object whose end screen carries the one-time strip — latched so re-renders of that same end screen keep it, and no later match ever sees it again
+function a2hsStripHtml() { // the one-time post-match strip, inside the end screen's box
+  if (!a2hsShow()) return '';
+  if (typeof G === 'undefined' || !G) return '';
+  try { if (localStorage.getItem('yira_a2hs_shown') === '1' && a2hsLatch !== G) return ''; } catch (e) { return ''; }
+  if (a2hsLatch !== G) { a2hsLatch = G; try { localStorage.setItem('yira_a2hs_shown', '1'); } catch (e) {} }
+  return '<div class="a2hs-strip"><span class="a2hs-strip-t">📲 <b>Keep YIRAH close.</b> Add it to your home screen and your decks, record and Climb stay safe — a browser can clear a saved game after a week away.</span>' +
+    '<span class="a2hs-strip-b"><button class="ghost" onclick="a2hsHowToggle()">How?</button><button class="ghost" onclick="a2hsDismiss()">Don’t show again</button></span>' +
+    (a2hsHowOpen ? '<div class="a2hs-how">' + a2hsInstructions() + '</div>' : '') + '</div>';
+}
+function requestPersistence() {
+  try {
+    if (typeof navigator === 'undefined' || !navigator.storage) return;
+    if (navigator.storage.persisted) {
+      navigator.storage.persisted().then(function (p) { if (!p && navigator.storage.persist) navigator.storage.persist(); }).catch(function () {});
+    } else if (navigator.storage.persist) navigator.storage.persist();
+  } catch (e) {}
+}
+function storageSweep() {
+  var jsonKeys = ['yira_record', 'yira_streak', 'yira_deck_vault', 'yira_seen_cards'];
+  for (var i = 0; i < jsonKeys.length; i++) {
+    try {
+      var v = localStorage.getItem(jsonKeys[i]);
+      if (v !== null && v !== undefined) {
+        try { JSON.parse(v); } catch (e2) {
+          try { localStorage.removeItem(jsonKeys[i]); } catch (e3) {}
+          try { console.warn('[yira] discarded a corrupt save key: ' + jsonKeys[i]); } catch (e4) {}
+        }
+      }
+    } catch (e) {}
+  }
+}
+storageSweep(); // boot: before the first render reads anything (this block evaluates ahead of every gameplay read)
+if (typeof document !== 'undefined' && document.addEventListener) {
+  var persistAsked = false;
+  document.addEventListener('pointerdown', function () {
+    if (persistAsked) return; persistAsked = true; requestPersistence();
+  }, true);
+}
+
 function profileHtml() {
   var rec = record(); var lg = leagueOf(rec.w);
   var games = rec.w + rec.l;
@@ -15856,6 +15969,7 @@ function profileHtml() {
      proposed things wear their tags in the open. */
   return '<div class="overlay" onclick="profileOpen=false;profileNote=\'\';render()"><div class="bigcard sheet prof' + pi() + '" style="max-width:560px;width:94%" onclick="event.stopPropagation()">' +
     '<div class="prof-plaque"><div class="prof-ava">' + ava + '</div><div class="prof-who"><div class="prof-name">' + esc(profileName()) + ' <span class="pchip">LOCAL</span></div><div class="prof-saved">Saved on this device \u00B7 no account, no sign-in, nothing leaves the phone</div></div></div>' +
+    a2hsRowHtml() +
     '<label class="prof-namelab">Your name</label><div class="prof-namerow"><input id="pnameInput" type="text" value="' + esc(profileName()) + '" onchange="setProfileName(this.value)"><button class="ghost" onclick="setProfileName(document.getElementById(\'pnameInput\') ? document.getElementById(\'pnameInput\').value : \'\')">Save name</button></div>' +
     '<button class="prof-niche" onclick="profileOpen=false;openMatchSetup(1)"><span class="prof-eyebrow">FIGHTING AS</span><span class="prof-hname">' + esc(HEROES[setup.me].name) + '</span><span class="prof-hmeta">' + schools + ' \u00B7 ' + HEROES[setup.me].life + ' life \u00B7 piloting \u201C' + esc(fightingDeckLabel(setup.me)) + '\u201D</span></button>' +
     '<div class="prof-ped">' +

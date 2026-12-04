@@ -3125,6 +3125,32 @@ button.prof-cell { cursor:pointer; width:100%; }
     .bld-dockact .bld-save { flex:1.4; }
   }
 
+  /* ==== M528: hand lens (lifted from Claude's hand-interaction it1, ratio
+     adapted to the build's card: 112x184 = 1.642857, never the mock's 1.4 —
+     the card proportion law holds under the lens). Timings are CSS vars the
+     lens module writes from its config. ==== */
+  .ylayer{position:fixed;inset:0;z-index:50;pointer-events:none;contain:layout}
+  .ylens{position:absolute;left:0;top:0;width:var(--w);height:calc(var(--w) * 1.642857);transform-origin:0 0;
+    transform:translate3d(var(--fx),var(--fy),0) rotate(var(--fr,0deg)) scale(var(--fs));opacity:0;
+    transition:transform var(--sink-ms) cubic-bezier(.45,0,.55,1),opacity var(--fade-out-ms) linear var(--fade-out-delay);
+    will-change:transform,opacity}
+  .ylens.up{transform:translate3d(var(--tx),var(--ty),0) rotate(0deg) scale(1);opacity:1;
+    transition:transform var(--rise-ms) cubic-bezier(.18,.9,.22,1.03),opacity var(--fade-in-ms) linear}
+  .ylens.snap{transition:none!important}
+  .ylens::before{content:"";position:absolute;inset:-6%;border-radius:12%;z-index:-1;background:radial-gradient(closest-side,rgba(255,190,110,.28),transparent 75%)}
+  .ylayer.rm .ylens{transform:translate3d(var(--tx),var(--ty),0)!important;transition:opacity var(--fade-in-ms) linear!important}
+  .ylens-card{position:relative;overflow:visible}
+  /* ==== M528: hand-gesture glue presentation ==== */
+  .handzone{position:relative;touch-action:none}
+  .handzone.peeking .hand.fan .card{filter:brightness(.55) saturate(.8)}
+  .handzone.peeking .hand.fan .card.lens-src{filter:brightness(.9);box-shadow:0 0 0 2px rgba(243,210,122,.85)}
+  .hand.fan .card{transition:filter .15s ease}
+  .hand.fan .card.sel{box-shadow:0 0 0 2px #f3d27a,0 12px 26px rgba(0,0,0,.55);z-index:60!important}
+  #handPlayBtn{position:absolute;top:-56px;transform:translateX(-50%);z-index:65;min-width:104px;min-height:44px;padding:10px 22px;border-radius:999px;border:1px solid #8a6620;background:linear-gradient(180deg,#f3d27a,#d9a83c);color:#2a1a05;font:700 15px Cinzel,serif;letter-spacing:.08em;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+  #handPlayBtn:active{filter:brightness(1.1)}
+  .handghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;transform-origin:0 0;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55))}
+  .handghost.hot .card{box-shadow:0 0 0 3px #8fe388,0 0 26px rgba(120,255,150,.45)}
+  .handghost.nope .card{box-shadow:0 0 0 3px #e35d5d,0 0 26px rgba(255,90,90,.4)}
 </style>
 </head>
 <body>
@@ -10377,7 +10403,7 @@ function closeInspect() {
 function openInspectCard(cardId) { try { sfx('click'); } catch (e) {} inspectCardId = cardId; inspectUid = null; inspectPolished = false; inspectAnimAt = Date.now(); render(); } // M285: the collection's inspect door ticks like openInspect does
 function toggleInspectPolish() { inspectPolished = !inspectPolished; render(); }
 var fanBloom = false, fanSettle = false;
-function toggleHand(v) { if (v && !handOpen) fanBloom = true; if (!v && handOpen) fanSettle = true; handOpen = v; render(); }
+function toggleHand(v) { if (v && !handOpen) fanBloom = true; if (!v && handOpen) fanSettle = true; if (!v) handSelUid = null; /* M528: selection dies with the hand */ handOpen = v; render(); if (v && typeof handLensPrewarm === 'function') { try { requestAnimationFrame(function () { handLensPrewarm(); }); } catch (e) {} } /* M528: warm the lens cache on open */ }
 function showSheet() { try { sfx('click'); } catch (e) {} sheetOpen = true; render(); }
 function closeSheet() { sheetOpen = false; render(); }
 function sheetConcede() { if (concedeArmed) { sheetOpen = false; concede(); } else concede(); }
@@ -11068,7 +11094,7 @@ function renderBody() {
   /* M74 (Jesse, from the original's portrait footage): no pile strips on
      the bars — deck/hand/grave counts live behind the portrait tap, and
      the battle log lives in the pause sheet behind the \u2630 button at the arena's top-left (M209: the separate \uD83D\uDCDC button retired — Jesse's B1 ruling, the log stays in the pause sheet). */
-  html += '</div><div class="handzone' + (handOpen ? ' open' : ' closed') + '"' + (handOpen ? '' : ' onclick="toggleHand(true)"') + '>';
+  html += '</div><div class="handzone' + (handOpen ? ' open' : ' closed') + '"' + (handOpen ? '' : '') + '>';
   var fanCards = me.hand.concat(me.traps); var hn = fanCards.length, hMid = (hn - 1) / 2; /* M102 (Jesse): armed traps stay IN the hand with a glow — no chip, no announcement; their reserved mana reads off the portrait pips */
   /* M34: a real held fan (Jesse) — cards overlap, and whatever part of a
      card sits under its neighbour is simply not visible, like a fanned
@@ -11116,18 +11142,19 @@ function renderBody() {
      (unaffordable cards fade); the hand count lives on the pile strip. */
   var fanPrevUids = prevHandUids;
   prevHandUids = {}; me.hand.forEach(function (c) { prevHandUids[c.uid] = 1; }); prevHandCount = me.hand.length;
-  html += '<div class="hand fan' + (handOpen ? (fanBloom ? ' bloom' : '') : ' mini' + (fanSettle ? ' settle' : '')) + '" style="--fs:' + fanScale.toFixed(3) + (dockReserve ? ';margin-right:' + dockReserve + 'px' : '') + '"' + (handOpen ? '' : ' onclick="toggleHand(true)"') + '>' + fanCards.map(function (inst, hi) { var isArmed = me.traps.indexOf(inst) >= 0;
+  html += '<div class="hand fan' + (handOpen ? (fanBloom ? ' bloom' : '') : ' mini' + (fanSettle ? ' settle' : '')) + '" style="--fs:' + fanScale.toFixed(3) + (dockReserve ? ';margin-right:' + dockReserve + 'px' : '') + '"' + (handOpen ? '' : '') + '>' + fanCards.map(function (inst, hi) { var isArmed = me.traps.indexOf(inst) >= 0;
     var afford = G.effectiveCost(me, inst) <= G.availableMana(me);
     var off = hi - hMid;
     var fanT = 'rotate(' + (off * hStep).toFixed(1) + 'deg) translateY(' + (Math.pow(Math.abs(off), 1.6) * (hn > 7 ? 0.6 : 0.85)).toFixed(1) + 'px)';
     var opts = { cls: ' clickable' + (isArmed ? ' armed-glow' : (afford && mode === 'main' ? '' : ' unaffordable') + (!handOpen && afford && mode === 'main' ? ' mini-playable' : '') + (typeof fanPrevUids !== 'undefined' && fanPrevUids && !fanPrevUids[inst.uid] ? ' newdraw' : '')), fan: fanT, fz: hi + 1, ml: hi === 0 ? 0 : Math.round(stepPx - cardW), bf: true };
+    if (typeof handSelUid !== 'undefined' && handSelUid === inst.uid) opts.cls += ' sel'; // M528: the selected hand card wears the gilt ring
     if (me.hero.passive === 'stormConduit' && ((me.spellsCastThisTurn || 0) % 3) === 2 && D(inst).type === 'spell' && mode === 'main') opts.cls += ' storm-next'; // M244: the NEXT spell is Volric's payoff — it says so before you commit
     if (shakeUid !== null && inst.uid === shakeUid) { if (shakeUidAt && Date.now() - shakeUidAt < 1500) opts.cls += ' shake'; shakeUid = null; } // M251: the mana shake rides the FRESH card — the soundWatch application painted the outgoing node and the rebuild discarded it, so the refusal's one tell never showed (M251 Chromium verify: 14 samples over ~630 ms, never present)
     // No onclick on hand cards since M10: the pointer controller owns the
     // hand — tap magnifies to read, drag onto the field plays.
     return cardHtml(inst, humanIdx, opts);
   }).join('') + '</div>'; /* M102 (Jesse): no minimize button — tapping the battlefield puts the hand away (M38) */
-  html += '</div></div>';
+  html += handPlayBtnHtml(); html += '</div></div>';
   fanBloom = false; fanSettle = false;
   if (introUntil && Date.now() < introUntil && G && G.winner === null && typeof PORTRAITS !== 'undefined') html += matchIntroHtml(); // (the mulligan shell appends it too — renderBody returns before this path)
   if (profileIdx !== null) html += heroProfileHtml();
@@ -17718,6 +17745,394 @@ async function runAiTurn() {
 }
 render();
 
+/* ==== M528: hand gesture engine + lens, lifted from Claude's hand-interaction
+   iteration 1 (referee PASS, 2026-12-04). Adaptations, both logged in the
+   integration log: (1) the gestures module's root contextmenu block is scoped
+   by the glue to .handzone; (2) the lens ratio is the build's card ratio
+   (112x184 = 1.642857), not the mock template's 1.4 — proportion law. ==== */
+var YirahHandGestures=(function(){
+  'use strict';
+  var DEFAULTS={
+    holdMs:250,           // press-and-stay → magnify
+    touchSlopPx:10,       // movement allowed inside a tap/hold (finger)
+    mouseSlopPx:5,        // same for mouse/pen
+    upCone:1.2,           // play-drag if dy<0 and |dx| <= upCone·|dy|  (≈50° either side of straight up)
+    hysteresisPx:12,      // scrub keeps the current card until the finger is this far past its edge
+    exitPx:36,            // inspect → play-drag once the finger rises this far above the hand's top edge
+    swipePx:50            // vertical travel that counts as a swipe (open / lower the hand)
+  };
+  function create(root,host,opts){
+    var C=Object.assign({},DEFAULTS,opts||{});
+    var st='idle',pid=null,hit=null,sx=0,sy=0,lx=0,ly=0,slop=10,timer=0,cur=-1,dragI=-1;
+    function set(s,info){st=s;host.onState&&host.onState(s,info||{x:lx,y:ly,sx:sx,sy:sy,i:st==='drag'?dragI:cur,slop:slop});}
+    function pt(){return{x:lx,y:ly};}
+    /* nearest-region pick with hysteresis; regions are the REST geometry,
+       never the animated geometry, so motion can never feed back into the pick */
+    function pick(x,y,keep){
+      var R=host.regions();if(!R.length)return -1;var H=C.hysteresisPx,i,r;
+      if(keep>=0){for(i=0;i<R.length;i++){r=R[i];if(r.i===keep){if(x>=r.x0-H&&x<=r.x1+H&&y>=r.y0-H&&y<=r.y1+H)return keep;break;}}}
+      var best=-1,bd=Infinity;
+      for(i=0;i<R.length;i++){r=R[i];var ddx=x<r.x0?r.x0-x:x>r.x1?x-r.x1:0,ddy=y<r.y0?r.y0-y:y>r.y1?y-r.y1:0,d=ddx*ddx+ddy*ddy;if(d<bd){bd=d;best=r.i;}}
+      return best;
+    }
+    function beginInspect(i,p){cur=i;set('inspect');host.onInspectStart(i,p===undefined?pt():p);}
+    function endInspect(how){var i=cur;cur=-1;host.onInspectEnd(i,how);}
+    function beginDrag(i,from){dragI=i;set('drag');host.onDragStart(i,pt(),from);}
+    function down(e){
+      if(pid!==null||(e.pointerType==='mouse'&&e.button!==0))return;
+      var h=host.hitTest(e.clientX,e.clientY,e);if(!h)return;
+      e.preventDefault();pid=e.pointerId;try{root.setPointerCapture(pid);}catch(_){}
+      hit=h;sx=lx=e.clientX;sy=ly=e.clientY;slop=e.pointerType==='mouse'?C.mouseSlopPx:C.touchSlopPx;
+      set('press');
+      if(h.kind==='card')timer=setTimeout(function(){if(st==='press'){host.haptic&&host.haptic('hold');beginInspect(h.i,pt());}},C.holdMs);
+    }
+    function move(e){
+      if(e.pointerId!==pid)return;lx=e.clientX;ly=e.clientY;var dx=lx-sx,dy=ly-sy;
+      if(st==='press'){
+        if(dx*dx+dy*dy<slop*slop)return;
+        clearTimeout(timer);
+        if(hit.kind==='card'){
+          if(dy<0&&Math.abs(dx)<=C.upCone*-dy){beginDrag(hit.i,'hand');return;}           // straight-ish up: play-drag
+          if(dy>0&&Math.abs(dx)<=C.upCone*dy){set('swipe');return;}                       // down: lower-hand swipe
+          beginInspect(pick(lx,ly,hit.i));return;                                          // sideways: slide-to-peek
+        }
+        set('swipe');return;
+      }
+      if(st==='inspect'){
+        if(ly<host.ceilingY()-C.exitPx){var i=cur;endInspect('toDrag');beginDrag(i,'lens');return;}
+        var n=pick(lx,ly,cur);
+        if(n!==cur&&n>=0){var p=cur;cur=n;host.haptic&&host.haptic('tick');host.onInspectChange(n,p,pt());set('inspect');}
+        return;
+      }
+      if(st==='drag'){host.onDragMove(dragI,pt(),e.timeStamp);}
+    }
+    function up(e,cancel){
+      if(pid===null||e.pointerId!==pid)return;clearTimeout(timer);
+      var id=pid;pid=null;                                                 // re-entrancy guard (lostpointercapture)
+      try{if(root.hasPointerCapture&&root.hasPointerCapture(id))root.releasePointerCapture(id);}catch(_){}
+      var dy=ly-sy;
+      if(st==='press'&&!cancel)host.onTap(hit);
+      else if(st==='inspect')endInspect(cancel?'cancel':'release');     // release never selects
+      else if(st==='drag')host.onDragEnd(dragI,pt(),!!cancel);
+      else if(st==='swipe'&&!cancel){if(dy>C.swipePx)host.onSwipe('down',hit);else if(dy<-C.swipePx)host.onSwipe('up',hit);}
+      hit=null;dragI=-1;cur=-1;set('idle');
+    }
+    root.addEventListener('pointerdown',down);
+    root.addEventListener('pointermove',move);
+    root.addEventListener('pointerup',function(e){up(e,false);});
+    root.addEventListener('pointercancel',function(e){up(e,true);});
+    root.addEventListener('lostpointercapture',function(e){if(e.pointerId===pid)up(e,true);});
+    /* M528: the contextmenu block is scoped by the build glue to .handzone (this module's root is documentElement in the build — a global block would change every screen). */
+    return{config:C,get state(){return st;},
+      cancel:function(){if(pid!==null)up({pointerId:pid},true);},
+      /* keyboard parity: the host drives the same inspect lifecycle */
+      inspectKey:function(i,on){if(on&&st==='idle'){beginInspect(i,null);}else if(!on&&st==='inspect'&&pid===null){endInspect('release');set('idle');}},
+      inspectStep:function(i){if(st==='inspect'&&pid===null&&i!==cur){var p=cur;cur=i;host.onInspectChange(i,p,null);set('inspect');}}};
+  }
+  return{create:create,defaults:DEFAULTS};
+})();
+
+var YirahHandLens=(function(){
+  'use strict';
+  var DEFAULTS={
+    minW:200,           // the template's full-readability tier starts at 200 px
+    maxW:300, widthFrac:.62,
+    ratio:1.642857,   // M528: the build's card ratio (112x184); the mock template's was 1.4
+    fingerClearPx:28,   // lens bottom stays this far above the fingertip
+    sideGapPx:18,       // gap beside the slot when the lens goes to the side
+    marginPx:8,
+    riseMs:170, sinkMs:150, fadeInMs:40, fadeOutMs:120, fadeOutDelayMs:40
+  };
+  function create(o){
+    var C=Object.assign({},DEFAULTS,o.config||{}),layer=o.layer,cache={},S=null,z=1,lastW=0;
+    function vars(){var s=layer.style;s.setProperty('--rise-ms',C.riseMs+'ms');s.setProperty('--sink-ms',C.sinkMs+'ms');
+      s.setProperty('--fade-in-ms',C.fadeInMs+'ms');s.setProperty('--fade-out-ms',C.fadeOutMs+'ms');s.setProperty('--fade-out-delay',C.fadeOutDelayMs+'ms');}
+    vars();
+    function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+    function lensEl(i){
+      var k=o.key(i)+'@'+Math.round(S.W),e=cache[k];
+      if(!e){e=document.createElement('div');e.className='ylens';e.style.setProperty('--w',S.W+'px');
+        e.appendChild(o.render(i));layer.appendChild(e);o.fit&&o.fit(e.firstElementChild);cache[k]=e;}
+      return e;
+    }
+    /* size + placement are locked per inspect session, so scrubbing never pops the size */
+    function session(i,p){
+      var B=o.bounds(),m=C.marginPx,maxW=clamp(Math.min(C.maxW,B.width*C.widthFrac),C.minW,B.width-2*m);
+      var bottom=(p?p.y:o.slotRect(i).top+o.slotRect(i).height*.5)-C.fingerClearPx,avail=bottom-(B.top+m),W,mode;
+      if(avail>=C.minW*C.ratio){mode='above';W=Math.min(maxW,avail/C.ratio);}
+      else{mode='side';W=Math.min(maxW,(B.height-2*m)/C.ratio);}
+      var s=o.slotRect(i);
+      S={W:W,mode:mode,bottom:bottom,B:B,side:(s.left+s.width/2)>B.left+B.width/2?-1:1,up:-1};lastW=W;
+    }
+    function place(i){
+      var B=S.B,m=C.marginPx,W=S.W,H=W*C.ratio,s=o.slotRect(i),cx=s.left+s.width/2,tx,ty;
+      if(S.mode==='above'){ty=Math.max(B.top+m,S.bottom-H);tx=clamp(cx-W/2,B.left+m,B.right-m-W);}
+      else{
+        ty=clamp(B.top+(B.height-H)/2,B.top+m,B.bottom-m-H);
+        var left=S.side<0?s.left-C.sideGapPx-W:s.left+s.width+C.sideGapPx;
+        if(left<B.left+m||left+W>B.right-m){S.side=-S.side;left=S.side<0?s.left-C.sideGapPx-W:s.left+s.width+C.sideGapPx;}
+        tx=clamp(left,B.left+m,B.right-m-W);
+      }
+      return{tx:tx,ty:ty,s:s};
+    }
+    function rise(i){
+      var e=lensEl(i),P=place(i),st=e.style,wasUp=e.classList.contains('up');
+      st.setProperty('--fx',P.s.left+'px');st.setProperty('--fy',P.s.top+'px');st.setProperty('--fs',(P.s.width/S.W).toFixed(4));st.setProperty('--fr',(P.s.rot||0)+'deg');
+      st.setProperty('--tx',P.tx+'px');st.setProperty('--ty',P.ty+'px');st.zIndex=++z;
+      if(!wasUp){void e.offsetWidth;}           // commit the folded-in state before rising (FLIP)
+      e.classList.add('up');e.dataset.tx=P.tx;e.dataset.ty=P.ty;S.up=i;
+    }
+    function sink(i,snap){
+      var k=o.key(i)+'@'+Math.round(S?S.W:0),e=cache[k];if(!e)return;
+      if(snap){e.classList.add('snap');e.classList.remove('up');void e.offsetWidth;e.classList.remove('snap');}
+      else e.classList.remove('up');
+    }
+    return{config:C,
+      start:function(i,p){if(i<0)return;session(i,p);rise(i);},
+      change:function(i,prev){if(!S)return;if(prev>=0)sink(prev);if(i>=0)rise(i);},
+      end:function(i,snap){if(!S)return;if(i>=0)sink(i,snap);S=null;},
+      rectOf:function(i){var e=cache[o.key(i)+'@'+Math.round(lastW)];if(!e||!e.dataset.tx)return null;return{left:+e.dataset.tx,top:+e.dataset.ty,width:lastW,height:lastW*C.ratio};},
+      reduced:function(on){layer.classList.toggle('rm',!!on);},
+      clear:function(){Object.keys(cache).forEach(function(k){cache[k].remove();});cache={};S=null;},
+      /* warm the cache (e.g. on hand open) so even the first hold builds no DOM */
+      prewarm:function(n,p){if(!n)return;session(0,p);for(var i=0;i<n;i++)lensEl(i);S=null;}};
+  }
+  return{create:create,defaults:DEFAULTS};
+})();
+
+
+/* ==== M528: hand-gesture glue — wires YirahHandGestures + YirahHandLens to
+   the build's hand. Jesse's hand law (Dec 4): tap = select only; hold 250ms
+   = magnify; scrub moves FULL magnification card to card; release while
+   magnifying selects nothing; magnify converts to a play-drag above the
+   hand, drag-back cancels. Play resolution stays the build's own doors:
+   the Play button and drag drops both route through clickHand / dropPlay.
+   The M10 pointer controller keeps every non-hand surface (see the fence in
+   its pointerdown). ==== */
+var handSelUid = null;
+var HG528 = null, HL528 = null, handDrag528 = null;
+
+function handFanEl() { return document.querySelector('.handzone .hand.fan'); }
+function handZoneEl() { return document.querySelector('.handzone'); }
+function handCardEls() { var f = handFanEl(); return f ? Array.prototype.slice.call(f.querySelectorAll('.card')) : []; }
+function handFanCards() { var me = (typeof G !== 'undefined' && G) ? G.players[humanIdx] : null; return me ? me.hand.concat(me.traps) : []; }
+function handInstAt(i) { var fc = handFanCards(); return fc[i] || null; }
+function handInHand(inst) { var me = (typeof G !== 'undefined' && G) ? G.players[humanIdx] : null; return !!(me && inst && me.hand.indexOf(inst) >= 0); }
+
+function handSelect(inst) { handSelUid = inst ? inst.uid : null; render(); }
+function handPlayGo() {
+  if (handSelUid === null) return;
+  var uid = handSelUid; handSelUid = null;
+  clickHand(uid);
+}
+function handPlayBtnHtml() {
+  if (!handOpen || typeof mode === 'undefined' || mode !== 'main' || handSelUid === null) return '';
+  if (typeof G === 'undefined' || !G || G.winner !== null) return '';
+  var me = G.players[humanIdx];
+  var inst = null;
+  for (var i = 0; i < me.hand.length; i++) if (me.hand[i].uid === handSelUid) inst = me.hand[i];
+  if (!inst) return '';
+  return '<button type="button" id="handPlayBtn" onclick="handPlayGo()">&#9654; Play</button>';
+}
+function handUiSync() {
+  var btn = document.getElementById('handPlayBtn');
+  if (!btn || handSelUid === null) return;
+  var zone = handZoneEl(); if (!zone) return;
+  var els = handCardEls(), target = null;
+  for (var i = 0; i < els.length; i++) if (Number(els[i].getAttribute('data-uid')) === handSelUid) target = els[i];
+  if (!target) return;
+  var zr = zone.getBoundingClientRect(), r = target.getBoundingClientRect();
+  var cx = r.left + r.width / 2 - zr.left;
+  cx = Math.max(58, Math.min(zr.width - 58, cx));
+  btn.style.left = cx + 'px';
+}
+function handLensPrewarm() {
+  if (!HL528 || !handFanEl()) return;
+  if (window.__handLensGen !== (typeof matchGen !== 'undefined' ? matchGen : 0)) { HL528.clear(); window.__handLensGen = (typeof matchGen !== 'undefined' ? matchGen : 0); }
+  var n = handCardEls().length;
+  if (n) { try { HL528.prewarm(n, null); } catch (e) {} }
+}
+
+function handHitTest(x, y, e) {
+  if (typeof G === 'undefined' || !G || G.winner !== null) return null;
+  if (typeof mode === 'undefined' || mode !== 'main') return null;
+  if ((typeof inspectUid !== 'undefined' && inspectUid !== null) || (typeof inspectCardId !== 'undefined' && inspectCardId !== null)) return null;
+  if ((typeof sheetOpen !== 'undefined' && sheetOpen) || (typeof logOpen !== 'undefined' && logOpen)) return null;
+  var zone = handZoneEl(); if (!zone) return null;
+  var zr = zone.getBoundingClientRect();
+  if (x < zr.left || x > zr.right || y < zr.top || y > zr.bottom) return null;
+  var els = handCardEls(); if (!els.length) return { kind: 'outside' };
+  var i, r;
+  if (!handOpen) {
+    for (i = 0; i < els.length; i++) {
+      r = els[i].getBoundingClientRect();
+      var x1 = (i + 1 < els.length) ? els[i + 1].getBoundingClientRect().left : r.right;
+      if (x >= r.left && x < x1) return { kind: 'card', i: i };
+    }
+    return { kind: 'strip' };
+  }
+  for (i = els.length - 1; i >= 0; i--) {
+    r = els[i].getBoundingClientRect();
+    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return { kind: 'card', i: i };
+  }
+  return { kind: 'outside' };
+}
+function handRegions() {
+  var els = handCardEls(), zone = handZoneEl(); if (!zone) return [];
+  var zr = zone.getBoundingClientRect();
+  return els.map(function (c, i) {
+    var r = c.getBoundingClientRect();
+    if (!handOpen) { var x1 = (i + 1 < els.length) ? els[i + 1].getBoundingClientRect().left : r.right; return { i: i, x0: r.left, x1: x1, y0: zr.top, y1: zr.bottom }; }
+    return { i: i, x0: r.left, x1: r.right, y0: r.top, y1: r.bottom };
+  });
+}
+function handCeilingY() { var f = handFanEl(); return f ? f.getBoundingClientRect().top : 0; }
+function handSlotRect(i) {
+  var els = handCardEls(), c = els[i];
+  if (!c) return { left: 0, top: 0, width: 1, height: 1.642857, rot: 0 };
+  var r = c.getBoundingClientRect(), rot = 0;
+  try { var m = getComputedStyle(c).transform; if (m && m !== 'none') { var p = m.match(/matrix\(([^)]+)\)/); if (p) { var v = p[1].split(','); rot = Math.atan2(parseFloat(v[1]), parseFloat(v[0])) * 180 / Math.PI; } } } catch (e) {}
+  return { left: r.left, top: r.top, width: r.width, height: r.height, rot: rot };
+}
+function handLensRender(i) {
+  var inst = handInstAt(i); if (!inst) return document.createElement('div');
+  var wrap = document.createElement('div');
+  wrap.className = 'ylens-card';
+  wrap.innerHTML = cardHtml(inst, humanIdx, {});
+  var ct = wrap.querySelector('.ctext');
+  if (ct) { ct.style.display = 'block'; ct.style.webkitLineClamp = 'none'; ct.style.overflow = 'visible'; ct.style.height = 'auto'; ct.style.paddingBottom = '3px'; }
+  return wrap;
+}
+function handLensFit(el) {
+  if (!el || !el.parentElement) return;
+  var W = parseFloat(el.parentElement.style.getPropertyValue('--w')) || 112;
+  var card = el.querySelector('.card'); if (!card) return;
+  el.style.width = W + 'px'; el.style.height = (W * 184 / 112) + 'px';
+  card.style.transformOrigin = '0 0';
+  card.style.transform = 'scale(' + (W / 112) + ')';
+}
+function handSetPeek(i) {
+  var zone = handZoneEl(); if (!zone) return;
+  zone.classList.add('peeking');
+  var els = handCardEls();
+  for (var j = 0; j < els.length; j++) els[j].classList.toggle('lens-src', j === i);
+}
+function handClearPeek() {
+  var zone = handZoneEl(); if (zone) zone.classList.remove('peeking');
+  var els = handCardEls();
+  for (var j = 0; j < els.length; j++) els[j].classList.remove('lens-src');
+}
+/* dropPlay itself is local to the M10 controller's IIFE, so the glue carries
+   the same routing (M528): clickHand plays or enters targeting; a drop
+   target then completes the targeting — with the M330 guard intact (only a
+   board element naming a LIVE board instance completes it). */
+function handDropPlay(uid, boardCard, heroBar) {
+  clickHand(uid);
+  if (typeof mode !== 'undefined' && mode === 'targeting') {
+    var bcUid = boardCard ? Number(boardCard.getAttribute('data-uid')) : NaN;
+    var bcLive = !!boardCard && isFinite(bcUid) && typeof G !== 'undefined' && !!G && !!G.players && G.players.some(function (p) { return p.board.some(function (c) { return c.uid === bcUid; }); });
+    if (bcLive) targetCreature(bcUid);
+    else if (!boardCard && heroBar) targetHero();
+    else if (typeof say === 'function') say('Now tap the target.');
+  }
+}
+function handDragStart(i, p, from) {
+  var inst = handInstAt(i);
+  if (!inst || !handInHand(inst)) { handDrag528 = null; return; } // armed traps magnify but never drag-play (clickHand would no-op)
+  var me = G.players[humanIdx];
+  var can = G.effectiveCost(me, inst) <= G.availableMana(me);
+  var zone = handZoneEl();
+  var g = document.createElement('div');
+  g.className = 'handghost';
+  g.innerHTML = cardHtml(inst, humanIdx, {});
+  document.body.appendChild(g);
+  var els = handCardEls(), srcR = els[i] ? els[i].getBoundingClientRect() : { width: 112, height: 184 };
+  if (els[i]) els[i].classList.add('drag-src');
+  handDrag528 = { uid: inst.uid, g: g, w: srcR.width, h: srcR.height, can: can, hot: false, lineY: zone ? zone.getBoundingClientRect().top : 0 };
+  handDragMove(i, p);
+}
+function handDragMove(i, p) {
+  var d = handDrag528; if (!d) return;
+  d.hot = p.y < d.lineY;
+  d.g.classList.toggle('hot', d.hot && d.can);
+  d.g.classList.toggle('nope', d.hot && !d.can);
+  var s = d.w / 112;
+  d.g.style.transform = 'translate3d(' + (p.x - d.w / 2) + 'px,' + (p.y - d.h * 0.62) + 'px,0) scale(' + s + ')';
+}
+function handDragEnd(i, p, cancel) {
+  var d = handDrag528; handDrag528 = null;
+  window.__handGestureAt = Date.now(); // the M38 field-tap handler honours this swallow (M528)
+  if (!d) return;
+  var uid = d.uid, g = d.g, wasHot = d.hot && !cancel;
+  var els = handCardEls();
+  for (var j = 0; j < els.length; j++) els[j].classList.remove('drag-src');
+  if (wasHot) {
+    g.remove();
+    if (handSelUid === uid) handSelUid = null;
+    var el = document.elementFromPoint(p.x, p.y);
+    var bc = null, hb = null;
+    if (el && el.closest) { bc = el.closest('.card'); hb = el.closest('.herobar'); }
+    handDropPlay(uid, bc, hb);
+    return;
+  }
+  var src = null;
+  for (var k = 0; k < els.length; k++) if (Number(els[k].getAttribute('data-uid')) === uid) src = els[k];
+  if (src) {
+    var r = src.getBoundingClientRect(), s = d.w / 112;
+    g.style.transition = 'transform .28s cubic-bezier(.45,0,.55,1)';
+    g.style.transform = 'translate3d(' + r.left + 'px,' + r.top + 'px,0) scale(' + s + ')';
+    setTimeout(function () { g.remove(); }, 300);
+  } else g.remove();
+}
+
+function installHandGestures() {
+  if (typeof document === 'undefined' || !document.documentElement || !document.body || typeof YirahHandGestures === 'undefined' || typeof YirahHandLens === 'undefined') return;
+  var layer = document.createElement('div');
+  layer.className = 'ylayer'; layer.id = 'ylayer'; layer.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(layer);
+  HL528 = YirahHandLens.create({
+    layer: layer,
+    bounds: function () { var sh = document.querySelector('.shell'); if (sh) return sh.getBoundingClientRect(); return { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight, width: window.innerWidth, height: window.innerHeight }; },
+    slotRect: handSlotRect,
+    key: function (i) { var inst = handInstAt(i); return inst ? 'u' + inst.uid : 'x' + i; },
+    render: handLensRender,
+    fit: handLensFit
+  });
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) HL528.reduced(true);
+  HG528 = YirahHandGestures.create(document.documentElement, {
+    hitTest: handHitTest,
+    regions: handRegions,
+    ceilingY: handCeilingY,
+    haptic: function (k) { if (k === 'hold' && navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} } },
+    onTap: function (h) {
+      window.__handGestureAt = Date.now(); // M528: the tap re-renders the hand — swallow the trailing click (its target's ancestry is rebuilt)
+      if (!handOpen) { toggleHand(true); if (h.kind === 'card') { var inst = handInstAt(h.i); if (inst) handSelect(inst); } return; }
+      if (h.kind === 'card') { var inst2 = handInstAt(h.i); if (inst2) { if (handSelUid === inst2.uid) handSelect(null); else handSelect(inst2); } return; }
+      if (handSelUid !== null) handSelect(null); else toggleHand(false);
+    },
+    onSwipe: function (dir, h) {
+      window.__handGestureAt = Date.now();
+      if (dir === 'down' && handOpen) toggleHand(false);
+      else if (dir === 'up' && !handOpen && h.kind === 'strip') toggleHand(true);
+    },
+    onInspectStart: function (i, p) { handSetPeek(i); HL528.start(i, p); },
+    onInspectChange: function (n, prev, p) { handSetPeek(n); HL528.change(n, prev); },
+    onInspectEnd: function (i, how) { handClearPeek(); HL528.end(i, how === 'toDrag'); },
+    onDragStart: handDragStart,
+    onDragMove: handDragMove,
+    onDragEnd: handDragEnd,
+    onState: function () {}
+  });
+  window.__handGesturesOn = true;
+  document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('.handzone')) e.preventDefault(); });
+  if (typeof MutationObserver !== 'undefined') { var mo = new MutationObserver(function () { handUiSync(); }); mo.observe(document.body, { childList: true, subtree: true }); }
+  window.addEventListener('resize', handUiSync);
+}
+try {
+  if (typeof document !== 'undefined' && document.body && document.body.appendChild) installHandGestures();
+  else if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('DOMContentLoaded', installHandGestures);
+} catch (e) {}
+
 /* Hand pointer play, one controller, three gestures (Jesse's M10 ruling,
    reversing M9.3: tap-to-play is GONE — too many accidental plays; M14
    adds the middle gesture):
@@ -17883,7 +18298,8 @@ render();
   document.addEventListener('pointerdown', function (e) {
     if (!e.target.closest) return;
     if (activePid !== null && e.pointerId !== activePid) releaseGesture(); // M317: a fresh press while a previous gesture still owns the screen means that gesture's release was never delivered (iOS drops a pointerup entirely when the implicitly captured element is re-rendered away mid-gesture — the M317 lock) — the old gesture is a zombie, so cancel it and let this press take ownership instead of gating every later gesture forever. A live second finger is the cost: its press cancels the first finger's in-flight drag, which is a dropped drag, never a wrong play. The M269 bystander protection survives where it matters: moves, lifts and clicks from other pointers are still gated below and in the move/up/click handlers — only a fresh PRESS may displace a claim, and a press is the one event a zombie can never produce again.
-    if (dragging) { endDrag(); pressEl = null; handTouch = false; liftClear(); return; } // M269: the OWNING pointer pressing again while its drag is still armed means the drag's release was lost (a mouse released outside the window) — cancel the stale drag and spend this press on the cancellation, never on completing the drop somewhere unintended
+    if (dragging) { endDrag(); pressEl = null; handTouch = false; liftClear(); return; }
+    if (window.__handGesturesOn && e.target.closest && e.target.closest('.handzone')) return; // M528: the hand gesture engine owns handzone pointers now — this controller keeps every other surface (board drags, emblem holds, overlay reads) // M269: the OWNING pointer pressing again while its drag is still armed means the drag's release was lost (a mouse released outside the window) — cancel the stale drag and spend this press on the cancellation, never on completing the drop somewhere unintended
     activePid = e.pointerId; ownerActiveAt = Date.now(); // M317: stamp the owner's liveness for the watchdog
     /* M43 (Jesse): the resting hand would not engage from taps on his
        phone — the card-level hit test alone was too easy to miss among
@@ -18075,6 +18491,7 @@ render();
     if (!handOpen) return;
     if (dragging || scrubbing) return; // M269: a bystander's click mid-drag must not rest the hand out from under the owner's gesture
     if (Date.now() < suppressClickUntil) return;
+    if (window.__handGestureAt && Date.now() - window.__handGestureAt < 400) return; // M528: a hand gesture just acted (tap/swipe/drag) — its trailing click is not a field tap (the gesture re-rendered the hand, so the click's target ancestry is rebuilt and the .handzone exclusion cannot see it)
     if (!e.target.closest) return;
     if (e.target.closest('.handzone, .overlay, .herobar, button, .artdock')) return;
     handOpen = false; render();

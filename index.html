@@ -2653,6 +2653,73 @@
 .crownmark { width:46px; height:30px; top:-16px; margin-left:-23px; }
 .bigcard .crownmark { width:84px; height:50px; top:-26px; margin-left:-42px; }
 .card.trap, .bigcard.trap { --metal:linear-gradient(160deg, color-mix(in srgb, var(--schA) 58%, #050505), color-mix(in srgb, var(--schB) 52%, #050505) 55%, color-mix(in srgb, var(--schA) 58%, #050505))) !important; }
+
+/* ===== M521 FIDELITY PASS — GROUP 2: BATTLEFIELD ITERATION 3 =====
+   Board creatures are mini cards now, not medallions: the emblem shell
+   keeps every handler and state chip, but wears the die — metal frame,
+   arched window, corner gem, enamel plate, numeral orbs. Hero bars read
+   as plates; piles as gilt tablets; the hand takes the keyword tier. */
+.emblem { --metal:linear-gradient(160deg, var(--schA, #eab26c), var(--schB, #a06a2c) 55%, var(--schA, #eab26c));
+  width:88px; padding:5px 4px 4px; border-radius:12px;
+  background:linear-gradient(180deg, var(--schBody1, #2b2138), var(--schBody2, #171021)) padding-box, var(--metal) border-box;
+  border:3px solid transparent;
+  box-shadow:0 3px 8px rgba(0,0,0,.5), inset 0 0 0 1px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.10); }
+.emblem-head { width:100%; height:62px; }
+.emblem-rim { clip-path:none; border-radius:27px 27px 5px 5px / 21px 21px 5px 5px; }
+.emblem-face { clip-path:none; inset:3px; border-radius:24px 24px 4px 4px / 18px 18px 4px 4px; }
+.emblem-cost { position:absolute; top:-5px; left:-5px; z-index:5; width:22px; height:22px;
+  clip-path:polygon(0 0, 100% 0, 100% 52%, 50% 100%, 0 52%);
+  background:radial-gradient(circle at 42% 36%, #e6d4ff 0%, #8a5cf6 34%, #5b21b6 62%, #2a0a52 100%) center/62% 62% no-repeat,
+    linear-gradient(150deg, #fff6dc, #c89a4e 42%, #6e4c1c 72%, #e2bd72) center/86% 86% no-repeat,
+    var(--metal);
+  color:#fff; font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center;
+  line-height:1; padding-bottom:3px; text-shadow:0 1px 2px rgba(0,0,0,.7); box-shadow:0 2px 4px rgba(0,0,0,.5); }
+.emblem-name { width:100%; margin-top:4px; padding:1.5px 3px; border-radius:3px;
+  background:linear-gradient(180deg, #332741, #150f1c); color:#f7e9c6;
+  font-family:Georgia, 'Palatino Linotype', serif; letter-spacing:.02em;
+  box-shadow:inset 0 0 0 1px rgba(231,201,131,.45), 0 1px 2px rgba(0,0,0,.5); }
+.emblem-pow, .emblem-hp { width:25px; height:25px; min-width:25px; font-size:12.5px; bottom:5px; }
+.emblem-pow { left:-6px; } .emblem-hp { right:-6px; }
+.emblem-seal { width:16px; height:16px; }
+.emblem-badges { margin-top:2px; }
+.board { min-height:122px; }
+/* hero plates: arched portrait frame, enamel name strip, life medallion */
+.herobar { background:linear-gradient(180deg, rgba(22,15,36,.82), rgba(11,8,20,.88));
+  border:1px solid rgba(216,180,84,.35); border-radius:14px;
+  box-shadow:inset 0 1px 0 rgba(240,230,210,.10), 0 3px 10px rgba(0,0,0,.45); }
+.hcluster { background:linear-gradient(180deg, rgba(30,21,46,.92), rgba(14,10,24,.95));
+  border:1px solid rgba(216,180,84,.5); border-radius:36px 36px 10px 10px;
+  padding:5px 5px 4px; gap:3px;
+  box-shadow:inset 0 0 0 2.5px rgba(0,0,0,.45), inset 0 0 0 3.5px rgba(216,180,84,.35), 0 2px 6px rgba(0,0,0,.5); }
+.hcluster .hname { font-family:Georgia, 'Palatino Linotype', serif; color:#f7e9c6;
+  background:rgba(8,5,14,.7); border-radius:5px; padding:1.5px 4px; width:100%;
+  text-align:center; box-shadow:inset 0 0 0 1px rgba(231,201,131,.35); }
+/* piles: dark rail tablets with gilt edges, counts as plain numbers */
+.pilechip { background:linear-gradient(180deg, #261b3d, #150e24);
+  border:1px solid rgba(216,180,84,.55); border-radius:8px; color:#f0e6d2;
+  box-shadow:inset 0 1px 0 rgba(240,230,210,.16), 0 2px 5px rgba(0,0,0,.45); }
+.pilecount { font-weight:700; }
+/* hand: the battlefield tier — keyword-only panel, badges yield to it */
+.card.bfcard .ctext { display:flex; align-items:center; justify-content:center; text-align:center;
+  letter-spacing:.13em; font-weight:600; font-size:10.5px; }
+.card.bfcard .cbadges .badge:not(.stun):not(.gen) { display:none; }
+/* short landscape: the compact tier */
+@media (max-height:540px) {
+  .emblem { width:74px; padding:4px 3px 3px; }
+  .emblem-head { height:50px; }
+  .emblem-pow, .emblem-hp { width:22px; height:22px; min-width:22px; font-size:11px; }
+  .board { min-height:102px; padding:10px 4px 8px; }
+}
+/* portrait: the mini tier — window, gem and orbs; name and badges yield */
+@media (max-width:560px) {
+  .emblem { width:62px; padding:3px 2px 2px; border-width:2.5px; }
+  .emblem-head { height:44px; }
+  .emblem-name, .emblem-badges { display:none; }
+  .emblem-pow, .emblem-hp { width:19px; height:19px; min-width:19px; font-size:10px; bottom:3px; }
+  .emblem-pow { left:-4px; } .emblem-hp { right:-4px; }
+  .emblem-cost { width:18px; height:18px; font-size:10px; top:-4px; left:-4px; }
+  .board { min-height:64px; padding:8px 2px 6px; }
+}
 </style>
 </head>
 <body>
@@ -9473,7 +9540,11 @@ function cardHtml(inst, ownerIdx, opts) {
   if (inst.stunned) cls += ' stunned';
   if (inst.miracleDiscount && typeof G !== 'undefined' && G && inst.miracleTurn === G.turnNumber) cls += ' miracle-live';
   if (inst.temporary) cls += ' temporary';
+  if (opts.bf) cls += ' bfcard';
   var etext = effectText(d);
+  if (opts.bf) { /* M521: the battlefield tier — the panel carries keywords only; full rules live on inspect (template-2 bf rule) */
+    var gname = {}; try { GLOSS_KEYWORDS.forEach(function (g) { gname[g[0]] = g[1]; }); } catch (e) {}
+    etext = (d.keywords || []).map(function (k) { return (gname[k] || k).toUpperCase(); }).join(' \u00B7 '); }
   /* M299 (Jesse's fixed-art law, 2026-11-15): the M252 text-length tiers
      are RETIRED — long text no longer trades art height for room. The
      art box is fixed in every context; rules text fits inside its own
@@ -9485,7 +9556,7 @@ function cardHtml(inst, ownerIdx, opts) {
      orbs never overlap it. Art-less cards get a proper art window too. */
   var foot = '<div class="ctext">' + esc(etext) + '</div>';
   if (inst.createdBy) foot += '<div class="createdby">\u2726 Created by ' + esc(inst.createdBy) + '</div>';
-  foot += '<div class="cstats">' + (d.type === 'creature' ? '<span class="orb pow">' + effPow(inst) + '⚔</span>' : '') + rarityGemHtml(d) + (d.type === 'creature' ? '<span class="orb hp' + (inst.damage > 0 ? ' hurt' : '') + '">' + hpLeft + '♥</span>' : '') + '</div>';
+  foot += '<div class="cstats">' + (d.type === 'creature' ? '<span class="orb pow">' + effPow(inst) + '</span>' : '') + rarityGemHtml(d) + (d.type === 'creature' ? '<span class="orb hp' + (inst.damage > 0 ? ' hurt' : '') + '">' + hpLeft + '</span>' : '') + '</div>';
   if (inst.temporary) foot += '<div class="tempflag">⏳ temporary</div>';
   var art = (typeof CARD_ART !== 'undefined' && CARD_ART[inst.cardId]) ? '<div class="cart"><img src="' + CARD_ART[inst.cardId] + '" alt=""></div>' : '<div class="cart glyphbox">' + (d.icon || '') + '</div>';
   /* M27.1: a card in hand shows its EFFECTIVE cost — green when discounted,
@@ -9536,10 +9607,10 @@ function emblemHtml(inst, ownerIdx, opts) {
   var wardNow = false; try { wardNow = !!(G && G.wardActive(inst)); } catch (e) {} // the arc marks the LIVE ward window (M116), not the bare keyword — a lapsed ward wears no arc
   if (wardNow) kwBig += '<span class="kw-ward" title="Ward"></span>';
   if (allKw.indexOf('sneak') >= 0 && (!inst.sneakUsed || d.sneakInfinite)) kwBig += '<span class="kw-sneak" title="Sneak"></span>'; // M209 (Jesse B9): the veil marks LIVE sneak only — once spent, the creature wears its normal face again; sneakInfinite never spends, so its veil never lifts
-  return '<div class="emblem' + (opts.cls || '') + openHit + wounded + '" data-uid="' + inst.uid + '"' + (opts.onclick ? ' onclick="' + opts.onclick + '"' : '') + '>' +
+  return '<div class="emblem' + (opts.cls || '') + openHit + wounded + '" data-uid="' + inst.uid + '"' + cardStyle(d) + (opts.onclick ? ' onclick="' + opts.onclick + '"' : '') + '>' +
     '<div class="emblem-head' + (d.signatureFor ? ' sighead' : '') + '"><div class="emblem-rim"' + rimStyle + '></div><div class="emblem-face">' + face + '</div>' + (d.signatureFor ? '<span class="emblem-seal"></span>' : '') + kwBig +
-    '<span class="emblem-pow' + ((inst.permPower + (inst.tempPower || 0)) > 0 ? ' buffed' : (inst.permPower + (inst.tempPower || 0)) < 0 ? ' debuffed' : '') + '">' + effPow(inst) + '⚔</span>' +
-    '<span class="emblem-hp' + (inst.permHealth > 0 ? ' buffed' : inst.permHealth < 0 ? ' debuffed' : '') + (inst.damage > 0 ? ' hurt' : '') + '">' + hpLeft + '♥</span><span class="emblem-pip"></span>' + (opts.zz ? '<span class="emblem-zz">Zz</span>' : '') + (inst.doom > 0 ? '<span class="emblem-doom" title="Doomed — dies when the counter runs out">💀' + inst.doom + '</span>' : '') + '</div>' +
+    '<span class="emblem-cost">' + d.cost + '</span><span class="emblem-pow' + ((inst.permPower + (inst.tempPower || 0)) > 0 ? ' buffed' : (inst.permPower + (inst.tempPower || 0)) < 0 ? ' debuffed' : '') + '">' + effPow(inst) + '</span>' +
+    '<span class="emblem-hp' + (inst.permHealth > 0 ? ' buffed' : inst.permHealth < 0 ? ' debuffed' : '') + (inst.damage > 0 ? ' hurt' : '') + '">' + hpLeft + '</span><span class="emblem-pip"></span>' + (opts.zz ? '<span class="emblem-zz">Zz</span>' : '') + (inst.doom > 0 ? '<span class="emblem-doom" title="Doomed — dies when the counter runs out">💀' + inst.doom + '</span>' : '') + '</div>' +
     (opts.chev ? '<div class="chev">⌄⌄⌄</div>' : '') + (opts.sick ? '<div class="sickchip" title="Summoned this turn — it can attack next turn">⏳</div>' : '') + (opts.blocking ? '<div class="blockchip" title="Blocking">🛡️</div>' : '') +
     '<div class="emblem-name" style="font-size:' + Math.max(9, Math.min(9.5, Math.round(258 / Math.max(8, d.name.length)) / 2)) + 'px">' + esc(d.name) + '</div>' +
     '<div class="emblem-badges">' + emblemIcons(inst, ownerIdx, true) + '</div></div>';
@@ -9675,7 +9746,7 @@ function heroBarHtml(p, isMe) {
      computation this replaces — M74 took it out of the bar's markup and
      the variable had been computed-and-dropped ever since.) */
   var nmN = nightmaresIn(p.deck);
-  var pileChip = '<button class="pilechip" id="pile-' + p.idx + '" onclick="event.stopPropagation();' + (isMe ? 'showDeck(' + p.idx + ')' : 'showHero(' + p.idx + ')') + '" title="' + esc(p.hero.name) + '\u2019s deck \u2014 tap to inspect"><span class="pilestack"><i></i><i></i><i></i></span><span class="pilecount">\uD83C\uDCC2 ' + p.deck.length + '</span>' + (nmN ? '<span class="pilnm">\uD83C\uDF11' + nmN + '</span>' : '') + '</button>';
+  var pileChip = '<button class="pilechip" id="pile-' + p.idx + '" onclick="event.stopPropagation();' + (isMe ? 'showDeck(' + p.idx + ')' : 'showHero(' + p.idx + ')') + '" title="' + esc(p.hero.name) + '\u2019s deck \u2014 tap to inspect"><span class="pilestack"><i></i><i></i><i></i></span><span class="pilecount">' + p.deck.length + '</span>' + (nmN ? '<span class="pilnm">\uD83C\uDF11' + nmN + '</span>' : '') + '</button>';
   /* M501: the graveyard stands as its own small numbered pile beside
      the deck chip (blueprint piles) - the same showGraveyard door the
      hero profile has always carried, now at the bar. The deck chip
@@ -10073,7 +10144,7 @@ function inspectHtml() {
   var owner = inspectCardId ? humanIdx : (G.players[0].board.includes(inst) || G.players[0].hand.includes(inst) ? 0 : 1);
   var stats = '';
   var inGrave = false; try { inGrave = G && G.players.some(function (pp) { return pp.graveyard.indexOf(inst) >= 0; }); } catch (e) {}
-  if (d.type === 'creature') stats = inGrave ? '<div class="stats"><span class="pow">' + d.power + '⚔</span><span class="hp">' + d.health + '♥</span></div>' : '<div class="stats"><span class="pow">' + effPow(inst) + '⚔</span><span class="hp">' + (d.health + inst.permHealth + (inst.tempHealth || 0) - inst.damage) + '♥' + (inst.damage ? ' (' + inst.damage + ' damage taken)' : '') + '</span></div>';
+  if (d.type === 'creature') stats = inGrave ? '<div class="stats"><span class="pow">' + d.power + '</span><span class="hp">' + d.health + '</span></div>' : '<div class="stats"><span class="pow">' + effPow(inst) + '</span><span class="hp">' + (d.health + inst.permHealth + (inst.tempHealth || 0) - inst.damage) + '' + (inst.damage ? ' (' + inst.damage + ' damage taken)' : '') + '</span></div>';
   return '<div class="overlay inspect-veil' + (Date.now() - inspectAnimAt < 450 ? ' inspect-in' : '') + '" style="background:radial-gradient(ellipse at 50% 36%, ' + schoolHex(d) + '2e, rgba(6,4,12,.84) 62%)" onclick="closeInspect()"><div class="bigcard ' + d.type + (d.signatureFor ? ' sigcard' : '') + (d.legendary ? ' legendary' : '') + (inspectPolished ? ' polished' : '') + '"' + cardStyle(d) + '>' +
     '<div class="cost">' + d.cost + '</div>' + typeTabHtml(d) + crownHtml(d) + (d.icon ? '<div class="glyph">' + d.icon + '</div>' : '') + '<div class="cname' + (d.legendary && d.signatureFor ? ' foil' : '') + '">' + esc(d.name) + '</div>' +
     ((typeof CARD_ART !== 'undefined' && CARD_ART[inst.cardId]) ? '<div class="cart"><img src="' + CARD_ART[inst.cardId] + '" alt=""></div>' : '<div class="cart glyphbox">' + (d.icon || '') + '</div>') +
@@ -10617,7 +10688,7 @@ function renderBody() {
     var afford = G.effectiveCost(me, inst) <= G.availableMana(me);
     var off = hi - hMid;
     var fanT = 'rotate(' + (off * hStep).toFixed(1) + 'deg) translateY(' + (Math.pow(Math.abs(off), 1.6) * (hn > 7 ? 0.6 : 0.85)).toFixed(1) + 'px)';
-    var opts = { cls: ' clickable' + (isArmed ? ' armed-glow' : (afford && mode === 'main' ? '' : ' unaffordable') + (!handOpen && afford && mode === 'main' ? ' mini-playable' : '') + (typeof fanPrevUids !== 'undefined' && fanPrevUids && !fanPrevUids[inst.uid] ? ' newdraw' : '')), fan: fanT, fz: hi + 1, ml: hi === 0 ? 0 : Math.round(stepPx - cardW), };
+    var opts = { cls: ' clickable' + (isArmed ? ' armed-glow' : (afford && mode === 'main' ? '' : ' unaffordable') + (!handOpen && afford && mode === 'main' ? ' mini-playable' : '') + (typeof fanPrevUids !== 'undefined' && fanPrevUids && !fanPrevUids[inst.uid] ? ' newdraw' : '')), fan: fanT, fz: hi + 1, ml: hi === 0 ? 0 : Math.round(stepPx - cardW), bf: true };
     if (me.hero.passive === 'stormConduit' && ((me.spellsCastThisTurn || 0) % 3) === 2 && D(inst).type === 'spell' && mode === 'main') opts.cls += ' storm-next'; // M244: the NEXT spell is Volric's payoff — it says so before you commit
     if (shakeUid !== null && inst.uid === shakeUid) { if (shakeUidAt && Date.now() - shakeUidAt < 1500) opts.cls += ' shake'; shakeUid = null; } // M251: the mana shake rides the FRESH card — the soundWatch application painted the outgoing node and the rebuild discarded it, so the refusal's one tell never showed (M251 Chromium verify: 14 samples over ~630 ms, never present)
     // No onclick on hand cards since M10: the pointer controller owns the

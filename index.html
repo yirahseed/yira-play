@@ -149,8 +149,8 @@
   .ess-grant { font-size:12px; color:#e6dcff; opacity:.92; }
   .stored-upgrade { display:inline-block; margin-left:8px; padding:4px 10px; border-radius:999px; background:#22331f; border:1px solid #7a5c2e; color:#cfe3b8; font-size:12px; vertical-align:middle; }
   .nurture-btn { margin-left:8px; }
-  .draftrow .card { width:100%; min-width:0; height:308px; } /* M125: the picks share ONE row — the old 31%-of-an-auto-parent sizing wrapped them into a vertical stack taller than the phone, and the third pick was cut off (Jesse, live) */
-  .draftrow .card .cart { height:120px; } /* M77: draft offers get full-size cards — the pick deserves the art and the whole text (Jesse screenshot: titles wrapped/clipped, text cut mid-sentence, orbs spilling out of 170px cards) */
+  .draftrow .card { transform-origin:50% 0; } /* M525 (Jesse's Dec 4 playtest): the pick is the die itself, uniformly scaled by fitDraftPicks — never stretched. The shipped rule (width:100% + fixed 308px height) elongated the card on any column narrower than ~187px, names clipped; a CSS aspect-ratio retry failed its probe too, because the template's fixed-px internals floor the card near its natural height. Uniform scale is the only honest fit — the law the fan and the assoc card already obey */ /* M125: the picks share ONE row — the old 31%-of-an-auto-parent sizing wrapped them into a vertical stack taller than the phone, and the third pick was cut off (Jesse, live) */
+  .draftrow .card .cart { height:60px; } .draftrow .card .cart img { height:100%; } /* M525: the die's own art geometry, stated at draftrow specificity — and a needed shield: the draft panel is a .bigcard, whose INSPECT art rules (.bigcard .cart height:auto, .bigcard .cart img height:170px) otherwise leak into the picks and balloon the art window (probed live: the pick's .cart computed 172px tall inside a 168px card). The shipped M77 120px rule masked the height half of that leak while the 170px img still cropped inside it; both are now simply the die's 60px window with the img filling it, scaled uniformly with the card */ /* M77: draft offers get full-size cards — the pick deserves the art and the whole text (Jesse screenshot: titles wrapped/clipped, text cut mid-sentence, orbs spilling out of 170px cards) */
   .card .ctyperow { display:flex; justify-content:space-between; align-items:center; min-height:16px; flex:none; margin-top:1px; gap:4px; flex-wrap:wrap; }
   .card .ctyperow .cbadges { height:15px; overflow:hidden; text-align:right; line-height:1.05; font-size:8px; } /* M253: the line box was 18px in a 15px window — every badge sliced 3px at the bottom; the strip's own small font (its pills set their own sizes) drops the strut under the 13px pill, and fitBadges (ui.js) grows a wrapped strip to show its second line */
   .card .ctext { font-size:10px; color:#33261a; line-height:1.28; flex:1 1 auto; min-height:0; overflow:hidden; margin-top:3px; padding-bottom:12px;
@@ -444,7 +444,7 @@
   .overlay .box { background:var(--box); border:1.5px solid var(--title); border-radius:16px; padding:24px; max-width:440px; width:100%; text-align:center; }
   .overlay h2 { margin:4px 0 8px; color:#e7d9ff; }
   .record { text-align:center; color:#a793d6; font-size:12.5px; margin-top:10px; }
-  @media (max-width:560px){ .card{width:102px; height:172px} .hand .card{width:102px; height:172px} .life{font-size:19px} h1.logo{font-size:27px} .hero-sub{display:none} .herobar{padding:6px 9px} .actions{margin:6px 0} }
+  @media (max-width:560px){ .card{width:102px; height:168px} .hand .card{width:102px; height:168px} /* M525: 102 wide at the die's 112:184 is 168 tall — the old 172 stretched every phone card ~2.5% */ .life{font-size:19px} h1.logo{font-size:27px} .hero-sub{display:none} .herobar{padding:6px 9px} .actions{margin:6px 0} }
   /* --- M4.1 FX: nightmare wisps, drain burst, hero portraits, card glyphs --- */
   .portrait { width:48px; height:48px; flex:none; border-radius:50%; overflow:hidden;
     border:2px solid var(--title); background:radial-gradient(circle at 35% 30%, var(--cardA), var(--bgC)); }
@@ -668,6 +668,19 @@
   .herobar.hero-hit .portrait { animation:heroShake .4s ease-in-out; }
   @keyframes heroHit { 0%{ filter:brightness(1.7) } 100%{ filter:brightness(1) } }
   @keyframes heroShake { 0%,100%{ transform:translateX(0) } 25%{ transform:translateX(-3px) } 60%{ transform:translateX(3px) } }
+  /* M525 (Jesse's Dec 4 playtest): the portrait cluster KNOCKS BACK
+     from the blow, Spellslingers-style — shoved away from the
+     attacker (the foe's cluster rides up, yours drops back) while
+     the life ring flashes the impact. A grimace needs a
+     hurt-expression portrait per hero; the build carries one
+     portrait per hero, so the face itself waits on that art.
+     body.calm crushes this with everything else, as always. */
+  .herobar.kb .hcluster { animation:heroKnock .5s cubic-bezier(.2,.7,.3,1); }
+  .herobar.foe.kb .hcluster { animation-name:heroKnockFoe; }
+  .herobar.kb .lifering { animation:ringImpact .5s ease-out; }
+  @keyframes heroKnock { 0%{ transform:translateY(0) } 22%{ transform:translateY(11px) scale(.965) } 55%{ transform:translateY(-3px) } 100%{ transform:translateY(0) } }
+  @keyframes heroKnockFoe { 0%{ transform:translateY(0) } 22%{ transform:translateY(-11px) scale(.965) } 55%{ transform:translateY(3px) } 100%{ transform:translateY(0) } }
+  @keyframes ringImpact { 0%{ box-shadow:0 0 0 0 rgba(255,64,80,.85), 0 0 18px rgba(255,40,60,.55) } 100%{ box-shadow:0 0 0 9px rgba(255,64,80,0), 0 0 0 rgba(255,40,60,0) } }
   .trap-reveal { position:fixed; left:50%; top:42%; z-index:80; pointer-events:none; text-align:center; animation:revealIn 1.3s ease-out forwards; }
   .trap-reveal .card { transform:scale(1.35); box-shadow:0 18px 44px rgba(0,0,0,.75); margin:0 auto; }
   .trap-reveal .tr-label { font-size:13px; font-weight:900; letter-spacing:.22em; color:#ffc4cd; text-shadow:0 2px 6px rgba(0,0,0,.9); margin-bottom:18px; }
@@ -773,7 +786,7 @@
   /* --- M32 batch --- */
   .play-reveal { position:fixed; left:50%; top:15%; transform:translateX(-50%); z-index:66; pointer-events:none; text-align:center; animation:playRev 1.22s ease forwards; }
   .play-reveal .pr-label { font-size:11px; font-weight:800; letter-spacing:.22em; color:#ffb3b3; text-shadow:0 1px 6px rgba(0,0,0,.85); margin-bottom:5px; }
-  .play-reveal .card { width:128px; height:208px; margin:0 auto; box-shadow:0 18px 44px rgba(0,0,0,.7); }
+  .play-reveal .card { width:128px; height:210px; /* M525: 128 at 112:184 is 210 — the old 208 sat ~1% off the die */ margin:0 auto; box-shadow:0 18px 44px rgba(0,0,0,.7); }
   @keyframes playRev { 0%{ opacity:0; transform:translateX(-50%) translateY(-12px) scale(.92) } 12%{ opacity:1; transform:translateX(-50%) translateY(0) scale(1) } 80%{ opacity:1 } 100%{ opacity:0; transform:translateX(-50%) translateY(-6px) } }
   .hcluster.lowlife .portrait { animation:lowPulse 1.15s ease-in-out infinite; }
   @keyframes lowPulse { 0%,100%{ box-shadow:0 0 0 2px rgba(255,70,70,.35) } 50%{ box-shadow:0 0 0 4px rgba(255,70,70,.9), 0 0 16px rgba(255,40,40,.55) } }
@@ -1720,7 +1733,7 @@
   /* ===== M86: sixth compare-and-polish batch ===== */
   .card.hurtish { box-shadow: 0 0 0 2px rgba(255,70,80,.55), inset 0 0 18px rgba(200,20,40,.45) !important; }
   .draftpick { display:flex; flex-direction:column; align-items:center; flex:1 1 0; min-width:0; max-width:210px; }
-  @media (max-height:500px) { .draftrow .card { height:214px; } .draftrow .card .cart { height:72px; } } /* M125: landscape phones — the pick still fits whole */
+  @media (max-height:500px) { .draftpick { max-width:150px; } } /* M525: the fixed 214px pick height is retired — it squashed the die's ratio the other way; a narrower column + fitDraftPicks' height cap keep the proportional pick whole */ /* M125: landscape phones — the pick still fits whole */
   .draftcap { margin-top:5px; font-size:11.5px; color:#ffd9a0; letter-spacing:.4px; }
   .facedown.justarmed { animation: trapArmIn .8s ease both; }
   @keyframes trapArmIn { 0% { transform: translateY(-14px) scale(.85); filter:brightness(2); } 100% { transform: none; filter:none; } }
@@ -2214,7 +2227,7 @@
     .profside { display:block; flex:0 0 172px; text-align:center; }
     .profmain { display:block; flex:1; min-width:0; text-align:left; }
     .profbox .sigminis { justify-content:flex-start; margin:2px 0 8px; }
-    .profbox .sigminis .card { width:62px; height:92px; font-size:8px; }
+    .profbox .sigminis .card { width:56px; height:92px; font-size:8px; } /* M525: 92 tall at the die's 112:184 is 56 wide — the old 62 squashed the profile minis ~10% */
     .profbox .sigminis .card .cart { height:28px; }
     .profbox .profile-blurb { font-size:12.5px; line-height:1.4; margin:5px 0; }
     .profbox .profile-rows { font-size:12.5px; line-height:1.4; }
@@ -8713,6 +8726,7 @@ function spawnHeroFloat(idx, text, cls, amt) {
     document.body.appendChild(node);
     var bar = document.querySelector ? document.querySelector('#herobar-' + idx) : null;
     if (bar && bar.classList) { bar.classList.add('hero-hit'); setTimeout(function () { bar.classList.remove('hero-hit'); }, 480); }
+    if (cls === 'bad' && bar && bar.classList) { bar.classList.add('kb'); setTimeout(function () { bar.classList.remove('kb'); }, 540); } // M525: the portrait cluster knocks back from the blow (CSS above)
     if (cls === 'bad' && document.querySelector) { var fig = document.querySelector('.bfig.' + (idx === humanIdx ? 'me' : 'foe') + ' img'); if (fig && fig.classList) { fig.classList.add('hurt'); setTimeout(function () { fig.classList.remove('hurt'); }, 620); } try { hero3dHit(idx); } catch (e) {} try { heroRemark(idx); } catch (e) {} } // M124: the figure flinches too // M500: and its 3D corner viewport jolts with a red rim flash // M505: and the hero answers the blow out loud (hit-reaction remark; gates + cooldowns live in heroRemark)
     setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 1100);
     if (idx === humanIdx && cls === 'bad') {
@@ -10884,6 +10898,7 @@ function renderBody() {
   fanfareWatch();
   playRevealWatch();
   draftWatch();
+  fitDraftPicks(); // M525: uniform-scale the draft picks onto the fresh DOM
   var log = document.getElementById('log');
   if (log) { if (logKeep && logKeep.gap > 4) log.scrollTop = Math.min(logKeep.top, Math.max(0, log.scrollHeight - log.clientHeight)); else log.scrollTop = log.scrollHeight; } // M224: a reader scrolled up KEEPS their place across re-renders (entries only append below); a reader at the bottom stays pinned to the newest entry
 }
@@ -11122,6 +11137,13 @@ function cineSync(clip) { return CINE_VOICE[clip] || CINE_VOICE['umbra-win']; }
 function cineHeroId() { return (G && G.players && G.players[humanIdx]) ? G.players[humanIdx].heroId : 'weaver'; }
 function cineCalmMs(clip) { var s = cineSync(clip); return Math.max(4000, 300 + s.end + 150); } // M237: Calm holds 4s — except where a take's speech would be cut (Veyla's ends 3.9s past its trim: 300 + 3900 + 150 = 4350). Sync integrity outranks the round number (the M235 precedent); Umbra's rows land exactly on 4000
 function cineHexA(hex, a) { var n = parseInt(String(hex).slice(1), 16); return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+/* M525 (Jesse's Dec 4 playtest): the wrap-up cinematic dismissed too
+   fast to marvel at — the whole scene stretches by CINE_LINGER (the
+   camera orbit, the drone swell and the held final frame all read
+   st.ms), while the line still fires at its probed lineAt and TAP TO
+   SKIP still ends the scene at once. Calm keeps its composed still
+   and its own timing, untouched. */
+var CINE_LINGER = 2.2;
 function cineMs() { if (cineState) return cineState.ms; return calm ? 4000 : 6500; } // a running scene carries its own per-clip length on cineState (M237); with no scene running these are the legacy values the M235 harness pins read in a no-scene context
 function cineMood() { return (G && G.winner !== null) ? (G.winner === humanIdx ? 'win' : 'lose') : null; }
 function cineLineAt(mood) { if (calm) return 300; return cineSync(cineClipFor(cineHeroId(), mood)).lineAt; } // M237: per clip now — Umbra's rows read 2900/2700 (M236 measurements; M294 re-measure: the re-cast lose take's speech likewise runs late in its clip — 0.0-2.8 of 3.44s — so the 200ms-earlier lose fire survives the re-cast)
@@ -11155,7 +11177,7 @@ function cineStart() {
   var heroId = G.players[humanIdx].heroId; // M237: the scene belongs to the human's hero, whoever won it
   var clip = cineClipFor(heroId, mood);
   var sync = cineSync(clip);
-  var st = { game: G, mood: mood, heroId: heroId, clip: clip, from: sync.from, ms: calm ? cineCalmMs(clip) : sync.ms, lineAt: calm ? 300 : sync.lineAt, accent: null, timers: [], anims: [], voiceSrc: null, voiceGain: null, droneNodes: [], droneGain: null, voiceDur: 0, voicePlayed: false, el: null, done: false, gl3d: null };
+  var st = { game: G, mood: mood, heroId: heroId, clip: clip, from: sync.from, ms: calm ? cineCalmMs(clip) : Math.round(sync.ms * CINE_LINGER), lineAt: calm ? 300 : sync.lineAt, accent: null, timers: [], anims: [], voiceSrc: null, voiceGain: null, droneNodes: [], droneGain: null, voiceDur: 0, voicePlayed: false, el: null, done: false, gl3d: null };
   // M237: every hero but Umbra grades toward their own palette
   // (HERO_ACCENT's gradient pair); Umbra's grade is the shipped one.
   if (heroId !== 'weaver' && typeof HERO_ACCENT !== 'undefined' && HERO_ACCENT[heroId]) {
@@ -11343,6 +11365,13 @@ function cineVoicePlay(st) {
    cinematic treatment, not a voice law. Everything is try/caught; a
    remark can never break the float it rides on. */
 var REMARKS = { weaver: 'umbra-hit', controller: 'controller-hit', graven: 'graven-hit', veilwarden: 'veilwarden-hit', keeper: 'keeper-hit', unchained: 'unchained-hit', palelord: 'palelord-hit', sibilance: 'sibilance-hit', bruiser: 'bruiser-hit', torchbearer: 'torchbearer-hit', banneret: 'banneret-hit', unbridled: 'unbridled-hit', hammer: 'hammer-hit', tidemother: 'tidemother-hit', skydancer: 'skydancer-hit', stormconduit: 'stormconduit-hit', hallchampion: 'hallchampion-hit', wildhuntress: 'wildhuntress-hit' };
+/* M525: per-hero hurt pools. Today each pool holds the hero's single
+   recorded hit line (the REMARKS clip); the pool shape is the point —
+   when further takes are recorded they drop in here and heroRemark's
+   rotation picks them up with no further code change. */
+var HURT_POOLS = {};
+Object.keys(REMARKS).forEach(function (hid) { HURT_POOLS[hid] = [REMARKS[hid]]; });
+var hurtLastClip = {};
 var remarkAt = {}, remarkLastAt = 0, remarkBufs = {};
 function heroRemark(idx) {
   try {
@@ -11350,10 +11379,28 @@ function heroRemark(idx) {
     if (typeof G === 'undefined' || !G || G.winner !== null) return;
     if (cineState) return;
     var p = G.players && G.players[idx]; if (!p) return;
-    var clip = REMARKS[p.heroId]; if (!clip || !VOICE[clip]) return;
+    var pool = HURT_POOLS[p.heroId]; if (!pool || !pool.length) return;
     var now = Date.now();
     if (remarkAt[idx] && now - remarkAt[idx] < 6000) return;
     if (remarkLastAt && now - remarkLastAt < 2000) return;
+    /* M525 (Jesse's Dec 4 playtest): the same line on every hit wore
+       out its welcome — a hurt reaction is now a ROLL, not a reflex.
+       ~40% of hits the hero says nothing at all; the blow lands in
+       silence. The rest of the time a line speaks from the hero's
+       hurt pool, never the same clip twice in a row. Silence is
+       rolled BEFORE the cooldowns stamp, so a quiet hit does not
+       mute the next one. The build carries no wordless grunt takes
+       (VOICE holds one spoken hit line per hero and nothing else),
+       so the grunt share folds into silence until such takes are
+       recorded; a spoken line also gets a whisper of playback-rate
+       jitter (+/-5%) so a repeat does not land as the identical
+       take every time. Umbra's 'Pain is a dream' stays in his pool
+       — it is his pool's only clip today — just not on every hit. */
+    if (Math.random() < 0.40) return;
+    var clip = pool[0];
+    if (pool.length > 1) { var tries = 0; do { clip = pool[Math.floor(Math.random() * pool.length)]; } while (clip === hurtLastClip[p.heroId] && ++tries < 6); }
+    if (!clip || !VOICE[clip]) return;
+    hurtLastClip[p.heroId] = clip;
     remarkAt[idx] = now; remarkLastAt = now;
     soundInit();
     if (!AC || !masterGain) return;
@@ -11361,6 +11408,7 @@ function heroRemark(idx) {
       if (!buf) return;
       try {
         var src = AC.createBufferSource(); src.buffer = buf;
+        try { src.playbackRate.value = 0.95 + Math.random() * 0.10; } catch (e) {} // M525: take jitter, see the roll above
         var g = AC.createGain(); g.gain.value = 0.9;
         src.connect(g); g.connect(masterGain);
         src.start();
@@ -16634,6 +16682,29 @@ function pickDraft(uid) {
    >=200 ms now picked instantly, so the game's universal hold-to-read
    gesture spent an irreversible pick. The commit still never rides a DOM
    click, so the M269 capture-phase swallow cannot return. */
+/* M525: fit the draft picks by UNIFORM SCALE. Each pick renders at
+   the die's natural size; this pass (hooked into render beside
+   draftWatch) scales it to the column and caps it by the viewport
+   height, then pulls the caption to the scaled card's foot with a
+   margin — layout size never lies about the visual size. If this
+   pass ever fails to run, the picks simply stand at natural size. */
+function fitDraftPicks() {
+  try {
+    if (!document.querySelectorAll) return;
+    var picks = document.querySelectorAll('.draftrow .draftpick');
+    if (!picks.length) return;
+    var vh = window.innerHeight || 800;
+    picks.forEach(function (pick) {
+      var card = pick.querySelector('.card');
+      if (!card || !card.offsetWidth) return;
+      var natW = card.offsetWidth, natH = card.offsetHeight;
+      var s = Math.min(pick.clientWidth / natW, (vh - 205) / natH, 1.7);
+      if (!(s > 0)) s = 1;
+      card.style.transform = 'scale(' + s.toFixed(3) + ')';
+      card.style.marginBottom = Math.round(natH * (s - 1)) + 'px';
+    });
+  } catch (e) {}
+}
 var draftHoldTimer = null, draftHeld = false;
 function draftPressStart(uid) { draftPressEnd(); draftHeld = false; draftHoldTimer = setTimeout(function () { draftHeld = true; openInspect(null, uid); }, 320); }
 function draftPressEnd() { if (draftHoldTimer) { clearTimeout(draftHoldTimer); draftHoldTimer = null; } }

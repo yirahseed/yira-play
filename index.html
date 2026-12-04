@@ -2894,6 +2894,79 @@ button.prof-cell { cursor:pointer; width:100%; }
   .hubplaque .pwho { flex:1 1 148px; }
   .hubplaque .pstats { flex:none; margin-left:auto; }
 }
+
+  /* ===== M526 (Battlefield it.4 integration): the artifact RELIQUARY =====
+     Each hero's artifacts leave the creature row AND the old right-edge
+     dock for a dedicated zone inside the hero bar, beside the portrait
+     cluster: two gilt octagonal sockets (always drawn; an unused socket
+     is the same octagon carved into stone, engraved with the artifact
+     mark). An equipped artifact is a gilt octagon in its school metal
+     wearing its real painting; its charge count is a plain numeral on a
+     disc at its corner — no pips. The enemy's reliquary mirrors the
+     geometry a step quieter: a dulling filter and a stone charge disc
+     (both sides draw at full size — see the watch-item note below),
+     emptier sockets. Because the zone lives in the
+     hero bar's own box, it is off the board by construction and cannot
+     overlap a creature slot in either orientation (probe-verified). */
+  .rel { display:flex; align-items:center; gap:6px; flex:none; padding:2px 3px; }
+  /* The stage hero bars are pointer-events:none by build law (only
+     [onclick] descendants and buttons re-enable) — an untargeted foe
+     token carries no onclick, so the reliquary re-enables its own
+     tokens explicitly, or the foe's surface would not hit-test at all. */
+  .shell.stage .rel .sock.tok { pointer-events:auto; }
+  .rel .sock { position:relative; display:block; flex:none; width:50px; height:50px; }
+  .rel .sock .o { position:absolute; display:block; clip-path:polygon(29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%); }
+  .rel .sock.empty { pointer-events:none; }
+  .rel .sock.empty .o0 { inset:0; background:linear-gradient(180deg, rgba(217,168,60,.38), rgba(138,90,18,.22)); }
+  .rel .sock.empty .o1 { inset:5%; background:linear-gradient(180deg, #16131c, #2a2533 70%, #3a3446); }
+  .rel .sock.empty .o2 { inset:14%; background:radial-gradient(circle at 50% 38%, #0e0c13, #1d1925 72%); }
+  .rel .sock.empty .emb { position:absolute; left:50%; top:50%; width:40%; height:40%; transform:translate(-50%,-50%); color:rgba(201,192,216,.32); }
+  .rel .tok { cursor:pointer; }
+  .rel .tok::before { content:""; position:absolute; inset:-5px; } /* hit area >= 44px: 50 drawn + 10 expansion */
+  .rel .tok .o0 { inset:0; background:linear-gradient(160deg, #fff6d2, #ecc25c 30%, #a8761e 62%, #e6bf63 82%, #6e4810); }
+  .rel .tok .o1 { inset:5.5%; background:linear-gradient(152deg, var(--a), var(--b)); box-shadow:inset 0 0 0 1px rgba(0,0,0,.35); }
+  .rel .tok-face { position:absolute; inset:20%; clip-path:polygon(29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%); overflow:hidden; background:radial-gradient(circle at 50% 38%, #241a3d, #100b1e 75%); display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .rel .tok-face img { width:100%; height:100%; object-fit:cover; display:block; }
+  .rel .tok.used { opacity:.45; filter:grayscale(.75); }
+  .rel .tok.ready .o0 { animation:relGlow 1.7s ease-in-out infinite; }
+  @keyframes relGlow { 0%,100% { filter:brightness(1); } 50% { filter:brightness(1.28); } }
+  .rel .tok:active { transform:scale(.96); }
+  .rel .chg { position:absolute; right:-12%; bottom:-12%; width:50%; height:50%; min-width:21px; min-height:21px; border-radius:50%; display:flex; align-items:center; justify-content:center; z-index:2; background:radial-gradient(circle at 40% 32%, #fff6d8, #f2c26b 30%, #d8a83c 62%, #8a6414); box-shadow:0 0 0 1.5px #14111a, 0 0 0 2.5px rgba(255,231,163,.5), 0 2px 5px rgba(0,0,0,.7); }
+  .rel .chg b { font-size:12px; font-weight:800; line-height:1; color:#2a1a05; font-variant-numeric:tabular-nums; text-shadow:0 1px 0 rgba(255,240,190,.6); }
+  .rel .amedal-eye { position:absolute; top:-7px; right:-7px; font-size:10px; background:rgba(20,14,34,.92); border:1px solid rgba(200,170,255,.55); border-radius:50%; width:18px; height:18px; line-height:17px; text-align:center; z-index:3; cursor:pointer; }
+  /* the enemy's reliquary: same geometry, a step quieter — by light, not
+     by size. (Referee watch item, resolved at integration: the mock's .9
+     foe scale shrank the token AND its hit expansion, leaving ~0.1px of
+     margin over the 44px floor. The build draws both sides at full size;
+     the foe reads quieter through the dulling filter and the stone
+     charge disc, and its hit inset is doubled for margin.) */
+  .rel.foe .tok::before { inset:-10px; }
+  .rel.foe .tok .o0, .rel.foe .tok .o1, .rel.foe .tok-face { filter:saturate(.6) brightness(.8); }
+  .rel.foe .chg { background:linear-gradient(180deg, #8d84a8, #5b5470 45%, #37324a); box-shadow:0 0 0 1.5px #0b0910, 0 0 0 2.5px rgba(201,192,216,.45), 0 2px 5px rgba(0,0,0,.7); }
+  .rel.foe .chg b { color:#f0e6d2; text-shadow:0 1px 2px rgba(0,0,0,.9); }
+  .rel.foe .sock.empty { opacity:.75; }
+  @media (max-width:560px) {
+    .rel { gap:4px; padding:2px 1px; }
+    .rel .sock { width:44px; height:44px; }
+    .rel .tok-face { font-size:17px; }
+  }
+  /* Short landscape: the hero bars float as corner clusters OVER the
+     field, so a row reliquary widens the cluster into the board's first
+     emblem (measured: an empty socket over emblem #1 by 16px at 844x390,
+     a full token at 667x375). The mock's own landscape answer was the
+     PILLAR — stack the sockets in a column (foe reversed, so socket I
+     sits nearest the centre line on both sides). Cluster width drops to
+     one socket and clears the board with room to spare. */
+  @media (orientation: landscape) and (max-height: 540px) {
+    .rel { flex-direction:column; }
+    .rel.foe { flex-direction:column-reverse; }
+    /* At 667px wide the board starts further left (x~129, measured) and
+       even the pillar's 50px crosses it by ~11px from inside the bar —
+       so my pillar takes the cluster's OUTER side (order -1), hugging
+       the screen edge, clear of the board by ~70px. The foe pillar
+       already clears from inside and is untouched. */
+    .herobar.me .rel { order:-1; }
+  }
 </style>
 </head>
 <body>
@@ -9937,7 +10010,7 @@ function heroBarHtml(p, isMe) {
   return '<div class="herobar' + (isMe ? ' me' : ' foe') + foePopCls + (G && G.active === p.idx && G.winner === null ? ' active-turn' : '') + '" id="herobar-' + p.idx + '"' + click + '>' +
     '<div class="hcluster clickable' + (mode === 'aiTurn' && !isMe ? ' thinking' : '') + (((isMe && p.life <= 8) || (!isMe && p.life <= 6)) && G.winner === null ? ' lowlife' : '') + '" onclick="showHero(' + p.idx + ')" title="Hero profile"><div class="lifering" style="' + ringStyle + '"><div class="portrait">' + heroPortrait(p.heroId) +
     '<span class="life' + (p.life > p.hero.life ? ' good' : '') + lifeBand + '">' + p.life + '</span>' + (function () { var dl = noteLife(p); return dl ? '<span class="lifedelta ' + (dl > 0 ? 'up' : 'down') + '">' + (dl > 0 ? '▲' : '▼') + Math.abs(dl) + '</span>' : ''; })() + '</div></div>' +
-    '<div class="hname" style="font-size:' + Math.max(8, Math.min(11, Math.floor(920 / Math.max(10, p.hero.name.length + 2)) / 10)) + 'px;white-space:nowrap">' + (SIGILS[p.heroId] || '') + ' ' + esc(p.hero.name) + (!isMe && typeof mode !== 'undefined' && mode === 'aiTurn' ? ' <span class="thinkdots"><i>.</i><i>.</i><i>.</i></span>' : '') + ghost + '</div></div>' + speechHtml(p) +
+    '<div class="hname" style="font-size:' + Math.max(8, Math.min(11, Math.floor(920 / Math.max(10, p.hero.name.length + 2)) / 10)) + 'px;white-space:nowrap">' + (SIGILS[p.heroId] || '') + ' ' + esc(p.hero.name) + (!isMe && typeof mode !== 'undefined' && mode === 'aiTurn' ? ' <span class="thinkdots"><i>.</i><i>.</i><i>.</i></span>' : '') + ghost + '</div></div>' + reliquaryHtml(p, isMe) + speechHtml(p) +
     '<div class="gems-wrap"><div class="gems-col' + (popNow ? ' mana-pop' : '') + '" title="Mana — lit gems are ready, pink gems are held for armed traps">' + held + gpips + '<b>' + avail + '/' + p.maxMana + '</b>' + '</div>' +
     (isMe ? stanceMiniHtml(p) : '') + '</div>' +
     pileChip + graveChip + '<div class="spacer"></div>' + gems +
@@ -10094,6 +10167,32 @@ function artifactMedalHtml(p, isMe) {
     var eye = '<span class="amedal-eye" role="button" aria-label="Read this artifact" onclick="event.stopPropagation();openInspect(null,' + a.uid + ')" title="Read this artifact">👁</span>';
     return '<div class="amedal' + (a.usedThisTurn ? ' used' : '') + (isMe && !a.usedThisTurn && a.charges > 0 ? ' ready' : '') + (!isMe && foeArtifactTargetable() ? ' targetable clickable' : '') + (isMe && ownArtifactTargetable() ? ' targetable clickable' : '') + '"' + click + ' title="' + esc(d.name) + ' · ' + a.charges + ' charge' + (a.charges === 1 ? '' : 's') + (isMe ? ' · tap to activate' : '') + '"><div class="amedal-face">' + face + '</div><div class="amedal-pips">' + pips + '</div>' + eye + '</div>';
   }).join('');
+}
+
+/* M526: the RELIQUARY — Battlefield iteration 4 integrated. Each hero's
+   equipped artifacts render here, inside the hero bar beside the portrait
+   cluster, as gilt octagonal tokens in their school metal wearing their
+   real painting, the charge count a plain numeral on a disc (the medal
+   pips are retired on the battlefield; the full card keeps its own).
+   Exactly the build's medal wiring survives: tap activates via medAct,
+   targeting modes route through targetOwnArtifact / targetArtifact, and
+   the eye still opens the inspect sheet. Two sockets always draw — an
+   unused socket is the same octagon carved into stone — and a third
+   distinct artifact (the engine merges only same-card plays, and caps
+   nothing) simply takes a third socket rather than vanishing. */
+function reliquaryHtml(p, isMe) {
+  if (!p.artifacts) return '';
+  var out = '<div class="rel ' + (isMe ? 'me' : 'foe') + '" aria-label="' + (isMe ? 'Your' : "Opponent's") + ' artifacts">';
+  p.artifacts.forEach(function (a) {
+    var d = D(a);
+    var sc = SCHOOL_COLORS[d.cardSchool || 'none'] || ['#b8b0c8', '#2c2838'];
+    var face = (typeof CARD_ART !== 'undefined' && CARD_ART[a.cardId]) ? '<img src="' + CARD_ART[a.cardId] + '" alt="">' : '<span>' + (d.icon || '\uD83C\uDFFA') + '</span>';
+    var click = isMe ? (ownArtifactTargetable() ? ' onclick="event.stopPropagation();targetOwnArtifact(' + a.uid + ')"' : ' onclick="event.stopPropagation();medAct(' + a.uid + ')"') : (foeArtifactTargetable() ? ' onclick="event.stopPropagation();targetArtifact(' + a.uid + ')"' : '');
+    var eye = '<span class="amedal-eye" role="button" aria-label="Read this artifact" onclick="event.stopPropagation();openInspect(null,' + a.uid + ')" title="Read this artifact">\uD83D\uDC41</span>';
+    out += '<div class="sock tok' + (a.usedThisTurn ? ' used' : '') + (isMe && !a.usedThisTurn && a.charges > 0 ? ' ready' : '') + (!isMe && foeArtifactTargetable() ? ' targetable clickable' : '') + (isMe && ownArtifactTargetable() ? ' targetable clickable' : '') + '"' + click + ' style="--a:' + sc[0] + ';--b:' + sc[1] + '" title="' + esc(d.name) + ' \u00B7 ' + a.charges + ' charge' + (a.charges === 1 ? '' : 's') + (isMe ? ' \u00B7 tap to activate' : '') + '"><i class="o o0"></i><i class="o o1"></i><span class="tok-face">' + face + '</span><span class="chg"><b>' + a.charges + '</b></span>' + eye + '</div>';
+  });
+  for (var k = p.artifacts.length; k < 2; k++) out += '<div class="sock empty" role="img" aria-label="' + (isMe ? 'Your' : "Opponent's") + ' empty artifact socket"><i class="o o0"></i><i class="o o1"></i><i class="o o2"></i>' + '<svg class="emb" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.2" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 1.5v3.3M12 19.2v3.3M1.5 12h3.3M19.2 12h3.3M4.6 4.6l2.3 2.3M17.1 17.1l2.3 2.3M4.6 19.4l2.3-2.3M17.1 6.9l2.3-2.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>' + '</div>';
+  return out + '</div>';
 }
 
 function openInspect(ev, uid) { try { sfx('click'); } catch (e) {}
@@ -10701,12 +10800,12 @@ function renderBody() {
      the field; there are no separate sections anymore. */
   var shellStyle = (typeof PORTRAITS !== 'undefined' && PORTRAITS.arena) ? ' style="background-image:radial-gradient(ellipse 92% 55% at 50% 24%, ' + foeTint + ', rgba(0,0,0,0) 70%), linear-gradient(rgba(15,9,27,.20), rgba(15,9,27,.38)), url(' + PORTRAITS.arena + ')"' : '';
   if (G.turnNumber !== lastSeriesTurn) { lastSeriesTurn = G.turnNumber; lifeSeries.push([me.life, foe.life, me.ownTurns, foe.ownTurns]); } // M316: snapshots also carry each seat's ownTurns so the end-sheet turning point can speak in the winner's own turns (the Turns tile's unit)
-  var html = '<div class="shell stage' + (me.life <= 5 && G.winner === null ? ' peril' : '') + (handOpen ? ' handopen' : '') + ((me.artifacts.length || foe.artifacts.length) ? ' hasdock' : '') + (G.winner !== null ? (G.winner === humanIdx ? ' won' : ' lost') : '') + '"' + shellStyle + '><div class="scrollzone">' + (sweepPending ? '<div class="turnsweep' + (G.active === aiIdx ? ' foe' : '') + '"></div>' : '');
+  var html = '<div class="shell stage' + (me.life <= 5 && G.winner === null ? ' peril' : '') + (handOpen ? ' handopen' : '') + '' /* M526: 'hasdock' retired with the dock it compensated for */ + (G.winner !== null ? (G.winner === humanIdx ? ' won' : ' lost') : '') + '"' + shellStyle + '><div class="scrollzone">' + (sweepPending ? '<div class="turnsweep' + (G.active === aiIdx ? ' foe' : '') + '"></div>' : '');
   html += '<button class="pause-btn" aria-label="Pause menu" onclick="showSheet()" title="Pause — log, concede, menu">☰</button>';
   sweepPending = false;
   html += heroBarHtml(foe, false);
   html += '<div class="field">' + heroFigure(foe.heroId, 'foe') + heroFigure(me.heroId, 'me') + '<div class="motes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
-  html += artDockHtml(foe, false) + artDockHtml(me, true);
+  /* M526: the right-edge artifact dock is retired — artifacts render in the reliquary beside each hero plate (heroBarHtml). artDockHtml/artifactMedalHtml stay in the file as history. */
   if (foe.hand.length) html += '<div class="foehand' + (mode === 'aiTurn' ? ' thinking' : '') + '" title="' + esc(foe.hero.name) + ' holds ' + foe.hand.length + ' cards">' + foe.hand.map(function () { return '<i></i>'; }).join('') + '</div>';
   html += boardHtml(foe, false);
   html += '<div class="field-sp"></div>';

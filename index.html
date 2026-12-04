@@ -2660,7 +2660,7 @@
 .card.polished, .bigcard.polished { outline:1px solid rgba(255,250,240,.65); outline-offset:-1px; }
 
 /* ===== M520b — fidelity corrections from the FP1 render pass ===== */
-.card .cname { padding-left:20px; }
+.card .cname { padding-left:13px; } /* NAMEFIT (2026-12-04): the 20px left seat double-counted the plate's margin-left seat past the cost gem — M533's draft finding, generalised. Measured on the standard face: the gem's box ends 9px before the plate begins and the first glyph clears it by 4px at 13px; the returned 7px is glyph budget the fit measures against. The draft/sheetcard rule (same 13px) already wins by specificity there. */
 .card .ctyperow { position:relative; height:auto; min-height:17px; flex:none; }
 .card .orb.pow::before { inset:1.5px; background:transparent; border:2.5px solid #c9a24d; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,.5); }
 .crownmark { width:46px; height:30px; top:-16px; margin-left:-23px; }
@@ -10789,8 +10789,9 @@ var endArmed = false, endArmFresh = false;
 /* M64 (Jesse): titles and descriptions are MEASURED after every render and
    shrunk until fully visible — the full card title and the full description,
    in the mulligan grid, the inspect view, everywhere. No truncation, ever. */
-function fitTextEl(el, minPx) {
+function fitTextEl(el, minPx) { /* NAMEFIT (2026-12-04): a card-name element (class cname) is fitted on the probe path against the nameplate's real budget (clientWidth - left seat - 2; glyphs may paint across the right seat) and the test is width-only. Every other element keeps the legacy test byte-for-byte. */
   if (!el || el.scrollWidth === undefined || !el.clientWidth) return;
+  var nameFit = !!(el.classList && el.classList.contains('cname')); // NAMEFIT: name-ness is a property of the element, so every call site keeps its base form
   var fs = parseFloat(el.style.fontSize) || parseFloat(getComputedStyle(el).fontSize) || 12;
   var guard = 0;
   /* M98 (Jesse's iPhone): measure the TRUE text width with a probe span
@@ -10813,11 +10814,11 @@ function fitTextEl(el, minPx) {
       probe.style.fontStyle = cs.fontStyle; probe.style.fontWeight = cs.fontWeight;
       probe.style.fontFamily = cs.fontFamily; probe.style.letterSpacing = cs.letterSpacing;
       probe.textContent = el.firstChild.nodeValue;
-      avail = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 5;
+      avail = nameFit ? el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - 2 : el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 5; // NAMEFIT: a name's budget starts after the left seat and runs to 2px shy of the plate's edge
     }
   } catch (e) { probe = null; }
   function over() {
-    if (probe) { probe.style.fontSize = fs + 'px'; return probe.getBoundingClientRect().width > avail || el.scrollHeight > el.clientHeight + 1; }
+    if (probe) { probe.style.fontSize = fs + 'px'; return probe.getBoundingClientRect().width > avail || (!nameFit && el.scrollHeight > el.clientHeight + 1); } // NAMEFIT: a name is one nowrap line — its height is the plate's fixed line box, never an overflow signal
     return el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
   }
   while (guard++ < 44 && fs > minPx && over()) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
@@ -10883,13 +10884,20 @@ function nameStillOver(el) {
       probe.style.fontFamily = cs.fontFamily; probe.style.letterSpacing = cs.letterSpacing;
       probe.style.fontSize = (parseFloat(el.style.fontSize) || parseFloat(cs.fontSize) || 12) + 'px';
       probe.textContent = el.firstChild.nodeValue;
-      var avail = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 5;
-      return probe.getBoundingClientRect().width > avail || el.scrollHeight > el.clientHeight + 1;
+      var isName = !!(el.classList && el.classList.contains('cname'));
+      var avail = isName ? el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - 2 : el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 5; // NAMEFIT (2026-12-04): for a card name, the plate's real budget, width-only — the legacy line subtracted BOTH seat paddings plus 5 (21px of glyph room on the phone plate) and added a height clause against the plate's fixed 21px, so the test could never pass and every name was fitted as if it overflowed; non-name elements keep the legacy test verbatim
+      return probe.getBoundingClientRect().width > avail || (!isName && el.scrollHeight > el.clientHeight + 1);
     }
     return el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
   } catch (e) { return false; }
 }
 function fitCardName(el, floorPx) {
+  /* NAMEFIT (2026-12-04): probe-path names (every card nameplate) are
+     fitted by nameFitLadder — the M533 draft fit generalised. The
+     legacy staging below still serves the elements that take the
+     fallback test (emblem names: a wrapping two-line box, where the
+     scroll test is the honest signal), byte-identical to before. */
+  try { if (nameFitLadder(el)) return; } catch (e) {}
   try {
     fitTextEl(el, floorPx);
     if (!nameStillOver(el)) return;
@@ -10901,6 +10909,64 @@ function fitCardName(el, floorPx) {
     }
     fitTextEl(el, Math.max(4.5, floorPx - 0.5));
   } catch (e) {}
+}
+/* NAMEFIT: the ladder. Measures with the game's own probe
+   (fitTextEl._p) against the plate's real budget — glyphs start after
+   the left seat and may paint across the right seat to 2px shy of the
+   plate's edge; a signature card's budget instead stops at the
+   design's own seal reservation (its right padding), because the
+   seal is real geometry glyphs may not run under. Largest size from
+   the plate's natural size down to floorPx, tracking tightened
+   before size is surrendered. The last resort keeps shrinking below
+   the floor rather than clip: the M64 law (the full title, never
+   truncated) outranks the floor — per the wave's measurements only
+   long signature names ever reach it (their seal seat is narrower
+   than any honest run at the floor). Returns false when the element
+   is not the probe path's (or has no layout), so the caller falls
+   back to the legacy staging. */
+function nameFitLadder(el) { var floorPx = 6.5; /* NAMEFIT: the staged ladder's floor is the M533 sheet-fit floor, carried here — the floor the caller passes fitCardName (6 for faces, 5.5 for emblems) still governs the legacy fallback staging below, byte-identical */
+  var cs = getComputedStyle(el);
+  if (cs.whiteSpace !== 'nowrap' || el.childNodes.length !== 1 || !el.firstChild || el.firstChild.nodeType !== 3 || !el.clientWidth) return false;
+  var probe = fitTextEl._p;
+  if (!probe) {
+    probe = fitTextEl._p = document.createElement('span');
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;top:-9999px;left:-9999px;';
+    document.body.appendChild(probe);
+  }
+  var sig = !!(el.closest && el.closest('.sigcard'));
+  var avail = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - 2 - (sig ? (parseFloat(cs.paddingRight) || 0) : 0);
+  if (!(avail > 6)) return false;
+  el.style.fontSize = '';
+  var base = parseFloat(getComputedStyle(el).fontSize) || 12;
+  probe.style.fontStyle = cs.fontStyle; probe.style.fontWeight = cs.fontWeight;
+  probe.style.fontFamily = cs.fontFamily;
+  probe.textContent = el.firstChild.nodeValue;
+  var spacings = ['0px', '-0.3px', '-0.6px', '-0.9px', '-1.2px'];
+  var sizes = [];
+  var top = Math.round(base * 2) / 2;
+  for (var v = top; v > floorPx; v -= 0.5) sizes.push(Math.round(v * 10) / 10);
+  sizes.push(top >= floorPx ? floorPx : top);
+  for (var si = 0; si < sizes.length; si++) {
+    for (var pi = 0; pi < spacings.length; pi++) {
+      probe.style.fontSize = sizes[si] + 'px';
+      probe.style.letterSpacing = spacings[pi];
+      if (probe.getBoundingClientRect().width <= avail) {
+        el.style.fontSize = sizes[si] + 'px';
+        el.style.letterSpacing = spacings[pi];
+        return true;
+      }
+    }
+  }
+  var f = sizes[sizes.length - 1];
+  el.style.letterSpacing = '-0.9px';
+  probe.style.letterSpacing = '-0.9px';
+  while (f > 4) {
+    f -= 0.5;
+    probe.style.fontSize = f + 'px';
+    if (probe.getBoundingClientRect().width <= avail) break;
+  }
+  el.style.fontSize = f + 'px';
+  return true;
 }
 /* M253: the keyword badge strip clipped by design — a 15px window
    over an 18px line box sliced 3px off every badge's bottom (109
@@ -10926,8 +10992,8 @@ function fitBadges(el) {
 }
 function fitAllText() {
   try {
-    document.querySelectorAll('.card .cname').forEach(function (el) { fitCardName(el, 6); });
-    document.querySelectorAll('.bigcard .cname').forEach(function (el) { fitTextEl(el, 6); });
+    document.querySelectorAll('.card .cname').forEach(function (el) { fitCardName(el, 6); }); // NAMEFIT: routing as pinned (M253) — the ladder inside fitCardName carries the 6.5px working floor; the 6 governs only the legacy fallback staging
+    document.querySelectorAll('.bigcard .cname').forEach(function (el) { fitTextEl(el, 6); }); // NAMEFIT: nested card names are cname elements, so fitTextEl gives them the nameplate's real budget itself; sheet titles (wrapping, fallback path) are untouched
     document.querySelectorAll('.card .ctext').forEach(function (el) { fitCardText(el); });
     document.querySelectorAll('.bigcard .ctext').forEach(function (el) { fitTextEl(el, 10.5); });
     /* M71: board emblem names and hero names join the fit pass — no more
@@ -10936,7 +11002,7 @@ function fitAllText() {
     document.querySelectorAll('.hcluster .hname').forEach(function (el) { fitTextEl(el, 5.5); }); // M532: floor 6 -> 5.5, paired with the widened stage name cluster — "Mother Sibilance" still measured 61px of name in a 56px box at the old floor
     /* M77: draft-offer cards fit deeper — a long signature name or text
        shrinks until it truly fits instead of clipping (Jesse screenshot). */
-    document.querySelectorAll('.draftrow .cname').forEach(function (el) { fitTextEl(el, 7); });
+    document.querySelectorAll('.draftrow .cname').forEach(function (el) { fitTextEl(el, 7); }); // NAMEFIT: nameFit — fitDraftNames still has the final word on the sheets (M533)
     document.querySelectorAll('.draftrow .ctext').forEach(function (el) { fitCardText(el); });
     document.querySelectorAll('.card .cbadges').forEach(function (el) { fitBadges(el); }); // M253: a wrapped badge strip grows to show its second line
     /* M275: badge growth takes its height from the text column (the
@@ -18474,7 +18540,7 @@ try {
     var ct = clone.querySelector('.ctext');
     if (ct) { ct.style.display = 'block'; ct.style.webkitLineClamp = 'none'; ct.style.overflow = 'visible'; ct.style.height = 'auto'; ct.style.paddingBottom = '3px'; }
     var cn = clone.querySelector('.cname');
-    if (cn) fitTextEl(cn, 8.5);
+    if (cn) fitTextEl(cn, 8.5); // NAMEFIT: the magnified clone's name takes the same nameFit test — the legacy test ground it toward 8.5 on the height clause alone
     hoverBox.appendChild(clone);
     var w = card.offsetWidth;
     hoverBox.style.width = w + 'px';

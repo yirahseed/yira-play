@@ -974,7 +974,7 @@
                     background:radial-gradient(circle at 9px 9px, rgba(240,220,170,.5) 1.6px, rgba(0,0,0,.5) 2.5px, transparent 3.2px), radial-gradient(circle at calc(100% - 9px) 9px, rgba(240,220,170,.5) 1.6px, rgba(0,0,0,.5) 2.5px, transparent 3.2px), radial-gradient(circle at 9px calc(100% - 9px), rgba(240,220,170,.5) 1.6px, rgba(0,0,0,.5) 2.5px, transparent 3.2px), radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), rgba(240,220,170,.5) 1.6px, rgba(0,0,0,.5) 2.5px, transparent 3.2px), radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--schA, #7a5fd0) 30%, transparent) 0, transparent 47%), repeating-linear-gradient(0deg, rgba(255,255,255,.030) 0 2px, transparent 2px 9px), radial-gradient(circle at 50% 34%, var(--schB, #4b3566), #120c20 78%);
                     text-shadow:0 -1px 0 rgba(255,240,210,.28), 0 2px 3px rgba(0,0,0,.85), 0 0 16px var(--schA, #7a5fd0); }
   .hand.fan.mini { touch-action:manipulation; }
-  .bigcard .cname { white-space:normal; overflow:visible; text-overflow:clip; }
+  .bigcard > .cname { white-space:normal; overflow:visible; text-overflow:clip; } /* M532: direct child only — as a descendant rule this also matched every card nested inside a sheet (draft picks, the scry card, the debut-choice card) and forced their nameplates to wrap and spill (Jesse's phone draft shot) */
 
   /* --- M46: FRAME SLACK (Jesse's mulligan shot: the orbs straddled the
      card's bottom border). The M43 stack summed to 171px against a
@@ -3168,6 +3168,56 @@ button.prof-cell { cursor:pointer; width:100%; }
 .a2hs-strip-b { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 .a2hs-strip-b .ghost { min-height: 40px; }
 .a2hs-strip .a2hs-how { margin-top: 9px; }
+
+  /* ================= M532: THE PHONEFIXES (2026-12-04) =================
+     Jesse playtested live on his iPhone (393x852) and sent two shots:
+     the draft sheet clipped names + rules text and stacked its orbs over
+     the words; both hero figures stood IN the creature rows; the rested
+     hand fan ran off the right edge under the passive emblem; the foe's
+     name ellipsised and a bare 0/0 floated by her deck chip. Causes and
+     proofs: INTEGRATION-LOG.md in integration-2026-12-04-phonefixes. */
+  /* D-A: draft picks render at the die's natural 112x184 at EVERY width.
+     The <=560px card shrink (102x168) exists for the hand and the boards;
+     inside the draft sheet it squeezed the text box ~18% until rules text
+     spilled past the fit floor. fitDraftPicks' uniform scale (the card
+     proportion law) fits the full die into the sheet column instead. */
+  .draftrow .card { width:112px; height:184px; }
+  /* D-A (orbs): in the draft, the stat orbs leave the text box entirely
+     and socket onto the pick's bottom frame corners — the cost orb's own
+     grammar at the card's top. In flow, the stats row's -11px pull-up is
+     what funds the text box's height, so an exact-fit face's last line
+     ends under the orbs (Grindstone Fiend, 47px of text in a 47px box).
+     Out of flow, the text box gains the row's height and the words end
+     clear above the frame; the orbs hang on the frame below them. */
+  .draftrow .card .cstats { position:absolute; left:5px; right:5px; bottom:-10px; margin-top:0; }
+  /* D-B: portrait figures leave the creature rows. The foe figure stands
+     in the open field band just below her board; mine just above the
+     coach line. Full size kept (142/152) — the band, not the shrink ray.
+     Field-relative: her board's row ends 119px under the field's top;
+     the coach line rides 135px above the field's bottom edge. Lunge
+     travel (30px toward centre, 6px vertical) keeps both clearances. */
+  @media (max-width:560px) {
+    .shell.stage .bfig.foe { top:123px; }
+    .shell.stage .bfig.me { bottom:135px; }
+  }
+  /* D-C: the rested bunch is anchored, not shrink-wrapped. The closed
+     handzone takes the full width again (the M102 left:auto shrink-wrap
+     sized the zone to the fan's MIN-content and let the fan's layout box
+     straddle the screen edge — where the visible cards land then depends
+     on the engine's shrink-wrap arithmetic; on Jesse's iPhone they ran
+     off-screen). The zone itself clicks through; the fan keeps the tap.
+     The fan parks by a fixed negative right margin equal to the mini
+     cards' scale dead-space minus an 8px inset, so the VISIBLE bunch —
+     not the layout box — sits 8px off the right edge in any engine. */
+  .shell.stage .handzone.closed { left:0; width:auto; pointer-events:none; }
+  .shell.stage .handzone.closed .hand.fan { pointer-events:auto; margin-right:-29px; }
+  @media (max-width:560px) {
+    .shell.stage .handzone.closed .hand.fan { margin-right:-24px; }
+  }
+  /* D-D: the stage name cluster widens 68 -> 84px ("Mother Sibilance"
+     measured 61px of name in a 56px box at the old fit floor). */
+  .shell.stage .hcluster { width:84px; }
+  .shell.stage .hcluster .hname { max-width:84px; }
 </style>
 </head>
 <body>
@@ -10161,6 +10211,7 @@ function heroBarHtml(p, isMe) {
   var gpips = '';
   for (var gk = 0; gk < Math.min(p.maxMana, 12); gk++) gpips = '<i class="' + (gk < heldN ? 'held' : (gk < p.maxMana - avail ? 'off' : '')) + '"></i>' + gpips;
   if (isMe && p.maxMana < 12 && G.winner === null) gpips = '<i class="nextpip"></i>' + gpips;
+  if (p.maxMana === 0) gpips = '<i class="off"></i>'; // M532: an empty gauge still draws one dim socket — the bare "0/0" floating pip-less beside the foe's deck chip read as a bug in Jesse's phone shot; the data is lawful (no mana before the first turn), the rendering was not
   var held = (isMe && p.fragileGem) ? '<span class="fragile-gem" title="Fragile gem — +1 mana this turn; it is spent the first turn you use mana">\uD83D\uDC8E</span>' : '';
   /* M317: reserved mana is told ONCE — as the gauge's own held pips
      (the first heldN gems above). The ◆ respip row that also rode
@@ -10799,7 +10850,7 @@ function fitAllText() {
     /* M71: board emblem names and hero names join the fit pass — no more
        ellipsis-clipped names ('Thornwood Ar…', 'Karg the Unbroke'). */
     document.querySelectorAll('.emblem-name').forEach(function (el) { fitCardName(el, 5.5); }); // M253: fitCardName wraps the fit below — tracking, then a deeper floor, for the three names that still clipped at 5.5. M232: the floor drops to 5.5 — at SIX creatures on a board (Guenhwyvar's exception) long names (Frontline Paladin, Knight Militant) still hit the old 7px floor and ellipsised; the M71 no-clipped-names law holds at six-up too
-    document.querySelectorAll('.hcluster .hname').forEach(function (el) { fitTextEl(el, 6); });
+    document.querySelectorAll('.hcluster .hname').forEach(function (el) { fitTextEl(el, 5.5); }); // M532: floor 6 -> 5.5, paired with the widened stage name cluster — "Mother Sibilance" still measured 61px of name in a 56px box at the old floor
     /* M77: draft-offer cards fit deeper — a long signature name or text
        shrinks until it truly fits instead of clipping (Jesse screenshot). */
     document.querySelectorAll('.draftrow .cname').forEach(function (el) { fitTextEl(el, 7); });

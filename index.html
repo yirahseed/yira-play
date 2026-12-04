@@ -2516,6 +2516,143 @@
   .shell.stage .bfig.foe img { height:230px; }
   @media (max-width:560px) { .shell.stage .bfig img { height:152px; } .shell.stage .bfig.foe img { height:142px; } .shell.stage .bfig { opacity:.96; } }
   @media (orientation:landscape) and (max-height:540px) { .shell.stage .bfig img { height:206px; } .shell.stage .bfig.foe img { height:192px; } }
+
+/* ===== M520 FIDELITY PASS — GROUP 1: TEMPLATE 2 AS THE DIE =====
+   Source of truth: 2026-12-03-cardtemplate-iteration-2.html (the die at
+   20em x 28em). The M513 pass laid template-2 TREATMENTS on the old frame;
+   this block rebuilds the frame's reading: metal mass, fused corner gem,
+   enamel plate, window silhouettes, cartouche, socketed orbs, crown and
+   beaded rim. Appended last in <style>: wins ties over every earlier
+   block, M513 included. */
+
+/* -- frame mass: the school metal becomes a struck band, not a hairline -- */
+.card { border-width:5px; border-radius:15px; padding:6px 7px 7px; }
+.bigcard { border-width:7px; border-radius:22px; }
+
+/* -- cost: fused into the frame corner. Three struck layers under one
+   pentagon clip: school-metal skirt, gold ring, deep-violet facet gem
+   (the mock's c1/c2/c3 stack, verbatim in spirit). -- */
+.card .cost, .bigcard .cost { clip-path:polygon(0 0, 100% 0, 100% 52%, 50% 100%, 0 52%); border:none;
+  background:
+    radial-gradient(circle at 42% 36%, #e6d4ff 0%, #8a5cf6 34%, #5b21b6 62%, #2a0a52 100%) center/62% 62% no-repeat,
+    linear-gradient(150deg, #fff6dc, #c89a4e 42%, #6e4c1c 72%, #e2bd72) center/86% 86% no-repeat,
+    var(--metal);
+  box-shadow:0 2px 5px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.35); }
+.card .cost { width:36px; height:36px; top:-5px; left:-5px; font-size:15.5px; line-height:35px; }
+.bigcard .cost { width:46px; height:46px; top:-6px; left:-6px; font-size:19px; line-height:45px; }
+/* discount / taxed keep their meaning, restruck as gems */
+.card .cost.disc, .bigcard .cost.disc { background:
+    radial-gradient(circle at 42% 36%, #d9ffe6 0%, #39a465 40%, #14532d 75%, #0d3a20 100%) center/62% 62% no-repeat,
+    linear-gradient(150deg, #fff6dc, #c89a4e 42%, #6e4c1c 72%, #e2bd72) center/86% 86% no-repeat,
+    var(--metal); color:#eafff1; }
+.card .cost.taxed, .bigcard .cost.taxed { background:
+    radial-gradient(circle at 42% 36%, #ffe3e6 0%, #c04a58 40%, #6d1a26 75%, #4d1620 100%) center/62% 62% no-repeat,
+    linear-gradient(150deg, #fff6dc, #c89a4e 42%, #6e4c1c 72%, #e2bd72) center/86% 86% no-repeat,
+    var(--metal); color:#fff0f2; }
+.card.unaffordable .cost, .bigcard.unaffordable .cost { background:#57516e; }
+
+/* -- nameplate: dark enamel, light serif, gilt keyline; the plate starts
+   beside the corner gem and tucks under it, as the die's title does -- */
+.card .cname { margin:1px 0 3px 15px; padding-left:8px; clip-path:none; border-radius:3px 9px 3px 3px;
+  background:linear-gradient(180deg, #332741, #150f1c 58%, #1e1528); color:#f7e9c6;
+  font-family:Georgia, 'Palatino Linotype', 'Times New Roman', serif; letter-spacing:.02em;
+  box-shadow:inset 0 0 0 1px rgba(231,201,131,.55), inset 0 0 0 2.5px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.10), 0 1px 3px rgba(0,0,0,.55);
+  text-shadow:0 1px 0 #000, 0 0 6px rgba(0,0,0,.6); }
+.bigcard .cname { margin:2px 0 4px 19px; padding-left:10px; clip-path:none; border-radius:4px 12px 4px 4px;
+  background:linear-gradient(180deg, #332741, #150f1c 58%, #1e1528); color:#f7e9c6;
+  font-family:Georgia, 'Palatino Linotype', 'Times New Roman', serif; letter-spacing:.02em;
+  box-shadow:inset 0 0 0 1px rgba(231,201,131,.55), inset 0 0 0 3px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.10), 0 1px 3px rgba(0,0,0,.55);
+  text-shadow:0 1px 0 #000, 0 0 6px rgba(0,0,0,.6); }
+.card .cname.foil, .card.legendary .cname, .bigcard .cname.foil, .bigcard.legendary .cname { color:#ffe08a;
+  box-shadow:inset 0 0 0 1px rgba(255,214,120,.85), inset 0 0 0 2.5px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.12), 0 1px 3px rgba(0,0,0,.55); }
+
+/* -- signet seal: a struck gold coin edge with a garnet heart, pressed
+   into the nameplate's right end (the die's .seal) -- */
+.card .sigloz { top:8px; right:10px; width:19px; height:19px;
+  background:repeating-conic-gradient(#f3d891 0deg 14deg, #8f6a2a 14deg 24deg);
+  box-shadow:0 0 0 1.5px rgba(0,0,0,.55), 0 1px 3px rgba(0,0,0,.6); }
+.card .sigloz::before { content:''; position:absolute; inset:3px; border-radius:50%;
+  background:radial-gradient(circle at 38% 32%, #ff9d8a, #c0272d 45%, #5e0f16 90%);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.5), inset 0 -2px 3px rgba(0,0,0,.5); }
+.bigcard .sigloz { top:14px; right:14px; width:27px; height:27px;
+  background:repeating-conic-gradient(#f3d891 0deg 14deg, #8f6a2a 14deg 24deg);
+  box-shadow:0 0 0 2px rgba(0,0,0,.55), 0 1px 4px rgba(0,0,0,.6); }
+.bigcard .sigloz::before { content:''; position:absolute; inset:4px; border-radius:50%;
+  background:radial-gradient(circle at 38% 32%, #ff9d8a, #c0272d 45%, #5e0f16 90%);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.5), inset 0 -2px 3px rgba(0,0,0,.5); }
+
+/* -- the type tab retires: template 2 reads type from the window's
+   silhouette and the cartouche, never a tab (supersedes the M73 tab) -- */
+.card .typetab, .bigcard .typetab { display:none; }
+
+/* -- art windows: one silhouette per type (the die's .win rules) -- */
+.card .cart, .bigcard .cart { box-shadow:inset 0 0 0 2px rgba(0,0,0,.6), inset 0 0 0 3.5px color-mix(in srgb, var(--schA) 50%, #d9b468), inset 0 0 22px rgba(0,0,0,.5), inset 0 -18px 24px -12px rgba(0,0,0,.55); }
+.card.creature .cart { border-radius:44px 44px 7px 7px / 30px 30px 7px 7px; }
+.bigcard.creature .cart { border-radius:120px 120px 10px 10px / 72px 72px 10px 10px; }
+.card.spell .cart, .bigcard.spell .cart { border-radius:50%; }
+.card.trap .cart, .bigcard.trap .cart { border-radius:0; clip-path:polygon(0 0, 26% 0, 31% 9%, 36% 0, 64% 0, 69% 9%, 74% 0, 100% 0, 100% 60%, 50% 100%, 0 60%); }
+.card.trap .cart:not(.glyphbox)::before, .bigcard.trap .cart:not(.glyphbox)::before { content:none; }
+.card.artifact .cart, .bigcard.artifact .cart { clip-path:polygon(14% 0, 86% 0, 100% 22%, 100% 78%, 86% 100%, 14% 100%, 0 78%, 0 22%); }
+/* trap frames are blackened iron: the school metal, quenched dark */
+.card.trap, .bigcard.trap { --metal:linear-gradient(160deg, color-mix(in srgb, var(--schA) 58%, #050505), color-mix(in srgb, var(--schB) 52%, #050505) 55%, color-mix(in srgb, var(--schA) 58%, #050505))); }
+
+/* -- cartouche: a gold plaque with a dark heart, straddling the seam
+   between window and panel; the type word rides inside it -- */
+.card .ctyperow { align-self:center; width:fit-content; max-width:97%; margin:-9px auto 0; padding:1.5px 10px; z-index:3;
+  background:linear-gradient(180deg, #3b2e24, #17100b) padding-box, linear-gradient(180deg, #f3dca0, #a47a36 52%, #e4c27c) border-box;
+  border:1.5px solid transparent;
+  clip-path:polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%);
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.55)); }
+.card .ctyperow .ctype { color:#efdcae; font-family:Georgia, 'Palatino Linotype', serif; font-weight:600; letter-spacing:.12em; font-size:9px; }
+.bigcard .ctype { width:fit-content; max-width:94%; margin:-11px auto 0; padding:3px 14px; position:relative; z-index:3;
+  background:linear-gradient(180deg, #3b2e24, #17100b) padding-box, linear-gradient(180deg, #f3dca0, #a47a36 52%, #e4c27c) border-box;
+  border:1.5px solid transparent; color:#efdcae; font-family:Georgia, 'Palatino Linotype', serif; letter-spacing:.12em;
+  clip-path:polygon(11px 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 11px 100%, 0 50%);
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.55)); }
+
+/* -- panel: parchment with a gilt keyline and a school-tinted crown glow -- */
+.card .ctext, .bigcard .ctext { font-family:Georgia, 'Palatino Linotype', 'Times New Roman', serif;
+  box-shadow:inset 0 0 0 1px rgba(90,64,28,.5), inset 0 0 0 3px rgba(255,255,255,.28), inset 0 10px 12px -8px color-mix(in srgb, var(--schA) 45%, transparent); }
+
+/* -- orbs: socketed gems seated on the frame's bottom rim. Power rides a
+   rotated gold socket (the die's diamond-set amber setting, in sapphire);
+   health keeps its clawed gold cup from M513. -- */
+.card .cstats { margin-top:-14px; padding:0; }
+.card .orb { position:relative; z-index:0; width:31px; height:31px; font-size:15px;
+  box-shadow:0 0 0 2px #0a070c, 0 0 0 3.5px color-mix(in srgb, var(--schA) 40%, #d9b468), 0 2px 5px rgba(0,0,0,.65), inset 0 2px 3px rgba(255,255,255,.75), inset 0 -3px 5px rgba(0,0,0,.45); }
+.card .orb.pow::before { content:''; position:absolute; inset:-4.5px; border-radius:32%; transform:rotate(45deg); z-index:-1;
+  background:linear-gradient(150deg, #f3d891, #8f6a2a 60%, #e2bd72); box-shadow:0 1px 3px rgba(0,0,0,.6); }
+.bigcard .stats span { width:38px; height:38px; font-size:17px; }
+
+/* -- crown: larger, breaking the top edge of the frame (the die's .crown) -- */
+.crownmark { width:38px; height:25px; top:-13px; margin-left:-19px; }
+.bigcard .crownmark { width:58px; height:37px; top:-18px; margin-left:-29px; }
+/* slots grow their top padding so the crown's bleed is never clipped */
+.collgrid { padding-top:15px; }
+.draftrow { padding-top:15px; }
+
+/* -- legendary: the beaded gold rim stands OUTSIDE the frame (the die's
+   .rim: gold beads over a conic pour, masked to a ring). Small cards
+   only: the bigcard's ::after is its foil sweep and its overflow:hidden
+   would clip an outside ring — the inspect keeps its double gold rim
+   and crown instead (logged divergence). -- */
+.card.legendary { z-index:0; }
+.card.legendary::after { content:''; position:absolute; inset:-8px; border-radius:21px; padding:3px; z-index:-1; pointer-events:none;
+  background:radial-gradient(circle, rgba(255,250,228,.95) 1.2px, rgba(255,250,228,0) 2px) 0 0/9px 9px,
+    conic-gradient(from 210deg, #fff2c2, #d9a640, #7a5212, #f6d77e, #b8861e, #fff6d6, #c8962a, #fff2c2);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite:exclude; }
+
+/* -- Diamond: a platinum hairline edge joins M513's rim-confined foil -- */
+.card.polished, .bigcard.polished { outline:1px solid rgba(255,250,240,.65); outline-offset:-1px; }
+
+/* ===== M520b — fidelity corrections from the FP1 render pass ===== */
+.card .cname { padding-left:20px; }
+.card .ctyperow { position:relative; height:auto; min-height:17px; flex:none; }
+.card .orb.pow::before { inset:1.5px; background:transparent; border:2.5px solid #c9a24d; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,.5); }
+.crownmark { width:46px; height:30px; top:-16px; margin-left:-23px; }
+.bigcard .crownmark { width:84px; height:50px; top:-26px; margin-left:-42px; }
+.card.trap, .bigcard.trap { --metal:linear-gradient(160deg, color-mix(in srgb, var(--schA) 58%, #050505), color-mix(in srgb, var(--schB) 52%, #050505) 55%, color-mix(in srgb, var(--schA) 58%, #050505))) !important; }
 </style>
 </head>
 <body>

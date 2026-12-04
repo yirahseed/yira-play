@@ -2967,6 +2967,164 @@ button.prof-cell { cursor:pointer; width:100%; }
        already clears from inside and is untouched. */
     .herobar.me .rel { order:-1; }
   }
+  /* ---------- M527 (2026-12-04): DECK BUILDER ITERATION 2 — the armoury.
+     The pit (one scroll region) + deck column composition from Claude's
+     iteration 2, bound to the build's own builder state. The M293 list
+     builder's CSS above stays as history; its functions all survive. */
+  .bld2 { display:flex; flex-direction:column; gap:8px; }
+  .bld-top { display:flex; align-items:center; gap:8px; flex:none; min-width:0; }
+  .bld-titles { display:flex; flex-direction:column; gap:1px; min-width:0; flex:1; }
+  .bld-sub { font-size:12px; color:#a793d6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bld-selects { display:flex; gap:6px; flex:none; }
+  .bld-selects label { display:block; font-size:10px; letter-spacing:.12em; color:#a793d6; text-transform:uppercase; }
+  .bld-selects select { max-width:170px; }
+  .bld-doors { display:flex; gap:6px; flex:none; }
+  .bld-main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) clamp(250px,30vw,320px); gap:10px; }
+  .bld-left { display:flex; flex-direction:column; gap:8px; min-height:0; min-width:0; }
+  .bld-strip { display:flex; align-items:center; gap:6px; flex:none; min-width:0; flex-wrap:wrap; }
+  .bld-search { display:flex; align-items:center; flex:1 1 150px; min-width:120px; }
+  .bld-search input { flex:1; min-width:0; box-sizing:border-box; margin:0; padding:8px 10px; border-radius:8px; background:rgba(20,12,38,.8); border:1px solid rgba(177,140,255,.4); color:#efe9ff; font-size:16px; min-height:44px; }
+  .bld-qbtn { display:none; }
+  .bld-sigils { display:flex; gap:4px; flex:none; }
+  .bld-sig { min-width:44px; min-height:44px; border-radius:10px; display:grid; place-items:center; padding:0 5px; font:700 11px system-ui,sans-serif; letter-spacing:.05em; color:#c9c0d8; background:linear-gradient(165deg,#524d5a,#3a3640 45%,#25222b); box-shadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 -2px 0 rgba(0,0,0,.4); }
+  .bld-sig .bld-coin { width:26px; height:26px; font-size:13px; }
+  .bld-sig[aria-pressed="true"] { color:#f3d27a; box-shadow:inset 0 0 0 2px #d9a83c, 0 0 12px rgba(217,168,60,.3); filter:brightness(1.15); }
+  .bld-coin { border-radius:50%; display:grid; place-items:center; flex:none; background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.35), transparent 45%), radial-gradient(circle at 50% 50%, var(--a, #8d84a8), var(--b, #2c2838)); box-shadow:0 0 0 2px rgba(0,0,0,.35); }
+  .bld-sort { display:inline-flex; align-items:center; gap:2px; font:600 11px system-ui,sans-serif; color:#a793d6; }
+  .bld-sort button { min-height:44px; padding:0 9px; border-radius:8px; font:700 11px system-ui,sans-serif; color:#c9c0d8; }
+  .bld-sort button[aria-pressed="true"] { color:#f3d27a; box-shadow:inset 0 0 0 1.5px #d9a83c; }
+  .bld-pit { position:relative; flex:1; min-height:0; display:flex; flex-direction:column; border-radius:14px; background:radial-gradient(ellipse 80% 40% at 50% 100%, rgba(200,87,31,.16), transparent 70%), linear-gradient(#17121f,#0f0c15); box-shadow:inset 0 0 0 3px #3a3640, inset 0 0 0 4px #120f18, inset 0 0 20px rgba(0,0,0,.8); }
+  .bld-pithead { padding:8px 12px 0; font-size:12.5px; color:#a793d6; flex:none; }
+  .bld-grid { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; padding:12px 10px 16px; display:grid; grid-template-columns:repeat(var(--cols, 4), minmax(0,1fr)); gap:12px 10px; align-content:start; scrollbar-width:thin; scrollbar-color:#8a6620 transparent; }
+  .bcell { position:relative; min-width:0; height:calc(184px * var(--bs, 1)); }
+  .bscale { position:absolute; left:50%; top:0; width:112px; height:184px; transform:translateX(-50%) scale(var(--bs, 1)); transform-origin:50% 0; }
+  .bcell .card:hover { transform:none; }
+  .bhit { position:absolute; inset:0; z-index:2; border-radius:10px; }
+  .bld2 .bhit { background:transparent !important; box-shadow:none !important; border:0; padding:0; }
+  .bhit:focus-visible { outline:2px solid #f3d27a; outline-offset:2px; }
+  .bindeck { position:absolute; right:-4px; top:-6px; z-index:4; min-width:28px; height:28px; padding:0 6px; border-radius:14px; display:grid; place-items:center; font:800 13px system-ui,sans-serif; color:#2a1a05; background:linear-gradient(#f3d27a,#d9a83c); box-shadow:0 0 0 2px #0f0c14, 0 0 12px rgba(243,210,122,.6); pointer-events:none; }
+  .bpips { position:absolute; left:0; right:0; bottom:-2px; z-index:4; display:flex; justify-content:center; gap:7px; pointer-events:none; }
+  .bpip { width:9px; height:9px; transform:rotate(45deg); border-radius:2px; box-shadow:inset 0 0 0 1.5px #d9a83c; }
+  .bpip.on { background:#f3d27a; box-shadow:0 0 6px #d9a83c; }
+  .beye2, .brem { position:absolute; bottom:-6px; z-index:5; width:44px; height:44px; display:grid; place-items:center; border-radius:50%; }
+  .beye2 { left:-6px; } .brem { right:-6px; }
+  .beye2 i, .brem i { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; font-style:normal; font-size:14px; color:#e9e2d0; background:rgba(13,11,20,.9); box-shadow:inset 0 0 0 1.5px #8f86a3; }
+  .brem i { color:#f3d27a; box-shadow:inset 0 0 0 1.5px #d9a83c; background:#2a1d0c; font-size:17px; }
+  .bmark { position:absolute; left:50%; top:-7px; transform:translateX(-50%); z-index:4; padding:1px 7px; border-radius:3px; font:700 9px system-ui,sans-serif; letter-spacing:.1em; color:#2a1a05; background:linear-gradient(#f3d27a,#d9a83c); pointer-events:none; }
+  .bcell.in .bscale .card { box-shadow:inset 0 0 0 2px #d9a83c, 0 0 14px rgba(217,168,60,.35); }
+  .bcell.seed .bscale .card { box-shadow:inset 0 0 0 2px #f3d27a, 0 0 20px rgba(243,210,122,.55); }
+  .bld-empty { grid-column:1/-1; text-align:center; color:#a793d6; font-size:14px; padding:26px 10px; }
+  .bld-toast { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); z-index:6; max-width:calc(100% - 24px); padding:9px 16px; border-radius:999px; font:600 12.5px system-ui,sans-serif; color:#e9e2d0; background:rgba(20,15,28,.96); box-shadow:inset 0 0 0 1px rgba(217,168,60,.45), 0 6px 18px rgba(0,0,0,.6); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
+  .bld-deck { min-height:0; min-width:0; display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:14px; background:radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.07), transparent 60%), linear-gradient(165deg,#524d5a,#3a3640 45%,#25222b); box-shadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 -2px 0 rgba(0,0,0,.4), 0 3px 8px rgba(0,0,0,.55); }
+  .bld-dhead { display:flex; align-items:center; gap:10px; min-width:0; }
+  .bld-port { flex:none; width:48px; height:48px; border-radius:50%; overflow:hidden; box-shadow:0 0 0 2px #8a6620, 0 0 14px rgba(200,87,31,.35); background:#231b30; }
+  .bld-port img { width:100%; height:100%; object-fit:cover; }
+  .bld-dname { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .bld-dname input { width:100%; min-width:0; height:44px; box-sizing:border-box; padding:0 8px; border-radius:8px; background:transparent; border:0; outline:none; font:700 15px "Cinzel",Georgia,serif; letter-spacing:.03em; color:#e9e2d0; text-overflow:ellipsis; }
+  .bld-dname input:hover { background:rgba(255,255,255,.04); }
+  .bld-dname input:focus { background:rgba(0,0,0,.35); box-shadow:inset 0 -2px 0 #d9a83c, inset 0 0 0 1px rgba(217,168,60,.35); }
+  .bld-dname span { font:11px system-ui,sans-serif; color:#a793d6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bld-dclose { display:none; width:44px; height:44px; border-radius:50%; place-items:center; flex:none; font-size:16px; color:#e9e2d0; }
+  .bld-tally { display:flex; align-items:flex-end; gap:12px; }
+  .bld-num { font:700 30px/1 "Cinzel",Georgia,serif; color:#e9e2d0; white-space:nowrap; }
+  .bld-num small { font-size:.5em; color:#a793d6; }
+  .bld-num.full { color:#f3d27a; text-shadow:0 0 12px rgba(217,168,60,.5); }
+  .bld-tally-r { flex:1; display:flex; flex-direction:column; gap:6px; padding-bottom:4px; min-width:0; }
+  .bld-status { font:600 11.5px system-ui,sans-serif; color:#a793d6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bld-status.ok { color:#f3d27a; }
+  .bld-fill { height:6px; border-radius:6px; background:rgba(255,255,255,.08); overflow:hidden; }
+  .bld-fill i { display:block; height:100%; background:linear-gradient(90deg,#8a6620,#f3d27a); }
+  .bld-schools { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; }
+  .bld-sch { display:flex; flex-direction:column; align-items:center; gap:3px; padding:5px 0; border-radius:8px; background:rgba(0,0,0,.25); min-width:0; }
+  .bld-sch.zero { opacity:.38; }
+  .bld-sch .bld-coin { width:20px; height:20px; font-size:11px; }
+  .bld-sch b { font:700 13px system-ui,sans-serif; color:#e9e2d0; }
+  .bld-seal { display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:6px 10px 6px 6px; border-radius:10px; text-align:left; min-width:0; color:#e9e2d0; background:linear-gradient(90deg, var(--sealbg, rgba(0,0,0,.25)), #1b1626 75%); box-shadow:inset 0 0 0 1.5px rgba(217,168,60,.7); }
+  .bld-seal.none { box-shadow:inset 0 0 0 1.5px rgba(143,134,163,.4); }
+  .bld-seal .bld-coin { width:32px; height:32px; font-size:16px; box-shadow:0 0 0 2px rgba(0,0,0,.35), 0 0 0 3.5px rgba(243,210,122,.8); }
+  .bld-seal.none .bld-coin { background:transparent; box-shadow:inset 0 0 0 1.5px #8f86a3; color:#8f86a3; font:700 14px system-ui,sans-serif; }
+  .bld-seal-t { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .bld-seal-t b { font:700 12.5px "Cinzel",Georgia,serif; letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#f3d27a; }
+  .bld-seal.none .bld-seal-t b { color:#e9e2d0; }
+  .bld-seal-t span { font:10.5px system-ui,sans-serif; color:#c9c0d8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bld-lhead { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  .bld-lhead .k { font:700 10px system-ui,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#a793d6; }
+  .bld-pager { display:flex; align-items:center; gap:2px; font:600 11px system-ui,sans-serif; color:#a793d6; white-space:nowrap; }
+  .bld-pager button { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; color:#d9a83c; font-size:17px; }
+  .bld-pager button:disabled { opacity:.25; }
+  .bld-list { flex:1; min-height:0; position:relative; overflow:hidden; display:flex; flex-direction:column; gap:4px; }
+  .bld-row { flex:none; height:48px; display:flex; align-items:center; gap:10px; padding:0 6px 0 4px; border-radius:8px; width:100%; text-align:left; color:#e9e2d0; background:linear-gradient(90deg, var(--rowbg, rgba(255,255,255,.04)), #1b1626 60%); box-shadow:inset 3px 0 0 var(--a, #8d84a8), inset 0 0 0 1px rgba(255,255,255,.05); }
+  .bld-rc { flex:none; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; font:700 13px system-ui,sans-serif; color:#eaf6ff; background:radial-gradient(circle at 35% 30%, #bfe4ff, #2c6ea3 55%, #123150); }
+  .bld-rn { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+  .bld-rn b { font:700 12.5px "Cinzel",Georgia,serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bld-rn span { font:10.5px system-ui,sans-serif; color:#a793d6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bld-rn span em { font-style:normal; color:#f3d27a; font-weight:700; letter-spacing:.06em; }
+  .bld-rx { font:800 13px system-ui,sans-serif; color:#f3d27a; }
+  .bld-rm { flex:none; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; }
+  .bld-rm i { width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-style:normal; font-size:15px; color:#e9e2d0; box-shadow:inset 0 0 0 1.5px #8f86a3; }
+  .bld-dempty { flex:1; display:grid; place-items:center; text-align:center; font:12.5px system-ui,sans-serif; color:#a793d6; padding:0 10px; }
+  .bld-dfoot { display:flex; gap:8px; flex:none; }
+  .bld-clear { min-height:48px; min-width:48px; padding:0 12px; border-radius:12px; font:700 12px system-ui,sans-serif; color:#a793d6; box-shadow:inset 0 0 0 1px rgba(143,134,163,.4); }
+  .bld-clear.arm { color:#ffb49a; box-shadow:inset 0 0 0 2px #c8571f; }
+  .bld-save { flex:1; min-height:48px; border-radius:12px; font:700 15px "Cinzel",Georgia,serif; letter-spacing:.12em; color:#2a1a05; white-space:nowrap; background:linear-gradient(180deg,#f3d27a,#d9a83c 55%,#8a6620); box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(90,55,5,.5), 0 4px 10px rgba(0,0,0,.6); }
+  .bld-save.locked { color:#d9a83c; letter-spacing:.07em; background:linear-gradient(165deg,#524d5a,#3a3640 50%,#25222b); box-shadow:inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1.5px rgba(217,168,60,.35), 0 4px 10px rgba(0,0,0,.5); }
+  .bcell.bpulse .bscale { animation:browPulse .9s ease; }
+  .bld-dock { display:none; }
+  @media (orientation: landscape) and (max-height: 520px) {
+    .bld-main { grid-template-columns:minmax(0,1fr) clamp(230px,32vw,300px); gap:8px; }
+    .bld-titles .pagetitle, .bld-sub { display:none; }
+    .bld-selects label { display:none; }
+    .bld-selects select { max-width:118px; min-height:44px; }
+    .bld-search { display:none; }
+    .bld2.q-open .bld-search { display:flex; }
+    .bld2.q-open .bld-sigils, .bld2.q-open .bld-qbtn { display:none; }
+    .bld-qbtn { display:inline-flex; min-width:44px; min-height:44px; align-items:center; justify-content:center; }
+    .bld-sig .bld-coin { width:24px; height:24px; font-size:12px; }
+    .bld-sig.all { display:none; }
+    .bld-sort { display:none; }
+    .bld-deck { display:grid; gap:5px; padding:8px; grid-template-columns:auto minmax(0,1fr) auto; grid-template-rows:auto auto auto minmax(0,1fr) auto auto; grid-template-areas:"head head num" "sch sch sch" "seal seal seal" "list list list" "pager pager pager" "foot foot foot"; }
+    .bld-port { display:none; }
+    .bld-seal { padding:5px 8px; } .bld-seal .coin { width:30px; height:30px; } .bld-seal .ssub { display:none; }
+    .bld-sch { display:none; }
+    .bld-dname > span { display:none; }
+    .bld-deck { padding:6px; }
+    .bld-list { gap:3px; }
+    .bld-drow { min-height:44px; padding:3px 8px; }
+    .bld-dfoot .bld-save, .bld-dfoot .bld-clear { height:44px; }
+    .bld-dhead { grid-area:head; } .bld-port, .bld-dname span { display:none; }
+    .bld-tally { display:contents; }
+    .bld-num { grid-area:num; font-size:22px; align-self:center; }
+    .bld-tally-r { display:none; }
+    .bld-schools { grid-area:sch; gap:3px; }
+    .bld-sch { flex-direction:row; justify-content:center; gap:3px; padding:3px 0; }
+    .bld-sch .bld-coin { width:16px; height:16px; font-size:9px; }
+    .bld-sch b { font-size:12px; }
+    .bld-deck .bld-seal { grid-area:seal; padding:4px 8px 4px 4px; gap:8px; min-height:44px; }
+    .bld-deck .bld-seal .bld-coin { width:26px; height:26px; font-size:13px; }
+    .bld-lhead { grid-area:pager; justify-content:flex-start; }
+    .bld-lhead .k { display:none; }
+    .bld-list { grid-area:list; }
+    .bld-row { height:44px; }
+    .bld-dfoot { grid-area:foot; gap:6px; min-width:0; }
+    .bld-clear { min-width:44px; padding:0; } .bld-clear .lbl { display:none; }
+    .bld-save { min-height:44px; font-size:13.5px; min-width:0; }
+  }
+  @media (orientation: portrait) {
+    .bld-main { grid-template-columns:minmax(0,1fr); }
+    .bld-sigils { flex:1; }
+    .bld-sig { flex:1; }
+    .bld-deck { position:fixed; inset:0; z-index:16; border-radius:0; padding:max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background:linear-gradient(#1b1626,#0d0b14); opacity:0; visibility:hidden; transform:translateY(24px); transition:opacity .24s ease, transform .24s ease, visibility .24s; }
+    .bld-deck.open { opacity:1; visibility:visible; transform:none; }
+    .bld-dclose { display:grid; }
+    .bld-dock { display:grid; gap:8px; padding:10px 12px; border-radius:14px; flex:none; grid-template-columns:auto minmax(0,1fr); grid-template-areas:"num sch" "seal seal" "act act"; align-items:center; background:radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.07), transparent 60%), linear-gradient(165deg,#524d5a,#3a3640 45%,#25222b); box-shadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 -2px 0 rgba(0,0,0,.4); }
+    .bld-dock .bld-num { grid-area:num; font-size:30px; }
+    .bld-dock .bld-schools { grid-area:sch; }
+    .bld-dock .bld-seal { grid-area:seal; }
+    .bld-dockact { grid-area:act; display:flex; gap:8px; }
+    .bld-dockact .bld-open { flex:1; min-height:48px; border-radius:12px; font:700 13px system-ui,sans-serif; color:#e9e2d0; box-shadow:inset 0 0 0 1px rgba(217,168,60,.3); background:rgba(27,22,38,.8); }
+    .bld-dockact .bld-save { flex:1.4; }
+  }
+
 </style>
 </head>
 <body>
@@ -16264,6 +16422,117 @@ var builderFiltersOpen = false, builderLoadoutOpen = false, builderMoreOpen = fa
 /* M293: "View deck" is the Pool/Deck view switch now — the deck is a switchable view of the fixed builder frame, not a panel at the bottom of a scrolling page. The name stands (the census calls it). */
 function builderJumpDeck() { builderView = 'deck'; render(); }
 function builderSetView(v) { builderView = v; render(); }
+/* ---------- M527 (2026-12-04): DECK BUILDER ITERATION 2 helpers.
+   New surface state only — every M293 builder function above keeps its
+   name and semantics; the iteration re-houses the builder, it does not
+   rewire it. The chain seal reads the class card IN THE DECK (the
+   engine's own truth, M186 flow) — never chosenSchool, which is a
+   separate per-hero preference and seeds nothing. ---------- */
+var builderSort = 'cost', builderClassOnly = false, builderDeckPage = 0, builderPerPage = 7;
+var builderToastMsg = '', builderToastAt = 0, builderClearArmAt = 0;
+function builderChainKeyOf(classId) { var ks = Object.keys(SCHOOLS); for (var i = 0; i < ks.length; i++) { if (SCHOOLS[ks[i]].stages && SCHOOLS[ks[i]].stages[0] === classId) return ks[i]; } return null; }
+function builderDeckClassId() { var c = builderDeck.filter(function (id) { return isClassCard(id); }); return c.length ? c[0] : null; }
+function builderSealHtml() {
+  var cid = builderDeckClassId();
+  if (!cid) return '<button class="bld-seal none" onclick="builderSealTap()" aria-label="No chain seeded. Show class cards."><span class="bld-coin" aria-hidden="true">–</span><span class="bld-seal-t"><b>No chain seeded</b><span>Add a class card to seed one</span></span><span aria-hidden="true">›</span></button>';
+  var k = builderChainKeyOf(cid), meta = SCHOOL_META[CHAIN_SCHOOL[k]] || SCHOOL_META.none, sc = (typeof SCHOOL_COLORS !== 'undefined' && SCHOOL_COLORS[CHAIN_SCHOOL[k]]) || ['#b8b0c8', '#2c2838'];
+  return '<button class="bld-seal" style="--sealbg:color-mix(in srgb, ' + sc[0] + ' 26%, #1b1626)" onclick="builderSealTap()" aria-label="Chain: ' + esc(SCHOOLS[k].name) + ', from class card ' + esc(CARDS[cid].name) + '. Inspect it."><span class="bld-coin" style="--a:' + sc[0] + ';--b:' + sc[1] + '" aria-hidden="true">' + meta.icon + '</span><span class="bld-seal-t"><b>' + esc(SCHOOLS[k].name) + '</b><span>' + esc(CARDS[cid].name) + ' · seeds after the mulligan</span></span><span aria-hidden="true">›</span></button>';
+}
+function builderSealTap() {
+  var cid = builderDeckClassId();
+  if (cid) { openInspectCard(cid); return; }
+  builderClassOnly = true; builderSetView('pool');
+  builderToastShow('Class cards — one per deck seeds its school chain.');
+  render();
+}
+function builderToastShow(msg) {
+  builderToastMsg = msg; builderToastAt = Date.now();
+  setTimeout(function () { if (builderToastMsg === msg && Date.now() - builderToastAt >= 2500 && mode === 'builder') render(); }, 2600);
+}
+/* The M191 why-not, lifted from the retired row renderer so the grid's
+   tap feedback says the same plain words the rows used to. */
+function builderWhyNot(id) {
+  var c = CARDS[id], d = builderDeck, n = d.filter(function (x) { return x === id; }).length, cap = c.legendary ? 1 : 2;
+  if (isClassCard(id) && deckClassCount(d) >= 1) return 'A deck may start with only one class card — yours is already in.';
+  if (n >= cap) return c.legendary ? 'Legendary — only one copy may start in a deck.' : 'Already at the most copies allowed (2).';
+  if (builderHero === 'hallchampion' && c.legendary && c.type === 'creature' && legendaryCreatureCount(d) >= 6) return 'Companions of the Hall: Zareth\'s deck may hold up to 6 legendary creatures — the hall is full.';
+  if (builderHero === 'wildhuntress' && c.type === 'creature' && offColourCreatureCount(d.concat([id])) > 8) return 'Nature: Wrenna\'s deck may hold up to 8 creatures of any colours — the wilds are full.';
+  if (d.length >= 30) return 'Your deck is full — remove a card to make room.';
+  return '';
+}
+function builderTryAdd(id) {
+  var why = builderWhyNot(id);
+  if (why) { builderToastShow(why); render(); return; }
+  builderAdd(id);
+}
+function builderSaveDoor() {
+  var errs = deckErrors(builderHero, builderDeck);
+  if (errs.length) { builderToastShow(errs[0] + (errs.length > 1 ? ' (+' + (errs.length - 1) + ' more — see Details)' : '')); render(); return; }
+  builderSave();
+}
+function builderClearDoor() {
+  if (Date.now() - builderClearArmAt > 2600) { builderClearArmAt = Date.now(); builderToastShow('Tap Clear again to empty the deck.'); render(); return; }
+  builderClearArmAt = 0; builderClear();
+}
+function builderSigil(v) { builderClassOnly = false; setBuilderFilter('school', builderSchoolF === v ? 'all' : v); }
+function builderSortSet(v) { builderSort = v; render(); }
+function builderNameCommit(el) { builderSetDeckName(el.value); builderRenameDeck(); }
+function builderNameEsc(el) { el.value = el.defaultValue; el.blur(); }
+function builderDeckRowsHtml() {
+  var counts = {}; builderDeck.forEach(function (id) { counts[id] = (counts[id] || 0) + 1; });
+  var ids = Object.keys(counts).sort(function (a, b) { return (CARDS[a] ? CARDS[a].cost : 99) - (CARDS[b] ? CARDS[b].cost : 99) || (CARDS[a] ? CARDS[a].name : a).localeCompare(CARDS[b] ? CARDS[b].name : b); });
+  var pages = Math.max(1, Math.ceil(ids.length / builderPerPage));
+  if (builderDeckPage > pages - 1) builderDeckPage = pages - 1;
+  if (builderDeckPage < 0) builderDeckPage = 0;
+  if (!ids.length) return { html: '<div class="bld-dempty">Your deck is empty.<br>Tap any card in the library to add it.</div>', label: '1 / 1', pages: 1 };
+  var html = ids.slice(builderDeckPage * builderPerPage, builderDeckPage * builderPerPage + builderPerPage).map(function (id) {
+    var c = CARDS[id], sc = (typeof SCHOOL_COLORS !== 'undefined' && SCHOOL_COLORS[c.cardSchool || 'none']) || ['#b8b0c8', '#2c2838'];
+    var sub = (isClassCard(id) ? '<em>CLASS</em> · ' + esc(SCHOOLS[builderChainKeyOf(id)].name) + ' · ' : (c.legendary ? '<em>LEGENDARY</em> · ' : '')) + (SCHOOL_META[c.cardSchool] ? SCHOOL_META[c.cardSchool].name : '');
+    return '<div class="bld-row" style="--a:' + sc[0] + ';--rowbg:color-mix(in srgb, ' + sc[0] + ' 22%, #1b1626)" onclick="builderRemove(\'' + id + '\')"><span class="bld-rc">' + c.cost + '</span><span class="bld-rn"><b>' + esc(c.name) + '</b><span>' + sub + '</span></span><span class="bld-rx">×' + counts[id] + '</span><button class="bld-rm" onclick="event.stopPropagation();builderRemove(\'' + id + '\')" aria-label="Remove one ' + esc(c.name) + '"><i>−</i></button></div>';
+  }).join('');
+  return { html: html, label: (builderDeckPage + 1) + ' / ' + pages, pages: pages };
+}
+function builderDrawList() {
+  var box = document.getElementById('builderDeckList'); if (!box) return;
+  var r = builderDeckRowsHtml();
+  box.innerHTML = r.html;
+  var lbl = document.getElementById('bldPageLbl'); if (lbl) lbl.textContent = r.label;
+  var pv = document.getElementById('bldPrev'), nx = document.getElementById('bldNext');
+  if (pv) pv.disabled = builderDeckPage <= 0;
+  if (nx) nx.disabled = builderDeckPage >= r.pages - 1;
+}
+function builderDeckPageBy(dlt) { builderDeckPage += dlt; builderDrawList(); }
+/* Post-render measuring (real browsers only; the stub has no layout and
+   simply keeps the defaults): compose the pit's columns to the mock's
+   floors (compact 78 / portrait 74 / desktop 104) with the build card's
+   true 112x184 ratio, and size the deck list's page to its real height. */
+function builderGridSize() {
+  try {
+    var grid = document.getElementById('builderPool'); if (!grid || !grid.clientWidth) return;
+    var W = grid.clientWidth - 20, H = grid.clientHeight - 28;
+    if (W <= 0 || H <= 0) return;
+    var compact = window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 520px)').matches;
+    var portrait = window.matchMedia && window.matchMedia('(orientation: portrait)').matches;
+    var rows = compact ? 2.35 : (portrait ? 3.4 : 3.6), minW = compact ? 78 : (portrait ? 74 : 104), gap = 10;
+    var w0 = Math.max(minW, ((H - (rows - 1) * 12) / rows) * 112 / 184);
+    var cols = Math.max(2, Math.round((W + gap) / (w0 + gap)));
+    while (cols > 2 && (W - (cols - 1) * gap) / cols < minW) cols--;
+    var cellW = (W - (cols - 1) * gap) / cols;
+    grid.style.setProperty('--cols', cols);
+    var bs = cellW / 112;
+    grid.style.setProperty('--bs', Math.round(bs * 1000) / 1000);
+    /* Peek guard: when the rows land nearly flush with the pit floor
+       (fractional rows < .15 or > .92), the "more below" signal dies —
+       shrink the scale a step (<= 12%) so a deliberate peek row shows. */
+    var pitch = 184 * bs + 12, rowsF = grid.clientHeight / pitch, fl = Math.floor(rowsF), frac = rowsF - fl;
+    if (fl >= 1 && (frac < 0.15 || frac > 0.92)) { var bs2 = bs * rowsF / (fl + 0.35); if (bs2 >= bs * 0.88) grid.style.setProperty('--bs', Math.round(bs2 * 1000) / 1000); }
+    var list = document.getElementById('builderDeckList');
+    if (list && list.clientHeight > 0) { var rowEl = list.querySelector('.bld-drow'); var rgap = parseFloat(getComputedStyle(list).rowGap) || 4; var pitch = rowEl ? rowEl.offsetHeight + rgap : 52; var per = Math.max(1, Math.floor((list.clientHeight + rgap) / pitch)); if (per !== builderPerPage) { builderPerPage = per; builderDrawList(); } }
+  } catch (e) {}
+}
+
+try { window.addEventListener('resize', function () { try { if (typeof mode !== 'undefined' && mode === 'builder') builderGridSize(); } catch (e) {} }); } catch (e) {}
+
 function cycleBuilderKeyword() { var keys = ['all'].concat(Object.keys(KW_LABELS)); builderKeyword = keys[(keys.indexOf(builderKeyword) + 1) % keys.length]; render(); }
 function setBuilderFilter(kind, v) { if (kind === 'school') builderSchoolF = v; else if (kind === 'type') builderType = v; else builderCost = v; render(); }
 function builderActiveFilters() {
@@ -16498,108 +16767,130 @@ function builderUseDefault() { var v = loadVault(); delete v.active[builderHero]
    group and filter machinery below is the M191/M199/M219/M234/M245
    code, verbatim — the rework re-houses it, it does not rewire it. */
 function renderBuilder() {
+  /* M527 (2026-12-04): DECK BUILDER ITERATION 2 — the builder re-housed
+     as the armoury: filter strip + the pit (the page's one scroll
+     region, real template-2 cards at uniform scale) + the deck column
+     (landscape) / dock + tapped-into deck page (portrait). All state,
+     vault semantics and sheet machinery are the M293 build's own; the
+     M293 list renderer this replaces is preserved in git history. */
   var heroId = builderHero, d = builderDeck;
   var counts = {}; d.forEach(function (id) { counts[id] = (counts[id] || 0) + 1; });
-  var pulseId = (builderPulseId && Date.now() - builderPulseAt < 1500) ? builderPulseId : null, pulseHit = false; // M199: a stale stamp (>1.5s) never fires
+  var pulseId = (builderPulseId && Date.now() - builderPulseAt < 1500) ? builderPulseId : null, pulseHit = false;
   var errs = deckErrors(heroId, d);
   var cheapN = d.filter(function (id) { return CARDS[id] && CARDS[id].cost <= 2; }).length;
-  var vault = loadVault(); // M210: the builder edits a vault deck (curDeck) or an unsaved new deck; isSaved compares against the vault copy, not the retired single-deck key
+  var vault = loadVault();
   var curDeck = builderDeckId ? vaultDeckById(vault, builderDeckId) : null; if (curDeck && curDeck.heroId !== heroId) curDeck = null;
   var activeId = vault.active[heroId] || null;
   var myDecks = vaultDecksFor(vault, heroId);
   var isSaved = !!curDeck && curDeck.cards.slice().sort().join(',') === d.slice().sort().join(',');
-  function row(id, inPool) {
-    var c = CARDS[id], n = counts[id] || 0, cap = c.legendary ? 1 : 2;
-    var stats = c.type === 'creature' ? c.power + '⚔ ' + c.health + '♥ · ' : '';
-    var whyNot = '';
-    if (inPool) { // M191: a greyed Add button says WHY, in plain words, right on the row.
-      // Most specific reason first: the class law and the copy cap bind THIS
-      // card even after room is made; a full deck is the generic fallback.
-      if (isClassCard(id) && deckClassCount(d) >= 1) whyNot = 'A deck may start with only one class card — yours is already in.';
-      else if (n >= cap) whyNot = c.legendary ? 'Legendary — only one copy may start in a deck.' : 'Already at the most copies allowed (2).';
-      else if (heroId === 'hallchampion' && c.legendary && c.type === 'creature' && legendaryCreatureCount(d) >= 6) whyNot = 'Companions of the Hall: Zareth\'s deck may hold up to 6 legendary creatures \u2014 the hall is full.'; // M219: the cap says why, in plain words (the M191 pattern)
-      else if (heroId === 'wildhuntress' && c.type === 'creature' && offColourCreatureCount(d.concat([id])) > 8) whyNot = 'Nature: Wrenna\'s deck may hold up to 8 creatures of any colours — the wilds are full.'; // M245: builderAdd refused this case in silence — the 9th off-colour creature's Add sat enabled with no note and the tap simply died (audit B2-Wrenna); the cap now says why, in the M191 pattern
-      else if (d.length >= 30) whyNot = 'Your deck is full — remove a card to make room.';
-    }
-    var btn = inPool
-      ? '<button onclick="builderAdd(\'' + id + '\')"' + (whyNot ? ' disabled' : '') + '>＋ Add</button>'
-      : '<button class="ghost" onclick="builderRemove(\'' + id + '\')">− Remove</button>';
-    var pl = pulseId === id; if (pl) pulseHit = true; // M199: both of this card's rows (deck + pool) carry the acknowledgement
-    return '<div class="brow' + (pl ? ' bpulse' : '') + '"><div class="bcost">' + c.cost + '</div><button class="ghost beye" onclick="event.stopPropagation();openInspectCard(\'' + id + '\')" title="Inspect" aria-label="Inspect ' + esc(c.name) + '">👁</button><div class="bmain"><div class="bname">' + (c.icon || '') + ' ' + esc(c.name) + (n && !inPool ? ' <span class="bcount' + (pl ? ' bpulse' : '') + '">×' + n + '</span>' : '') + '</div><div class="btext">' + stats + c.type + (c.cardSchool ? ' · ' + SCHOOL_META[c.cardSchool].icon + ' ' + SCHOOL_META[c.cardSchool].name : '') + (c.signatureFor ? ' · signature' : '') + (c.legendary ? ' · legendary' : '') + ' — ' + esc(effectText(c)) + '</div></div>' + (inPool ? '<div class="bcount' + (pl ? ' bpulse' : '') + '">' + n + '/' + cap + '</div>' : '') + btn + '</div>' + (whyNot ? '<div class="bnote">' + whyNot + '</div>' : '');
-  }
-  function group(title, ids) {
-    if (!ids.length) return '';
-    var sorted = ids.slice().sort(function (a, b) { return CARDS[a].cost - CARDS[b].cost || CARDS[a].name.localeCompare(CARDS[b].name); });
-    return '<h3 style="color:#a793d6;margin:14px 0 4px;font-size:12px;letter-spacing:.15em">' + title + '</h3>' + sorted.map(function (id) { return row(id, true); }).join('');
-  }
   var pool = heroPool(heroId);
-  if (builderQuery) { pool = pool.filter(function (id) { return searchMatch(CARDS[id], builderQuery); }); } // M245: the same forgiving haystack as the collection
+  if (builderQuery) { pool = pool.filter(function (id) { return searchMatch(CARDS[id], builderQuery); }); }
+  if (builderClassOnly) pool = pool.filter(function (id) { return isClassCard(id); });
   if (builderSchoolF !== 'all') pool = pool.filter(function (id) { return (CARDS[id].cardSchool || 'none') === builderSchoolF; });
   if (builderType !== 'all') pool = pool.filter(function (id) { return CARDS[id].type === builderType; });
   if (builderCost !== 'all') pool = pool.filter(function (id) { return costIn(builderCost, CARDS[id].cost); });
   if (builderKeyword !== 'all') pool = pool.filter(function (id) { return (CARDS[id].keywords || []).indexOf(builderKeyword) >= 0; });
-  var deckIds = Object.keys(counts).sort(function (a, b) { return (CARDS[a] ? CARDS[a].cost : 99) - (CARDS[b] ? CARDS[b].cost : 99) || (CARDS[a] ? CARDS[a].name : a).localeCompare(CARDS[b] ? CARDS[b].name : b); });
+  var schoolOrder = { tides: 0, ember: 1, grave: 2, dawn: 3, worldroot: 4, none: 5 };
+  pool = pool.slice().sort(function (a, b) {
+    var ca = CARDS[a], cb = CARDS[b];
+    if (builderSort === 'name') return ca.name.localeCompare(cb.name) || ca.cost - cb.cost;
+    if (builderSort === 'school') return (schoolOrder[ca.cardSchool || 'none'] - schoolOrder[cb.cardSchool || 'none']) || ca.cost - cb.cost || ca.name.localeCompare(cb.name);
+    return ca.cost - cb.cost || ca.name.localeCompare(cb.name);
+  });
   var savedTick = isSaved && builderSavedAt && Date.now() - builderSavedAt < 1600;
-  var statusLine = 'Deck: <b>' + esc(builderDeckName || (curDeck ? curDeck.name : 'New deck')) + '</b> · <b>' + d.length + ' / 30</b>' + (curDeck ? (activeId === curDeck.id ? ' · \u2605 active' : ' · saved') + (isSaved ? '' : ' · unsaved') : ' · new deck') + (!activeId ? ' · default fights' : '') + (errs.length ? ' · \u26A0 ' + errs.length + ' problem' + (errs.length === 1 ? '' : 's') + ' — see Details' : ' · \u2713 Legal deck') + (savedTick ? ' · \uD83D\uDCBE saved' : '');
-  var frame = '<div class="fixedpage' + pi() + '">' +
-    '<div class="bheadrow"><button class="ghost hit backmini" onclick="backToMenu()" aria-label="Back to menu">\u2190</button><span class="pagetitle">Deck builder</span>' +
-    '<span class="viewtoggle"><button class="ghost hit vtog' + (builderView === 'pool' ? ' on' : '') + '" onclick="builderSetView(\'pool\')">Pool</button><button class="ghost hit vtog' + (builderView === 'deck' ? ' on' : '') + '" onclick="builderJumpDeck()">\uD83C\uDCCF Deck \u00B7 ' + d.length + '</button></span></div>' +
-    '<div class="bselects"><div style="flex:1;min-width:0"><label>Hero</label><select onchange="builderSetHero(this.value)">' + Object.keys(HEROES).filter(function (id) { return !HEROES[id].held; }).map(function (id) { return '<option value="' + id + '"' + (id === heroId ? ' selected' : '') + '>' + (SIGILS[id] || '') + ' ' + esc(HEROES[id].name) + '</option>'; }).join('') + '</select></div><div style="flex:1;min-width:0">' + // M185 audit: the builder's hero picker excludes held heroes (they have no DECKS entry to open)
-    '<label>\uD83D\uDDC4\uFE0F Deck</label><select onchange="builderPickDeck(this.value)">' + (curDeck ? '' : '<option value="__new" selected>\u2726 ' + esc(builderDeckName || 'New deck') + ' (unsaved)</option>') + myDecks.map(function (dd) { return '<option value="' + dd.id + '"' + (curDeck && dd.id === curDeck.id ? ' selected' : '') + '>' + esc(dd.name) + (activeId === dd.id ? ' \u2605 active' : '') + '</option>'; }).join('') + '</select></div></div>' +
-    '<div class="bstatus">' + statusLine + '</div>' +
-    (builderSetAside ? '<div class="bnote" style="padding-left:4px;margin:0 0 4px">\u21BA Your unsaved changes to \u201C' + esc(builderSetAside) + '\u201D were set aside \u2014 only saved decks are kept.</div>' : '') +
-    '<div class="bactionrow"><button class="big" style="flex:1;margin-top:0" onclick="builderSave()"' + (errs.length ? ' disabled' : '') + '>' + (curDeck ? '\uD83D\uDCBE Save & use this deck' : '\uD83D\uDCBE Save to vault & use') + '</button>' +
-    '<button class="ghost hit" onclick="builderDetailsOpen=true;render()">Details</button>' +
-    '<button class="ghost hit" onclick="builderLoadoutOpen=true;render()">\uD83C\uDFEB Loadout</button>' +
-    '<button class="ghost hit" onclick="builderMoreOpen=true;render()">More</button></div>';
-  var view = '';
-  if (builderView === 'deck') {
-    view = '<div id="builderDeckList" class="scrollregion"><div class="panel" id="builderDeckPanel"><h2>Your deck (' + d.length + ')</h2>' + (deckIds.length ? deckIds.map(function (id) { return row(id, false); }).join('') : '<p style="color:#a793d6">Empty \u2014 switch to the Pool view to add cards.</p>') + '</div></div>';
-  } else {
-    view = '<div class="collbar"><div class="filterrow"><input id="bq" type="text" placeholder="\uD83D\uDD0E Search the pool \u2014 name, text, school\u2026" value="' + esc(builderQuery) + '" oninput="setBuilderQuery(this.value)" style="flex:1;min-width:130px;box-sizing:border-box;margin:0;padding:8px 10px;border-radius:8px;background:rgba(20,12,38,.8);border:1px solid rgba(177,140,255,.4);color:#efe9ff;font-size:16px">' + builderFilterHtml(pool.length) + '</div>' + (builderQuery ? '<p style="color:#a793d6;font-size:12.5px;margin:6px 0 0">' + (pool.length === 1 ? '1 card matches.' : pool.length + ' cards match.') + '</p>' : '') + '</div>' +
-      '<div id="builderPool" class="scrollregion">' +
-      group('SIGNATURES', pool.filter(function (id) { return CARDS[id].signatureFor === heroId; })) +
-      group('CREATURES', pool.filter(function (id) { return CARDS[id].type === 'creature' && !CARDS[id].signatureFor; })) +
-      group('SPELLS', pool.filter(function (id) { return CARDS[id].type === 'spell' && !CARDS[id].signatureFor; })) +
-      group('TRAPS', pool.filter(function (id) { return CARDS[id].type === 'trap' && !CARDS[id].signatureFor; })) +
-      group('ARTIFACTS', pool.filter(function (id) { return CARDS[id].type === 'artifact' && !CARDS[id].signatureFor; })) +
-      (pool.length ? '' : '<p style="color:#c4b6e8;font-size:14px;text-align:center;margin:18px 10px">No cards match those filters. <button class="ghost hit" style="padding:5px 11px;font-size:12.5px" onclick="clearBuilderFilters()">\u21BA Clear all filters</button></p>') +
+  var statusLine = 'Deck: <b>' + esc(builderDeckName || (curDeck ? curDeck.name : 'New deck')) + '</b> · <b>' + d.length + ' / 30</b>' + (curDeck ? (activeId === curDeck.id ? ' · ★ active' : ' · saved') + (isSaved ? '' : ' · unsaved') : ' · new deck') + (!activeId ? ' · default fights' : '') + (errs.length ? ' · ⚠ ' + errs.length + ' problem' + (errs.length === 1 ? '' : 's') + ' — see Details' : ' · ✓ Legal deck') + (savedTick ? ' · 💾 saved' : '');
+  function cell(id) {
+    var c = CARDS[id], n = counts[id] || 0, cap = c.legendary ? 1 : 2, pl = pulseId === id; if (pl) pulseHit = true;
+    var pips = ''; for (var p = 0; p < cap; p++) pips += '<i class="bpip' + (p < n ? ' on' : '') + '"></i>';
+    return '<div class="bcell' + (n ? ' in' : '') + (isClassCard(id) && n ? ' seed' : '') + (pl ? ' bpulse' : '') + '">' +
+      '<div class="bscale">' + cardHtml(fakeInst(id), 0, { showType: true }) + '</div>' +
+      '<button class="bhit" onclick="builderTryAdd(\'' + id + '\')" aria-label="Add ' + esc(c.name) + ' to deck"></button>' +
+      (n ? '<span class="bindeck">×' + n + '</span>' : '') +
+      '<span class="bpips">' + pips + '</span>' +
+      '<button class="beye2" onclick="event.stopPropagation();openInspectCard(\'' + id + '\')" aria-label="Inspect ' + esc(c.name) + '"><i>👁</i></button>' +
+      (n ? '<button class="brem" onclick="event.stopPropagation();builderRemove(\'' + id + '\')" aria-label="Remove one ' + esc(c.name) + '"><i>−</i></button>' : '') +
+      (isClassCard(id) ? '<span class="bmark">CLASS</span>' : '') +
       '</div>';
   }
+  function schoolsHtml() {
+    var cnt = {}; d.forEach(function (id) { var s = CARDS[id] && CARDS[id].cardSchool || 'none'; cnt[s] = (cnt[s] || 0) + 1; });
+    return ['tides', 'ember', 'grave', 'dawn', 'worldroot', 'none'].map(function (k) {
+      var sc = (typeof SCHOOL_COLORS !== 'undefined' && SCHOOL_COLORS[k]) || ['#b8b0c8', '#2c2838'], n = cnt[k] || 0;
+      return '<div class="bld-sch' + (n ? '' : ' zero') + '" title="' + SCHOOL_META[k].name + ': ' + n + ' cards"><span class="bld-coin" style="--a:' + sc[0] + ';--b:' + sc[1] + '">' + SCHOOL_META[k].icon + '</span><b>' + n + '</b></div>';
+    }).join('');
+  }
+  function saveBtn(cls) {
+    var locked = errs.length > 0, label = savedTick ? '✓ SAVED' : (d.length < 30 ? (30 - d.length) + ' TO GO' : (errs.length ? 'NOT LEGAL' : 'SAVE DECK'));
+    return '<button class="' + cls + (locked ? ' locked' : '') + '" onclick="builderSaveDoor()">' + label + '</button>';
+  }
+  var rows = builderDeckRowsHtml();
+  var frame = '<div class="fixedpage bld2' + pi() + '" id="bldFrame">' +
+    '<div class="bld-top"><button class="ghost hit backmini" onclick="backToMenu()" aria-label="Back to menu">←</button>' +
+    '<div class="bld-titles"><span class="pagetitle">Deck builder</span><span class="bld-sub">' + statusLine + '</span></div>' +
+    '<div class="bld-selects"><div><label>Hero</label><select onchange="builderSetHero(this.value)">' + Object.keys(HEROES).filter(function (id) { return !HEROES[id].held; }).map(function (id) { return '<option value="' + id + '"' + (id === heroId ? ' selected' : '') + '>' + (SIGILS[id] || '') + ' ' + esc(HEROES[id].name) + '</option>'; }).join('') + '</select></div>' +
+    '<div><label>🗄️ Deck</label><select onchange="builderPickDeck(this.value)">' + (curDeck ? '' : '<option value="__new" selected>✦ ' + esc(builderDeckName || 'New deck') + ' (unsaved)</option>') + myDecks.map(function (dd) { return '<option value="' + dd.id + '"' + (curDeck && dd.id === curDeck.id ? ' selected' : '') + '>' + esc(dd.name) + (activeId === dd.id ? ' ★ active' : '') + '</option>'; }).join('') + '</select></div></div>' +
+    '<span class="bld-doors"><button class="ghost hit" onclick="builderDetailsOpen=true;render()">Details</button><button class="ghost hit" onclick="builderLoadoutOpen=true;render()">🏫 Loadout</button><button class="ghost hit" onclick="builderMoreOpen=true;render()">More</button></span></div>' +
+    (builderSetAside ? '<div class="bnote" style="padding-left:4px;margin:0">↺ Your unsaved changes to “' + esc(builderSetAside) + '” were set aside — only saved decks are kept.</div>' : '') +
+    '<div class="bld-main"><div class="bld-left">' +
+    '<div class="bld-strip"><label class="bld-search"><input id="bq" type="text" placeholder="🔎 Search the pool — name, text, school…" value="' + esc(builderQuery) + '" oninput="setBuilderQuery(this.value)"></label>' +
+    '<button class="ghost hit bld-qbtn" onclick="document.getElementById(\'bldFrame\').classList.toggle(\'q-open\');try{document.getElementById(\'bq\').focus()}catch(e){}" aria-label="Search cards">🔎</button>' +
+    '<div class="bld-sigils"><button class="bld-sig all" aria-pressed="' + (builderSchoolF === 'all' && !builderClassOnly) + '" onclick="builderClassOnly=false;setBuilderFilter(\'school\',\'all\')">ALL</button>' +
+    ['tides', 'ember', 'grave', 'dawn', 'worldroot', 'none'].map(function (k) { var sc = (typeof SCHOOL_COLORS !== 'undefined' && SCHOOL_COLORS[k]) || ['#b8b0c8', '#2c2838']; return '<button class="bld-sig" aria-pressed="' + (builderSchoolF === k) + '" onclick="builderSigil(\'' + k + '\')" aria-label="' + SCHOOL_META[k].name + '"><span class="bld-coin" style="--a:' + sc[0] + ';--b:' + sc[1] + '">' + SCHOOL_META[k].icon + '</span></button>'; }).join('') + '</div>' +
+    builderFilterHtml(pool.length) +
+    (builderClassOnly ? '<button class="ghost hit fchip" onclick="builderClassOnly=false;render()">Class cards only ✕</button>' : '') +
+    '<span class="bld-sort">Sort' + ['cost', 'school', 'name'].map(function (v) { return '<button aria-pressed="' + (builderSort === v) + '" onclick="builderSortSet(\'' + v + '\')">' + v[0].toUpperCase() + v.slice(1) + '</button>'; }).join('') + '</span></div>' +
+    '<div class="bld-pit">' + (builderQuery ? '<div class="bld-pithead">' + (pool.length === 1 ? '1 card matches.' : pool.length + ' cards match.') + '</div>' : '') + '<div class="bld-grid" id="builderPool">' +
+    (pool.length ? pool.map(cell).join('') : '<div class="bld-empty">No cards match those filters.<br><button class="ghost hit" style="padding:5px 11px;font-size:12.5px;margin-top:8px" onclick="builderClassOnly=false;clearBuilderFilters()">↺ Clear all filters</button></div>') +
+    '</div>' + (builderToastMsg && Date.now() - builderToastAt < 2600 ? '<div class="bld-toast">' + esc(builderToastMsg) + '</div>' : '') + '</div>' +
+    '</div>' +
+    '<aside class="bld-deck' + (builderView === 'deck' ? ' open' : '') + '" id="builderDeckPanel">' +
+    '<div class="bld-dhead"><span class="bld-port">' + heroPortrait(heroId) + '</span><div class="bld-dname"><input id="bdeckname" type="text" maxlength="40" value="' + esc(builderDeckName || '') + '" onchange="builderNameCommit(this)" onkeydown="if(event.key===\'Enter\'){builderNameCommit(this);this.blur();}else if(event.key===\'Escape\'){builderNameEsc(this);}" aria-label="Deck name"><span>' + esc(HEROES[heroId].name) + ' · ' + (HERO_SCHOOLS[heroId] || []).map(function (x) { return SCHOOL_META[x].icon + ' ' + SCHOOL_META[x].name; }).join(' · ') + '</span></div>' +
+    '<button class="bld-dclose" onclick="builderSetView(\'pool\')" aria-label="Back to library">✕</button></div>' +
+    '<div class="bld-tally"><div class="bld-num' + (d.length === 30 ? ' full' : '') + '">' + d.length + '<small>/30</small></div><div class="bld-tally-r"><span class="bld-status' + (errs.length ? '' : ' ok') + '">' + (errs.length ? esc(errs[0]) : (isSaved ? 'Legal deck — saved' + (activeId === (curDeck && curDeck.id) ? ' and in use' : '') : 'Legal deck')) + '</span><span class="bld-fill"><i style="width:' + Math.round(d.length / 30 * 100) + '%"></i></span></div></div>' +
+    '<div class="bld-schools">' + schoolsHtml() + '</div>' +
+    builderSealHtml() +
+    '<div class="bld-lhead"><span class="k">In this deck</span><span class="bld-pager"><button id="bldPrev" onclick="builderDeckPageBy(-1)" aria-label="Previous page of deck"' + (builderDeckPage <= 0 ? ' disabled' : '') + '>‹</button><span id="bldPageLbl">' + rows.label + '</span><button id="bldNext" onclick="builderDeckPageBy(1)" aria-label="Next page of deck"' + (builderDeckPage >= rows.pages - 1 ? ' disabled' : '') + '>›</button></span></div>' +
+    '<div class="bld-list" id="builderDeckList">' + rows.html + '</div>' +
+    '<div class="bld-dfoot"><button class="bld-clear' + (Date.now() - builderClearArmAt < 2600 ? ' arm' : '') + '" onclick="builderClearDoor()"><span class="lbl">' + (Date.now() - builderClearArmAt < 2600 ? 'Confirm' : 'Clear') + '</span></button>' + saveBtn('bld-save') + '</div>' +
+    '</aside></div>' +
+    '<div class="bld-dock"><div class="bld-num' + (d.length === 30 ? ' full' : '') + '">' + d.length + '<small>/30</small></div><div class="bld-schools">' + schoolsHtml() + '</div>' + builderSealHtml() +
+    '<div class="bld-dockact"><button class="bld-open" onclick="builderJumpDeck()">Open deck (' + d.length + ')</button>' + saveBtn('bld-save') + '</div></div>' +
+    '</div>';
   var sheets = '';
   if (builderDetailsOpen) {
-    sheets += '<div class="overlay" onclick="builderDetailsOpen=false;render()"><div class="box bbox' + pi() + '" onclick="event.stopPropagation()"><h2>\uD83C\uDCCF Deck details</h2>' +
-      '<label>Deck name</label><div style="display:flex;gap:8px"><input id="bdeckname" type="text" value="' + esc(builderDeckName || '') + '" onchange="builderSetDeckName(this.value)" style="flex:1;box-sizing:border-box;padding:8px 10px;border-radius:8px;background:rgba(20,12,38,.8);border:1px solid rgba(177,140,255,.4);color:#efe9ff;font-size:16px"><button class="ghost" onclick="builderRenameDeck()">Rename</button></div>' +
-      '<div class="herodesc">This hero draws from ' + (HERO_SCHOOLS[heroId] || []).map(function (x) { return SCHOOL_META[x].icon + ' ' + SCHOOL_META[x].name; }).join(' and ') + ' \u2014 the pool holds only those schools, neutral cards, and this hero\'s own signatures.</div>' +
-      '<div class="curve">' + (function () { var byCost = {}, types = {}, sum = 0; d.forEach(function (id) { var c = CARDS[id]; if (!c) return; var b = Math.min(c.cost, 8); byCost[b] = (byCost[b] || 0) + 1; types[c.type] = (types[c.type] || 0) + 1; sum += c.cost; }); var max = 1; Object.keys(byCost).forEach(function (k) { if (byCost[k] > max) max = byCost[k]; }); var bars = ''; for (var b2 = 0; b2 <= 8; b2++) { var n2 = byCost[b2] || 0; bars += '<span class="cbar"><i style="height:' + Math.max(2, Math.round(n2 / max * 30)) + 'px"></i><em>' + (b2 === 8 ? '8+' : b2) + '</em></span>'; } return bars + '<span class="cmeta">' + (d.length ? 'avg ' + (sum / d.length).toFixed(1) + ' mana \u00B7 ' : '') + Object.keys(types).map(function (t) { return types[t] + ' ' + t + (types[t] === 1 ? '' : 's'); }).join(' \u00B7 ') + (function () { var pk = 0, pkn = 0; Object.keys(byCost).forEach(function (k) { if (byCost[k] > pkn) { pkn = byCost[k]; pk = k; } }); return d.length ? ' \u00B7 curve peak \uD83D\uDCA7' + pk + ' (' + pkn + ')' : ''; })() + (function () { var sc = {}; d.forEach(function (id) { var s2 = CARDS[id] && CARDS[id].cardSchool; if (s2 && s2 !== 'none') sc[s2] = (sc[s2] || 0) + 1; }); var ks = Object.keys(sc); return ks.length ? ' \u00B7 ' + ks.map(function (k) { return SCHOOL_META[k].icon + ' ' + sc[k]; }).join(' ') : ''; })() + '</span>'; })() + '</div>' +
-      (d.length >= 20 && !cheapN ? '<div class="berr" style="border-color:rgba(255,209,102,.5);color:#ffe9b0">\u26A0 No plays before turn 3 \u2014 this deck has nothing costing 2 or less.</div>' : '') +
-      (errs.length ? errs.map(function (e) { return '<div class="berr">\u26A0 ' + esc(e) + '</div>'; }).join('') : '<div class="bok' + (savedTick ? ' savepop' : '') + '">\u2713 Legal deck' + (isSaved ? ' \u2014 saved' + (curDeck && activeId === curDeck.id ? ' and in use' : '') : '') + '</div>') +
+    sheets += '<div class="overlay" onclick="builderDetailsOpen=false;render()"><div class="box bbox' + pi() + '" onclick="event.stopPropagation()"><h2>🃏 Deck details</h2>' +
+      '<div class="herodesc">Deck name: <b>' + esc(builderDeckName || (curDeck ? curDeck.name : 'New deck')) + '</b> — tap the name on the deck panel to rename it.</div>' +
+      '<div class="herodesc">This hero draws from ' + (HERO_SCHOOLS[heroId] || []).map(function (x) { return SCHOOL_META[x].icon + ' ' + SCHOOL_META[x].name; }).join(' and ') + ' — the pool holds only those schools, neutral cards, and this hero\'s own signatures.</div>' +
+      '<div class="curve">' + (function () { var byCost = {}, types = {}, sum = 0; d.forEach(function (id) { var c = CARDS[id]; if (!c) return; var b = Math.min(c.cost, 8); byCost[b] = (byCost[b] || 0) + 1; types[c.type] = (types[c.type] || 0) + 1; sum += c.cost; }); var max = 1; Object.keys(byCost).forEach(function (k) { if (byCost[k] > max) max = byCost[k]; }); var bars = ''; for (var b2 = 0; b2 <= 8; b2++) { var n2 = byCost[b2] || 0; bars += '<span class="cbar"><i style="height:' + Math.max(2, Math.round(n2 / max * 30)) + 'px"></i><em>' + (b2 === 8 ? '8+' : b2) + '</em></span>'; } return bars + '<span class="cmeta">' + (d.length ? 'avg ' + (sum / d.length).toFixed(1) + ' mana · ' : '') + Object.keys(types).map(function (t) { return types[t] + ' ' + t + (types[t] === 1 ? '' : 's'); }).join(' · ') + (function () { var pk = 0, pkn = 0; Object.keys(byCost).forEach(function (k) { if (byCost[k] > pkn) { pkn = byCost[k]; pk = k; } }); return d.length ? ' · curve peak 💧' + pk + ' (' + pkn + ')' : ''; })() + (function () { var sc = {}; d.forEach(function (id) { var s2 = CARDS[id] && CARDS[id].cardSchool; if (s2 && s2 !== 'none') sc[s2] = (sc[s2] || 0) + 1; }); var ks = Object.keys(sc); return ks.length ? ' · ' + ks.map(function (k) { return SCHOOL_META[k].icon + ' ' + sc[k]; }).join(' ') : ''; })() + '</span>'; })() + '</div>' +
+      (d.length >= 20 && !cheapN ? '<div class="berr" style="border-color:rgba(255,209,102,.5);color:#ffe9b0">⚠ No plays before turn 3 — this deck has nothing costing 2 or less.</div>' : '') +
+      (errs.length ? errs.map(function (e) { return '<div class="berr">⚠ ' + esc(e) + '</div>'; }).join('') : '<div class="bok' + (savedTick ? ' savepop' : '') + '">✓ Legal deck' + (isSaved ? ' — saved' + (curDeck && activeId === curDeck.id ? ' and in use' : '') : '') + '</div>') +
       '<button class="big" onclick="builderDetailsOpen=false;render()">Done</button></div></div>';
   }
   if (builderLoadoutOpen) {
-    sheets += '<div class="overlay" onclick="builderLoadoutOpen=false;render()"><div class="box bbox' + pi() + '" onclick="event.stopPropagation()"><h2>\uD83C\uDFEB Loadout \u2014 ' + esc(HEROES[heroId].name) + '</h2>' +
-      '<label>\uD83C\uDFEB School (three-stage chain)</label><select onchange="builderSetSchool(this.value)">' + ['none'].concat(Object.keys(SCHOOLS).filter(function (id) { return (HERO_SCHOOLS[heroId] || []).includes(CHAIN_SCHOOL[id]); })).map(function (id) { var cur = chosenSchool(heroId) || 'none'; return '<option value="' + id + '"' + (id === cur ? ' selected' : '') + '>' + (id === 'none' ? 'No school' : SCHOOLS[id].icon + ' ' + esc(SCHOOLS[id].name)) + '</option>'; }).join('') + '</select>' +
-      '<div class="herodesc">' + (chosenSchool(heroId) ? esc(SCHOOLS[chosenSchool(heroId)].blurb) : 'No chain \u2014 just your 30 cards.') + '</div>' +
-      '<label>\uD83C\uDF9A\uFE0F Stance (your land slot)</label><select onchange="builderSetStance(this.value)">' + Object.keys(STANCES).map(function (id) { return '<option value="' + id + '"' + (id === chosenStance(heroId) ? ' selected' : '') + '>' + STANCES[id].icon + ' ' + esc(STANCES[id].name) + '</option>'; }).join('') + '</select>' +
+    sheets += '<div class="overlay" onclick="builderLoadoutOpen=false;render()"><div class="box bbox' + pi() + '" onclick="event.stopPropagation()"><h2>🏫 Loadout — ' + esc(HEROES[heroId].name) + '</h2>' +
+      '<label>🏫 School (three-stage chain)</label><select onchange="builderSetSchool(this.value)">' + ['none'].concat(Object.keys(SCHOOLS).filter(function (id) { return (HERO_SCHOOLS[heroId] || []).includes(CHAIN_SCHOOL[id]); })).map(function (id) { var cur = chosenSchool(heroId) || 'none'; return '<option value="' + id + '"' + (id === cur ? ' selected' : '') + '>' + (id === 'none' ? 'No school' : SCHOOLS[id].icon + ' ' + esc(SCHOOLS[id].name)) + '</option>'; }).join('') + '</select>' +
+      '<div class="herodesc">' + (chosenSchool(heroId) ? esc(SCHOOLS[chosenSchool(heroId)].blurb) : 'No chain — just your 30 cards.') + '</div>' +
+      '<label>🎚️ Stance (your land slot)</label><select onchange="builderSetStance(this.value)">' + Object.keys(STANCES).map(function (id) { return '<option value="' + id + '"' + (id === chosenStance(heroId) ? ' selected' : '') + '>' + STANCES[id].icon + ' ' + esc(STANCES[id].name) + '</option>'; }).join('') + '</select>' +
       '<div class="herodesc">' + esc(STANCES[chosenStance(heroId)].blurb) + '</div>' +
       '<button class="big" onclick="builderLoadoutOpen=false;render()">Done</button></div></div>';
   }
   if (builderMoreOpen) {
     sheets += '<div class="overlay" onclick="builderMoreOpen=false;render()"><div class="box bbox' + pi() + '" onclick="event.stopPropagation()"><h2>More actions</h2>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +
-      '<button class="ghost" onclick="builderReset()">\u21A9 Reset to default build</button>' +
+      '<button class="ghost" onclick="builderReset()">↩ Reset to default build</button>' +
       '<button class="ghost" onclick="builderClear()">Clear</button>' +
-      '<button class="ghost" onclick="builderAuto()">\uD83E\uDE84 Auto-complete to 30</button>' +
-      '<button class="ghost" onclick="builderNewDeck()">\u2726 New deck</button>' +
-      (curDeck ? '<button class="ghost" onclick="builderDuplicateDeck()">\u29C9 Duplicate</button>' : '') +
-      (curDeck ? '<button class="ghost" onclick="builderDeleteDeck()">' + (deckDeleteArmed ? '\u26A0 Tap again to delete \u201C' + esc(curDeck.name) + '\u201D' : '\uD83D\uDDD1 Delete deck') + '</button>' : '') +
-      '<button class="ghost" onclick="builderExport()">\uD83D\uDCE4 Export code</button>' +
-      '<button class="ghost" onclick="builderImport()">\uD83D\uDCE5 Import code</button>' +
+      '<button class="ghost" onclick="builderAuto()">🪄 Auto-complete to 30</button>' +
+      '<button class="ghost" onclick="builderNewDeck()">✦ New deck</button>' +
+      (curDeck ? '<button class="ghost" onclick="builderDuplicateDeck()">⧉ Duplicate</button>' : '') +
+      (curDeck ? '<button class="ghost" onclick="builderDeleteDeck()">' + (deckDeleteArmed ? '⚠ Tap again to delete “' + esc(curDeck.name) + '”' : '🗑 Delete deck') + '</button>' : '') +
+      '<button class="ghost" onclick="builderExport()">📤 Export code</button>' +
+      '<button class="ghost" onclick="builderImport()">📥 Import code</button>' +
       (activeId ? '<button class="ghost" onclick="builderUseDefault()">Use default deck instead</button>' : '') +
       '</div><button class="big" onclick="builderMoreOpen=false;render()">Done</button></div></div>';
   }
-  $app.innerHTML = frame + view + '</div>' + sheets + (builderFiltersOpen ? builderFilterSheetHtml() : '') + (deckCodeOpen ? deckCodeHtml() : '');
-  if (pulseHit) builderPulseId = null; // M199: the stamp is spent by the render that printed it — it can never flash twice
+  $app.innerHTML = frame + sheets + (builderFiltersOpen ? builderFilterSheetHtml() : '') + (deckCodeOpen ? deckCodeHtml() : '');
+  if (pulseHit) builderPulseId = null;
+  try { if (typeof requestAnimationFrame === 'function') requestAnimationFrame(builderGridSize); } catch (e) {}
 }
 /* ---------- match flow ---------- */
 function startMatch() {

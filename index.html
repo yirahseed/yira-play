@@ -4787,10 +4787,16 @@ class Game {
     // at once, with the new creature itself as the target.
     if (inst && def(inst).type === 'creature' && !this._summonTrapBusy) {
       const foe = this.players[this.opp(p.idx)];
-      for (let ti = foe.traps.length - 1; ti >= 0; ti--) {
-        const trap = foe.traps[ti]; const tr = def(trap).trigger;
+      // M540 (D14): snapshot iteration — see the foeTurnEnd dispatch
+      // in endTurn for the full note. A counter war resolving inside
+      // this dispatch can spend another trap out of this same zone;
+      // an index range over the live array then reads a shifted or
+      // vanished slot.
+      for (const trap of foe.traps.slice().reverse()) {
+        if (!foe.traps.includes(trap)) continue; // spent mid-dispatch: countered = negated
+        const tr = def(trap).trigger;
         if (!tr || tr.kind !== 'foeSummon') continue;
-        foe.traps.splice(ti, 1);
+        foe.traps.splice(foe.traps.indexOf(trap), 1);
         if (this.activationCountered(foe.idx, trap)) { this.consumeCounteredTrap(foe.idx, trap); continue; }
         trap.reservedCost = 0; foe.graveyard.push(trap);
         this.stats.trapsTriggered++; this.stats.trapsTriggeredBy[foe.idx]++; this.onTrapTriggered(foe.idx, trap);
@@ -5457,10 +5463,23 @@ class Game {
     // it arrives as gained mana on the watcher's next turn.
     if (this.winner === null) {
       const watcher = this.players[this.opp(i)];
-      for (let ti = watcher.traps.length - 1; ti >= 0; ti--) {
-        const trap = watcher.traps[ti]; const tr = def(trap).trigger;
+      // M540 (D14, seed 965968): this dispatch iterates a SNAPSHOT
+      // of the armed instances, newest first (the standing firing
+      // order), and splices by identity. The old descending index
+      // range over the live array crashed the game: Mana Short's
+      // activation provoked a counter war whose recursion spent the
+      // watcher's own Negate out of this same zone, and the loop
+      // then read the vanished slot (def(undefined)). Any resolution
+      // here can shrink the zone, so no index captured before a
+      // resolution is ever trusted. An instance no longer armed
+      // when its turn comes was spent by the war — countered =
+      // negated (the D1 law), it does not fire. Arming, stand-down
+      // timing, disarm and trigger order are unchanged.
+      for (const trap of watcher.traps.slice().reverse()) {
+        if (!watcher.traps.includes(trap)) continue;
+        const tr = def(trap).trigger;
         if (!tr || tr.kind !== 'foeTurnEnd') continue;
-        watcher.traps.splice(ti, 1);
+        watcher.traps.splice(watcher.traps.indexOf(trap), 1);
         if (this.activationCountered(watcher.idx, trap)) { this.consumeCounteredTrap(watcher.idx, trap); continue; }
         trap.reservedCost = 0; watcher.graveyard.push(trap);
         this.stats.trapsTriggered++; this.stats.trapsTriggeredBy[watcher.idx]++; this.onTrapTriggered(watcher.idx, trap);
@@ -5481,7 +5500,13 @@ class Game {
     const foeP = this.players[this.opp(i)];
     if (foeP.hurtBy.length && this.winner === null) {
       const stillArmed = [];
-      for (const trap of foeP.traps) {
+      // M540 (D14): iterate a snapshot — a counter war inside this
+      // dispatch can splice an already-visited trap out of the live
+      // array, and the live iterator then skips the trap behind it,
+      // which the rebuild below would silently drop from the game.
+      // The snapshot visits every trap armed at dispatch start;
+      // armedRemainder still decides what stays armed.
+      for (const trap of [...foeP.traps]) {
         const tr = def(trap).trigger;
         if (tr && tr.kind === 'vindictive') {
           const candidates = foeP.hurtBy.filter((a) => p.board.includes(a));
@@ -5502,7 +5527,7 @@ class Game {
     // end of the ACTIVE player's turn, unconditionally (board space rules).
     if (this.winner === null && foeP.traps.some((trap) => def(trap).trigger && def(trap).trigger.kind === 'foeEndSummon')) {
       const stillArmed2 = [];
-      for (const trap of foeP.traps) {
+      for (const trap of [...foeP.traps]) { // M540 (D14): snapshot, as the Vindictive dispatch above
         const tr = def(trap).trigger;
         if (tr && tr.kind === 'foeEndSummon') {
           if (this.activationCountered(foeP.idx, trap)) { this.consumeCounteredTrap(foeP.idx, trap); continue; }
@@ -5546,14 +5571,16 @@ class Game {
   checkSurvivorTraps(fighters) {
     for (const pl of this.players) {
       const foe = this.players[this.opp(pl.idx)];
-      for (let ti = pl.traps.length - 1; ti >= 0; ti--) {
-        const trap = pl.traps[ti]; const tr = def(trap).trigger; if (!tr) continue;
+      // M540 (D14): snapshot iteration, as the foeTurnEnd dispatch in endTurn.
+      for (const trap of pl.traps.slice().reverse()) {
+        if (!pl.traps.includes(trap)) continue; // spent mid-dispatch: countered = negated
+        const tr = def(trap).trigger; if (!tr) continue;
         let target = null;
         if (tr.kind === 'afterFriendlySurvivesFight') target = fighters.find((f) => pl.board.includes(f)) || null;
         else if (tr.kind === 'afterEnemySurvivesFight') target = fighters.find((f) => foe.board.includes(f)) || null;
         else continue;
         if (!target) continue;
-        pl.traps.splice(ti, 1);
+        pl.traps.splice(pl.traps.indexOf(trap), 1);
         if (this.activationCountered(pl.idx, trap)) { this.consumeCounteredTrap(pl.idx, trap); continue; }
         trap.reservedCost = 0; pl.graveyard.push(trap);
         this.stats.trapsTriggered++; this.stats.trapsTriggeredBy[pl.idx]++; this.onTrapTriggered(pl.idx, trap);
@@ -5572,8 +5599,28 @@ class Game {
     else if (top) this.log.push(`${p.hero.name} keeps ${def(top).name} on top`);
     this.pendingScry = null;
   }
+  // M539 (BOARD-CAP REPLACEMENT — Jesse's ruling, 2026-12-05; register
+  // F-4 closed): the chosen victim of a full-board hand play is
+  // destroyed through cleanupDeaths — the game's one death funnel —
+  // so its Finale fires, a standing Champion's Grit may intercept it
+  // (official v0.18.00: Grit "will now resolve correctly when
+  // destroying a creature by replacing it on a full board"), and the
+  // death tallies and watchers all answer. Replacement is not
+  // negotiable for the victim itself: if it rises again (Relentless)
+  // it is destroyed once more — its death fully counted the first
+  // time, the M116 precedent. If the victim left the board another
+  // way (Grit returned it to hand), the slot is already free and the
+  // loop simply ends. See integration-2026-12-05-boardcap/SEMANTICS.md.
+  destroyForReplacement(p, victim, incoming) {
+    this.log.push(`${def(incoming).name} takes the field — ${def(victim).name} is destroyed to make room`);
+    let guard539 = 0;
+    while (p.board.length >= 5 && p.board.includes(victim) && guard539++ < 4) {
+      victim.damage = 999;
+      this.cleanupDeaths();
+    }
+  }
   // ---------- playing cards / traps / artifacts ----------
-  playCard(i, uid, target = null) {
+  playCard(i, uid, target = null, opts = {}) {
     const p = this.players[i];
     const hi = p.hand.findIndex((c) => c.uid === uid);
     if (hi < 0) throw new Error('card not in hand');
@@ -5585,7 +5632,14 @@ class Game {
     // creature instead of paying. The sacrifice dies as the cost is paid.
     const altSac = !!(d.altSummonSacrifice && target && target.kind === 'creature' && p.board.includes(target.inst));
     if (!altSac && cost > this.availableMana(p)) throw new Error('not enough mana');
-    if (d.type === 'creature' && p.board.length >= 5 && !altSac) throw new Error('board full (5)');
+    // M539: a creature played from hand onto a full board REPLACES the
+    // creature its player chose (opts.replaceUid — one of the player's
+    // own board creatures). The destruction itself waits until the
+    // creature would enter (below, past the counter window — SEMANTICS
+    // OPEN-1's implemented default: a countered play destroys
+    // nothing). A caller that names no victim keeps the old refusal.
+    const replaceVictim = (opts && opts.replaceUid != null) ? (p.board.find((c) => c.uid === opts.replaceUid) || null) : null;
+    if (d.type === 'creature' && p.board.length >= 5 && !altSac && !replaceVictim) throw new Error('board full (5)');
     p.hand.splice(hi, 1);
     p.manaSpent += altSac ? 0 : cost;
     if (altSac) { target.inst.damage = 999; this.log.push(`${def(target.inst).name} is destroyed to summon ${d.name}`); this.cleanupDeaths(); }
@@ -5613,7 +5667,20 @@ class Game {
     // before it resolves (see tryWatchTrap).
     if (d.type === 'spell') target = this.tryWatchTrap(this.opp(i), target) || target;
     if (d.type === 'creature') {
-      if (p.board.length >= 5) throw new Error('board full (5)');
+      // M539 (board-cap replacement, as above): the victim is destroyed
+      // as the newcomer takes the field — past the counter window, so a
+      // countered play (which returned above) destroys nothing.
+      let landed539 = true;
+      if (p.board.length >= 5) {
+        if (!replaceVictim || !p.board.includes(replaceVictim)) throw new Error('board full (5)');
+        this.destroyForReplacement(p, replaceVictim, inst);
+        if (p.board.length >= 5) { // SEMANTICS OPEN-2's last resort: the victim's death refilled the slot with a DIFFERENT creature — the newcomer is lost rather than destroy a creature nobody chose
+          landed539 = false;
+          p.graveyard.push(inst);
+          this.log.push(`${d.name} finds no room even after the replacement — it is lost`);
+        }
+      }
+      if (landed539) {
       inst.summonedTurn = this.turnNumber; inst.damage = 0;
       this.applyStanceOnSummon(p, inst);
       // Korvash hammers home: summon onto a wounded foe and the blow lands harder.
@@ -5625,6 +5692,7 @@ class Game {
       // M26: a Guard-the-Flock trap negates a Debut aimed at one of the
       // defender's creatures — the body still lands, only the Debut dies.
       if (d.debut && !this.tryGuardTrap(this.opp(i), inst, guardTgt, true)) { target = this.tryWatchTrap(this.opp(i), target) || target; this.resolveEffect(i, d.debut, inst, target); } // M174: the Watch swaps the Debut's target for a Knight, Guard first
+      } // M539: landed539 — the summon body above runs only when the newcomer actually takes the field
     } else if (d.type === 'artifact') {
       const existing = p.artifacts.find((a) => a.cardId === inst.cardId);
       if (existing) { existing.charges += d.charges; p.graveyard.push(inst); }
@@ -5983,7 +6051,7 @@ class Game {
   fireDefenseTraps(defIdx, attackers) {
     const defender = this.players[defIdx];
     const stillArmed = [];
-    for (const trap of defender.traps) {
+    for (const trap of [...defender.traps]) { // M540 (D14): snapshot, as the Vindictive dispatch in endTurn
       const tr = def(trap).trigger;
       if (tr && tr.kind === 'zapAttacker') {
         // M185: the activation passes the counter gate before it resolves.
@@ -6597,6 +6665,14 @@ class Game {
         // board against the locked 5-cap. Dragons rise only into free
         // slots, exactly like every sibling summon path; the log counts
         // the dragons that actually rose.
+        // M539 REVISION (2026-12-05, Jesse's board-cap ruling): this cap
+        // STAYS. The ruling restores replacement for creatures PLAYED
+        // FROM HAND only; these dragons are summons BY A SPELL, and the
+        // original's own line (official v0.17.00, on Magnum Opus) is
+        // that a creature "summoned by a spell cannot replace existing
+        // creatures" — a spell's summons still rise only into free
+        // slots. (Patch-final's text transforms in place besides; the
+        // destroy-and-rise form here is the build's standing shape.)
         let risen = 0;
         for (let k = 0; k < n && p.board.length < 5; k++) { this.summonToken(p, 'ash_dragon'); risen++; }
         if (n) this.log.push(`${p.hero.name}'s host burns away — ${risen} Ash Dragon(s) rise`);
@@ -6775,10 +6851,11 @@ class Game {
     const liveAttackers = attackers.filter((a) => atk.board.includes(a));
     // M68 (Disorient, face + Jesse's timing): the defender's combat-window traps
     // answer AFTER attackers are declared, BEFORE damage lands.
-    for (let ti = dfn.traps.length - 1; ti >= 0; ti--) {
-      const trap = dfn.traps[ti];
+    // M540 (D14): snapshot iteration, as the foeTurnEnd dispatch in endTurn.
+    for (const trap of dfn.traps.slice().reverse()) {
+      if (!dfn.traps.includes(trap)) continue; // spent mid-dispatch: countered = negated
       if (!def(trap).trigger || def(trap).trigger.kind !== 'afterAttackDeclared') continue;
-      dfn.traps.splice(ti, 1);
+      dfn.traps.splice(dfn.traps.indexOf(trap), 1);
       if (this.activationCountered(dfn.idx, trap)) { this.consumeCounteredTrap(dfn.idx, trap); continue; }
       trap.reservedCost = 0; dfn.graveyard.push(trap);
       this.stats.trapsTriggered++; this.stats.trapsTriggeredBy[dfn.idx]++; this.onTrapTriggered(dfn.idx, trap);
@@ -6795,10 +6872,11 @@ class Game {
         ? liveAttackers.filter((a) => blockerOf(a))
         : liveAttackers.map((a) => blockerOf(a)).filter(Boolean);
       if (!fighters.length) continue;
-      for (let ti = pl.traps.length - 1; ti >= 0; ti--) {
-        const trap = pl.traps[ti];
+      // M540 (D14): snapshot iteration, as the foeTurnEnd dispatch in endTurn.
+      for (const trap of pl.traps.slice().reverse()) {
+        if (!pl.traps.includes(trap)) continue; // spent mid-dispatch: countered = negated
         if (!def(trap).trigger || def(trap).trigger.kind !== 'beforeFriendlyFight') continue;
-        pl.traps.splice(ti, 1);
+        pl.traps.splice(pl.traps.indexOf(trap), 1);
         if (this.activationCountered(pl.idx, trap)) { this.consumeCounteredTrap(pl.idx, trap); continue; }
         trap.reservedCost = 0; pl.graveyard.push(trap);
         this.stats.trapsTriggered++; this.stats.trapsTriggeredBy[pl.idx]++; this.onTrapTriggered(pl.idx, trap);
@@ -7316,6 +7394,32 @@ function priority(game, i, c) {
   return s;
 }
 
+// M539 (BOARD-CAP REPLACEMENT — Jesse's ruling, 2026-12-05): the AI's
+// victim heuristic, stated in the open. The victim is the weakest
+// standing body by current power + current health (ties: the cheaper
+// card). The trade is made only for a real upgrade — the newcomer's
+// printed power + health beats the victim's current power + health by
+// 2 or more — or when the newcomer's Debut is itself worth a body
+// (priority >= 45, the priority table's own draw/value class).
+// Otherwise the card waits in hand: the AI never trades a body for a
+// sidegrade, and never replaces at all below a full board.
+function replacementFor(game, i, card) {
+  const p = game.players[i];
+  if (p.board.length < 5) return null;
+  const d = def(card);
+  const victim = p.board.slice().sort((a, b) => (powerOf(a) + healthOf(a)) - (powerOf(b) + healthOf(b)) || (def(a).cost || 0) - (def(b).cost || 0))[0];
+  if (!victim) return null;
+  const gain = ((d.power || 0) + (d.health || 0)) - (powerOf(victim) + healthOf(victim));
+  if (gain >= 2) return victim;
+  if (d.debut && priority(game, i, card) >= 45) return victim;
+  return null;
+}
+function playOpts(game, i, card) {
+  if (def(card).type !== 'creature') return undefined;
+  const v = replacementFor(game, i, card);
+  return v ? { replaceUid: v.uid } : undefined;
+}
+
 function playMainPhase(game, i) {
   const p = game.players[i];
   // M234 (Nurture): Wrenna stores an Essence before summoning when she
@@ -7354,6 +7458,7 @@ function playMainPhase(game, i) {
     if (k === 'sacrificeDamage' && !p.board.length) return false; // M172: Fling needs a body to throw
     if (k === 'sacrificeDraftArtifact' && !spareArtifact(game, i)) return false; // M180: Tinker waits until an artifact can be spared
     if (k === 'fightPair' && (!p.board.length || !foeBoard())) return false; // M172: Grudge Match needs a fighter and an opponent
+    if (def(c).type === 'creature' && p.board.length >= 5 && !def(c).altSummonSacrifice && !replacementFor(game, i, c)) return false; // M539: at a full board a creature is playable only as a worthwhile replacement (the Grotesque's alt-cost frees its own slot and keeps its own door above)
     return true;
   });
   // M113 (Recycled Grotesque): when mana won't cover it, trade the weakest
@@ -7369,7 +7474,7 @@ function playMainPhase(game, i) {
     const card = opts[0];
     if (def(card).effect && (def(card).effect.kind === 'buffCreature' || def(card).effect.kind === 'grantKeyword') && !p.board.length) break;
     if (def(card).effect && def(card).effect.kind === 'buffAllCreatures' && !p.board.length) break;
-    try { game.playCard(i, card.uid, targetFor(game, i, card)); } catch (e) { break; }
+    try { game.playCard(i, card.uid, targetFor(game, i, card), playOpts(game, i, card)); } catch (e) { break; }
     if (game.winner !== null) return;
   }
   for (let guard = 0; guard < 5; guard++) {
@@ -7458,11 +7563,11 @@ function aiPickAttackers(game, i) {
 // Phase 3: post-combat plays + end turn.
 function aiPostCombat(game, i) {
   const p = game.players[i];
-  const playable = () => p.hand.filter((c) => def(c).type !== 'trap' && game.effectiveCost(p, c) <= game.availableMana(p));
+  const playable = () => p.hand.filter((c) => def(c).type !== 'trap' && game.effectiveCost(p, c) <= game.availableMana(p) && !(def(c).type === 'creature' && p.board.length >= 5 && !def(c).altSummonSacrifice && !replacementFor(game, i, c))); // M539: the post-combat seat answers the full board by the same replacement rule as the main phase
   for (let guard = 0; guard < 10; guard++) {
     const opts = playable().sort((a, b) => priority(game, i, b) - priority(game, i, a));
     if (!opts.length) break;
-    try { game.playCard(i, opts[0].uid, targetFor(game, i, opts[0])); } catch (e) { break; }
+    try { game.playCard(i, opts[0].uid, targetFor(game, i, opts[0]), playOpts(game, i, opts[0])); } catch (e) { break; }
     if (game.winner !== null) return;
   }
   game.endTurn(i);
@@ -7511,7 +7616,8 @@ var mode = 'menu'; // menu | mulligan | main | targeting | attackSelect | blocki
 var titleDismissed = false; // M94: the press-start landing stands until the first tap or key
 var uiLog = [], uiLogTurn = [], lastEngineLog = 0, msg = ''; // M224: uiLogTurn stamps each entry 'turn:side' at say() time — the log sheet's turn separators read it
 var redrawSet = new Set(), pendingUid = null;
-var sacrificePick = false, pendingTargets = [], pendingFirst = null; // M113: alt-cost picks + multi-target casts · M172: pendingFirst holds a pair cast's first pick
+var sacrificePick = false, pendingTargets = [], pendingFirst = null;
+var replacePick = false, pendingPlayTarget = null, pendingReplaceUid = null; // M539: the full-board replacement pick — the victim is chosen on the board, the stashed Debut target (if any) rides along, the victim's uid completes the play // M113: alt-cost picks + multi-target casts · M172: pendingFirst holds a pair cast's first pick
 var attackSet = new Set(), blockMap = {}, blockPick = null, aiAttackers = [];
 var blockResolver = null, recordCounted = false, inspectUid = null, inspectCardId = null;
 var inspectPolished = false; /* M176: the inspect's polished-form toggle — presentation only, resets on every open */
@@ -10510,7 +10616,7 @@ function boardHtml(p, isMe) {
         var okPick = (stepNow === 'friendlyCreature' && isMe) || ((stepNow === 'enemyCreature' || stepNow === 'anyEnemy') && !isMe && !warded);
         if (okPick) { opts.onclick = 'targetCreature(' + inst.uid + ')'; opts.cls = (opts.cls || '') + ' targetable clickable'; }
         if (pendingFirst && pendingFirst.inst === inst) opts.cls = (opts.cls || '') + ' selected-attacker';
-      } else if ((!isMe && (k === 'damageAny' || ((k === 'wither' || k === 'debuffPerZombieGrave' || k === 'smiteByBoard' || k === 'doom' || k === 'stunCreature' || k === 'destroyCreature' || k === 'debuffCreature' || k === 'debuffAndAdd' || k === 'destroyAndSelfDamage' || k === 'drainCreatureOrDamage' || k === 'markCreature' || k === 'pathExile' || k === 'pacify' || k === 'stealCreature' || k === 'setHealth' || k === 'halveStats' || k === 'destroyIfPower' || k === 'damagePerGem' || k === 'fightOnce' || k === 'stealPower' || k === 'drainCreature' || k === 'stunPermanent' || k === 'stunCreatures' || k === 'stunOrDestroyArtifact' || k === 'damageOrStripCharges' || k === 'damageCreatureHeal' || k === 'transformCreature') && !warded) || (k === 'grantKeyword' && (d.effect || d.debut).foeTarget && !warded) || (k === 'destroyFlyer' && flying && !warded) || (k === 'debuffCreature' && !warded))) || (isMe && (k === 'buffCreature' || (k === 'grantKeyword' && !(d.effect || d.debut).foeTarget) || k === 'healCreatureFull' || k === 'bounceOwnSetCost' || k === 'grimEchoes' || k === 'buffAndDoom' || (k === 'pacify' && d.debut) || k === 'becomeLegendary')) || k === 'bounce' || k === 'swapStats' || (isMe && sacrificePick)) { opts.onclick = 'targetCreature(' + inst.uid + ')'; opts.cls = (opts.cls || '') + ' targetable clickable'; } // M185: damageCreatureHeal (Lightning Helix) rides the enemy-creature list in the big condition above
+      } else if ((!isMe && (k === 'damageAny' || ((k === 'wither' || k === 'debuffPerZombieGrave' || k === 'smiteByBoard' || k === 'doom' || k === 'stunCreature' || k === 'destroyCreature' || k === 'debuffCreature' || k === 'debuffAndAdd' || k === 'destroyAndSelfDamage' || k === 'drainCreatureOrDamage' || k === 'markCreature' || k === 'pathExile' || k === 'pacify' || k === 'stealCreature' || k === 'setHealth' || k === 'halveStats' || k === 'destroyIfPower' || k === 'damagePerGem' || k === 'fightOnce' || k === 'stealPower' || k === 'drainCreature' || k === 'stunPermanent' || k === 'stunCreatures' || k === 'stunOrDestroyArtifact' || k === 'damageOrStripCharges' || k === 'damageCreatureHeal' || k === 'transformCreature') && !warded) || (k === 'grantKeyword' && (d.effect || d.debut).foeTarget && !warded) || (k === 'destroyFlyer' && flying && !warded) || (k === 'debuffCreature' && !warded))) || (isMe && (k === 'buffCreature' || (k === 'grantKeyword' && !(d.effect || d.debut).foeTarget) || k === 'healCreatureFull' || k === 'bounceOwnSetCost' || k === 'grimEchoes' || k === 'buffAndDoom' || (k === 'pacify' && d.debut) || k === 'becomeLegendary')) || k === 'bounce' || k === 'swapStats' || (isMe && (sacrificePick || replacePick))) { opts.onclick = 'targetCreature(' + inst.uid + ')'; opts.cls = (opts.cls || '') + ' targetable clickable'; } // M185: damageCreatureHeal (Lightning Helix) rides the enemy-creature list in the big condition above
     }
     if (mode === 'main' && isMe && !opts.onclick && d2type(inst) === 'creature' && G.canAttack(inst, p) && !p.combatDone) { opts.onclick = 'tapReadyAttacker(' + inst.uid + ')'; } // M264: a ready creature's tap selects it (the coach's promise); the fallthrough below keeps tap-to-inspect for everything else
     if (mode === 'main' && !opts.onclick) { opts.onclick = 'openInspect(event,' + inst.uid + ')'; opts.cls = (opts.cls || '') + ' clickable'; }
@@ -16203,6 +16309,7 @@ var GLOSS_SYSTEMS = [
   ['\uD83D\uDC80', 'Falling', "A hero falls at 0 life \u2014 or by ending their own turn with an empty deck. While Laboratory Maniac stands for you, an empty deck wins you the duel instead."],
   ['\uD83D\uDC9A', 'Healing', "Healing has no ceiling: a hero can be healed above the life on their versus card. That number is where a hero starts, not where they stop."],
   ['\uD83D\uDD37', 'Essences', "Upgrades, drafted 1 of 3 \u2014 by Wrenna's Arkbow and her Nurture, and by cards that draft them. An Essence strengthens one creature while it stands: bonus power and health, or a keyword \u2014 Sneak, Armor, Reach, Trample, Ward, Flying or Relentless. (Reach is never offered to a flyer, nor Armor to a creature already wearing it.)"],
+  ['\uD83D\uDD01', 'A full field', "Five creatures at most stand on a side. Play a sixth creature from your hand and you choose one of yours it replaces \u2014 the replaced creature is destroyed, its Finale firing as it falls. Creatures a spell or effect summons can't replace: with no room, they simply don't arrive."],
   ['\uD83D\uDC06', "Guenhwyvar's exception", "At most five creatures stand on a side \u2014 Guenhwyvar alone rides past the limit: when Zareth attacks with a legendary creature, she leaps in as a sixth fighter for that one combat, then slips away at its end."]
 ];
 function openGlossary() { try { sfx('click'); } catch (e) {} glossaryOpen = true; render(); } // M292: view-open click, as showLog/showSheet (M285 family rule) // M151: these helpers now render (like showLog/toggleCalm) — the pause-sheet button calls openGlossary() alone and silently did nothing
@@ -17556,6 +17663,7 @@ function clickHand(uid) {
     if (!hasTarget) { msg = 'No valid target yet.'; render(); return; }
     pendingUid = uid; pendingFirst = null; mode = 'targeting'; if (pspec2) msg = pairStepMsg(d, 1); render(); return;
   }
+  if (d.type === 'creature' && me.board.length >= 5) { pendingUid = uid; pendingPlayTarget = null; replacePick = true; mode = 'targeting'; msg = 'Your field is full — tap one of your creatures to replace it with ' + d.name + '.'; render(); return; } // M539: board-cap replacement — the victim is chosen on the board (the sacrifice-pick idiom); the M251 refusal now waits only for callers that name no victim
   sndPlayedUid = uid; // M229: voiced here — the watcher exempts this card's arrival/artifact from a second sound
   var boardBefore251 = me.board.length, playRes251 = null;
   try { playRes251 = G.playCard(humanIdx, uid, null); handOpen = false; sfx(d.type === 'creature' ? 'creature' : d.type === 'artifact' ? 'artifact' : 'spell'); schoolTint(d); if (d.type === 'creature') { if (d.legendary || d.cost >= 8) sfx('summonEpic'); else if (d.cost >= 5) sfx('summonBloom'); } else if (d.type === 'spell') sfxSettle(d.cost); say('You play ' + d.name + '.'); } catch (e) { msg = errMsg(e, uid); } // M229: artifact plays take the artifact voice (was the generic 'play'); every play carries its school tint. M240: a hand-played creature carries its tier layer (the watcher exempts this uid, so it sounds once); a played spell settles by its cost class
@@ -17749,6 +17857,10 @@ function targetCreature(uid) {
   var all = G.players[0].board.concat(G.players[1].board);
   var inst = all.find(function (c) { return c.uid === uid; });
   if (panPick) { finishPan({ kind: 'creature', inst: inst }); return; } // M187: the second pick of a woken Debut
+  if (replacePick) { // M539: the victim pick completes the full-board play — only the player's own creatures can be named
+    if (G.players[humanIdx].board.indexOf(inst) < 0) { msg = 'Choose one of YOUR creatures to replace.'; render(); return; }
+    replacePick = false; pendingReplaceUid = inst.uid; var rpTgt539 = pendingPlayTarget; pendingPlayTarget = null; resolveTarget(rpTgt539); return;
+  }
   if (sacrificePick) { sacrificePick = false; resolveTarget({ kind: 'creature', inst: inst }); return; }
   var pd = pendingUid !== null ? D(G.players[humanIdx].hand.find(function (c) { return c.uid === pendingUid; }) || {}) : null;
   var eff = pd && (pd.effect || pd.debut);
@@ -17784,11 +17896,12 @@ function targetHero() {
 function resolveTarget(target) {
   clearTargetLine();
   var d = D(G.players[humanIdx].hand.find(function (c) { return c.uid === pendingUid; }));
+  if (d && d.type === 'creature' && pendingReplaceUid == null && G.players[humanIdx].board.length >= 5) { pendingPlayTarget = target; replacePick = true; msg = 'Your field is full — tap one of your creatures to replace it with ' + d.name + '.'; render(); return; } // M539: the Debut's target is stashed; the victim pick (targetCreature) completes the play through this same door
   sndPlayedUid = pendingUid; // M229: as at the untargeted site — voiced here, exempt in the watcher
-  try { G.playCard(humanIdx, pendingUid, target); sfx(d && d.type === 'creature' ? 'creature' : d && d.type === 'artifact' ? 'artifact' : 'spell'); schoolTint(d); if (d && d.type === 'creature') { if (d.legendary || d.cost >= 8) sfx('summonEpic'); else if (d.cost >= 5) sfx('summonBloom'); } else if (d && d.type === 'spell') sfxSettle(d.cost); say('You play ' + (d ? d.name : 'a card') + '.'); } catch (e) { msg = errMsg(e, pendingUid); } // M229: a targeted cast wore 'spell' whatever it was — a targeted creature now lands as a creature, an artifact as an artifact
-  pendingUid = null; pendingTargets = []; pendingFirst = null; sacrificePick = false; mode = (G.pendingDraft && G.pendingDraft.player === humanIdx) ? 'draftPick' : (G.pendingUpgradeDraft && G.pendingUpgradeDraft.player === humanIdx) ? 'upgradePick' : (G.pendingScry && G.pendingScry.player === humanIdx) ? 'scryPick' : (G.pendingChoice && G.pendingChoice.player === humanIdx) ? 'choicePick' : 'main'; flushEngineLog(); if (!finishCheck()) render(); // M174: choicePick joins the post-play landings // M234: upgradePick joins them
+  try { G.playCard(humanIdx, pendingUid, target, pendingReplaceUid != null ? { replaceUid: pendingReplaceUid } : undefined); sfx(d && d.type === 'creature' ? 'creature' : d && d.type === 'artifact' ? 'artifact' : 'spell'); schoolTint(d); if (d && d.type === 'creature') { if (d.legendary || d.cost >= 8) sfx('summonEpic'); else if (d.cost >= 5) sfx('summonBloom'); } else if (d && d.type === 'spell') sfxSettle(d.cost); say('You play ' + (d ? d.name : 'a card') + '.'); } catch (e) { msg = errMsg(e, pendingUid); } // M229: a targeted cast wore 'spell' whatever it was — a targeted creature now lands as a creature, an artifact as an artifact
+  pendingUid = null; pendingTargets = []; pendingFirst = null; sacrificePick = false; replacePick = false; pendingPlayTarget = null; pendingReplaceUid = null; mode = (G.pendingDraft && G.pendingDraft.player === humanIdx) ? 'draftPick' : (G.pendingUpgradeDraft && G.pendingUpgradeDraft.player === humanIdx) ? 'upgradePick' : (G.pendingScry && G.pendingScry.player === humanIdx) ? 'scryPick' : (G.pendingChoice && G.pendingChoice.player === humanIdx) ? 'choicePick' : 'main'; flushEngineLog(); if (!finishCheck()) render(); // M174: choicePick joins the post-play landings // M234: upgradePick joins them
 }
-function cancelTarget() { clearTargetLine(); pendingUid = null; pendingTargets = []; pendingFirst = null; sacrificePick = false; panPick = null; panDef = null; mode = 'main'; render(); }
+function cancelTarget() { clearTargetLine(); pendingUid = null; pendingTargets = []; pendingFirst = null; sacrificePick = false; replacePick = false; pendingPlayTarget = null; pendingReplaceUid = null; panPick = null; panDef = null; mode = 'main'; render(); }
 function restartTargets() { // M172: step back to a pair cast's first pick without giving up the cast
   pendingFirst = null;
   var pd = pendingUid !== null ? D(G.players[humanIdx].hand.find(function (c) { return c.uid === pendingUid; }) || {}) : null;

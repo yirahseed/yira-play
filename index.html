@@ -17390,8 +17390,25 @@ function renderBuilder() {
       '</div><button class="big" onclick="builderMoreOpen=false;render()">Done</button></div></div>';
   }
   $app.innerHTML = frame + sheets + (builderFiltersOpen ? builderFilterSheetHtml() : '') + (deckCodeOpen ? deckCodeHtml() : '');
+  builderFitRowNames();
   if (pulseHit) builderPulseId = null;
   try { if (typeof requestAnimationFrame === 'function') requestAnimationFrame(builderGridSize); } catch (e) {}
+}
+/* RC1-B: the builder deck list's row names (.bld-rn b, 12.5px Cinzel) are
+   not .cname consumers, so the M534 fit never reached them — at 874x402 the
+   name column narrows to 137px and 'Champion of the Perished' (139px) took
+   the ellipsis. Fit them like the rest of the game: step down from 12.5px
+   in 0.25px steps to a 10.5px floor (the row sub-line's size) until whole.
+   Font-size only; row height rides the 44px remove button, so the M527
+   paged-aside geometry is untouched. */
+function builderFitRowNames() {
+  try {
+    var bs = document.querySelectorAll('.bld-rn b');
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i], size = 12.5;
+      while (size > 10.5 && b.scrollWidth > b.clientWidth + 0.5) { size -= 0.25; b.style.fontSize = size + 'px'; }
+    }
+  } catch (e) {}
 }
 /* ---------- match flow ---------- */
 function startMatch() {

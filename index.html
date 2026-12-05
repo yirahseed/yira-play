@@ -4245,6 +4245,24 @@ const DECK_NAMES = {
  // M234 (2026-11-12): the huntress fields \u2014 the long hunt, through every colour she is owed.
  "wildhuntress": "The Long Hunt"
 };
+// M538 (2026-12-05, signature-slotting wave — Jesse's tuning freedom,
+// composition only; soak-verified on the 908000 seed family, see the
+// wave's INTEGRATION-LOG): the three M517/M530/M531 cards take their
+// seats. Korvash fields Kor Recruit x2 — Grindstone Fiend and Rod of
+// Ruin rotate out (the RC1 soak's two lowest win-when-appeared lines
+// in his deck, 35.2% / 35.4%). Volric fields Magnum Opus x2 — one
+// Kindling Pyromancer and one Cinder Court Embermage rotate out
+// (vanilla bodies; the Storm grows more spell-fed, 15 -> 17 spells).
+// The Warden fields Supply Run x1 — one Flockguard Vigil rotates out
+// (the soak's first cut took Stay Thy Hand instead and the Warden
+// dipped to z=-1.41; restoring the stun halved the dip to z=-0.79,
+// inside noise). His is the one Tides deck whose dock carries three
+// charge artifacts (the Staff, the Manipulator, the Lens) plus
+// Tinker to cycle them. The
+// other Tides decks were weighed: Weaver's list is Jesse's own and
+// never edited by a milestone; Vesper's, Sura's and Suyin's run no
+// artifacts at all; Volric's dock holds only the Scepter pair and his
+// deck takes Magnum Opus in this same wave.
 const DECKS = {
   // M186 (2026-11-08, Jesse's final list — supersedes his M120 list): the
   // Nightmare Tithe rebuilt on his rulings — the cheap bodies stay (Crab,
@@ -4253,7 +4271,7 @@ const DECKS = {
   // Negate stays x1, and Void Harvest + Thing Beneath the Ice are OUT
   // (Jesse: drop Void Harvest to make the deck legal at 30).
   weaver: ["tidewing_familiar","runeshell_crab","runeshell_crab","infectious_scorpion","infectious_scorpion","frostgrip_mage","frostgrip_mage","shadowsmith_saboteur","shadowsmith_saboteur","spellmark_adept","spellmark_adept","vesskar","pilfer_dream","pilfer_dream","extract_fear","extract_fear","get_ahead","get_ahead","drain_blood","repulse","repulse","warp_of_agony","warp_of_agony","flood_of_ideas","flood_of_ideas","withering_blight","shell_game","countersign","echo_scepter","echo_scepter"],
-  controller: ["iron_verdict","runeshell_crab","runeshell_crab","tollwarden_captain","pilgrim_of_the_vault","wardens_acolyte","wardens_staff","icy_manipulator","quiet_snare","flockguard_vigil","flockguard_vigil","vindictive_retort","raise_the_guard","stay_thy_hand","countersign","vainglorious_hero","broken_focus","evenhand_paragon","tinker","iron_verdict","sunmirror_glare","sunmirror_glare","snapshell_turtle","radiant_intercessor","returnwing_angel","returnwing_angel","second_suns_dawn","snare_of_no","ward_lens","vigil_acolyte"],
+  controller: ["iron_verdict","runeshell_crab","runeshell_crab","tollwarden_captain","pilgrim_of_the_vault","wardens_acolyte","wardens_staff","icy_manipulator","quiet_snare","flockguard_vigil","vindictive_retort","raise_the_guard","stay_thy_hand","countersign","vainglorious_hero","broken_focus","evenhand_paragon","tinker","supply_run","iron_verdict","sunmirror_glare","sunmirror_glare","snapshell_turtle","radiant_intercessor","returnwing_angel","returnwing_angel","second_suns_dawn","snare_of_no","ward_lens","vigil_acolyte"],
   keeper: ["beastcall_arrow","beastcall_arrow","tasty_morsel","tasty_morsel","sheep","sheep","venom_grub","venom_grub","deep_rooting","deep_rooting","grove_sentinel","grove_sentinel","beastkeeper","beastkeeper","thornwood_archer","thornwood_archer","desperate_prayer","desperate_prayer","tollwarden_captain","wardens_acolyte","wardens_acolyte","oakenhide","oakenhide","heartswap_tree","radiant_intercessor","returnwing_angel","quakehoof_behemoth","firstroot_titan","horncharge_lantern","daughter_of_runes"],
   bruiser: ["searing_chains","tasty_morsel","searing_chains","sheep","venom_grub","venom_grub","flame_shot","flame_shot","embermaw_devil","embermaw_devil","blitzing_minotaur","blitzing_minotaur","ember_deathraider","ember_deathraider","cinder_court_embermage","cinder_court_embermage","beastkeeper","beastkeeper","thornwood_archer","thornwood_archer","kindling_pyromancer","kindling_pyromancer","archwing_ravager","archwing_ravager","grove_sentinel","grove_sentinel","cinder_titan","quakehoof_behemoth","bag_of_tricks","spiked_baloth"],
   torchbearer: ["desperate_prayer","desperate_prayer","flame_shot","flame_shot","tollwarden_captain","embermaw_devil","embermaw_devil","vainglorious_hero","vainglorious_hero","blitzing_minotaur","blitzing_minotaur","ash_pyromancer","ash_pyromancer","evenhand_paragon","wardens_acolyte","wardens_acolyte","cinder_court_embermage","cinder_court_embermage","radiant_intercessor","radiant_intercessor","kindling_pyromancer","kindling_pyromancer","returnwing_angel","returnwing_angel","archwing_ravager","archwing_ravager","dawn_titan","cinder_titan","cinder_elemental","rod_of_ruin"],
@@ -4276,7 +4294,7 @@ const DECKS = {
   unchained: ["tempest_giant","widow_matron","widow_matron","runeshell_crab","runeshell_crab","decaying_ghoul","decaying_ghoul","paincast_demon","wound_priest","wound_priest","cerulean_dragon","cerulean_dragon","phantom_warrior","phantom_warrior","vein_drainlord","vein_drainlord","paincast_demon","drain_blood","scourge_of_the_pact","drownscale","recall","recall","thirteenth_hour","fatetwist","nights_whisper","void_harvest","gazemaw","nightscale_revenant","fear_the_grave","drain_blood"],
   unbridled: ["beastcall_arrow","fury_of_the_wilds","pouncing_lemur","bearer_of_the_curse","venom_grub","venom_grub","flame_shot","grove_sentinel","forest_patrol","embermaw_devil","embermaw_devil","blitzing_minotaur","blitzing_minotaur","beastkeeper","beastkeeper","goblin_fieldrusher","thornwood_archer","grove_sentinel","spiked_baloth","kindling_pyromancer","kindling_pyromancer","veilcursed_hunter","archwing_ravager","archwing_ravager","quakehoof_behemoth","ravaging_tyrant","firstroot_titan","bag_of_tricks","horncharge_lantern","spiked_baloth"],
   sibilance: ["widow_matron","widow_matron","flame_shot","flame_shot","wound_priest","wound_priest","embermaw_devil","embermaw_devil","vein_drainlord","vein_drainlord","sibilances_throne","sibilances_throne","infectious_scorpion","infectious_scorpion","sanguine_pact","sanguine_pact","cinder_court_embermage","cinder_court_embermage","void_harvest","void_harvest","creeping_doom","creeping_doom","thirteenth_hour","kindling_pyromancer","nightscale_revenant","rod_of_ruin","kindling_pyromancer","nightscale_revenant","thirteenth_hour","grindstone_fiend"],
-  hammer: ["wardens_staff","wardens_staff","scattershot_rig","scattershot_rig","tollwarden_captain","flame_shot","flame_shot","vainglorious_hero","vainglorious_hero","blitzing_minotaur","blitzing_minotaur","eager_smith","eager_smith","axefury_minotaur","axefury_minotaur","evenhand_paragon","wardens_acolyte","wardens_acolyte","cinder_court_embermage","runesteel_monstrosity","runesteel_monstrosity","radiant_intercessor","radiant_intercessor","returnwing_angel","returnwing_angel","dawn_titan","cinder_titan","rod_of_ruin","grindstone_fiend","cinder_court_embermage"],
+  hammer: ["wardens_staff","wardens_staff","scattershot_rig","scattershot_rig","tollwarden_captain","kor_recruit","kor_recruit","flame_shot","flame_shot","vainglorious_hero","vainglorious_hero","blitzing_minotaur","blitzing_minotaur","eager_smith","eager_smith","axefury_minotaur","axefury_minotaur","evenhand_paragon","wardens_acolyte","wardens_acolyte","cinder_court_embermage","runesteel_monstrosity","runesteel_monstrosity","radiant_intercessor","radiant_intercessor","returnwing_angel","returnwing_angel","dawn_titan","cinder_titan","cinder_court_embermage"],
   tidemother: ["tideshaper","runeshell_crab","runeshell_crab","drownscale","tasty_morsel","dawnkite_apprentice","venom_grub","oakenhide","oakenhide","cerulean_dragon","cerulean_dragon","grove_sentinel","grove_sentinel","beastkeeper","beastkeeper","bring_down","bring_down","tempest_giant","tideshaper","thornwood_archer","thornwood_archer","recall","recall","rime_titan","mindveil_sovereign","firstroot_titan","deepbreach_serpent","quakehoof_behemoth","fatetwist","deepbreach_serpent"],
   // M183 (2026-11-08): the two new citizens' decks. Suyin is mono-Tides by
   // the record — an evasive tempo build (fliers and sneakers) that feeds
@@ -4306,7 +4324,7 @@ const DECKS = {
  // Conduit honestly: cheap cantrips (Spark, Shock, Get Ahead) set the
  // rhythm, the spell-synergy bodies (Spellmark Adept, Kindling Pyromancer,
  // the Embermage) reward it, and Chaos Lightning cashes the game count.
- stormconduit: ["tidewing_familiar","chaos_lightning","spark_of_insight","spark_of_insight","runeshell_crab","runeshell_crab","frostgrip_mage","frostgrip_mage","spellmark_adept","spellmark_adept","kindling_pyromancer","kindling_pyromancer","cinder_court_embermage","cinder_court_embermage","flood_of_ideas","flood_of_ideas","get_ahead","get_ahead","repulse","repulse","shock","shock","firemind_bolt","firemind_bolt","countersign","quiet_snare","echo_scepter","echo_scepter","abrade","lava_axe"],
+ stormconduit: ["tidewing_familiar","chaos_lightning","magnum_opus","magnum_opus","spark_of_insight","spark_of_insight","runeshell_crab","runeshell_crab","frostgrip_mage","frostgrip_mage","spellmark_adept","spellmark_adept","kindling_pyromancer","cinder_court_embermage","flood_of_ideas","flood_of_ideas","get_ahead","get_ahead","repulse","repulse","shock","shock","firemind_bolt","firemind_bolt","countersign","quiet_snare","echo_scepter","echo_scepter","abrade","lava_axe"],
  // M219 (2026-11-11): Zareth fields \u2014 "The Hall Stands". FORGE-CONSTRUCTED
  // (no recorded Drizzt 30 exists), under the standing discipline: 30 cards,
  // exactly ONE class card (thornwolf x1 \u2014 the Wilds chain is the ledgered

@@ -681,6 +681,47 @@
   @keyframes heroKnock { 0%{ transform:translateY(0) } 22%{ transform:translateY(11px) scale(.965) } 55%{ transform:translateY(-3px) } 100%{ transform:translateY(0) } }
   @keyframes heroKnockFoe { 0%{ transform:translateY(0) } 22%{ transform:translateY(-11px) scale(.965) } 55%{ transform:translateY(3px) } 100%{ transform:translateY(0) } }
   @keyframes ringImpact { 0%{ box-shadow:0 0 0 0 rgba(255,64,80,.85), 0 0 18px rgba(255,40,60,.55) } 100%{ box-shadow:0 0 0 9px rgba(255,64,80,0), 0 0 0 rgba(255,40,60,0) } }
+  /* M535 (match chrome iteration 2): the damage-feedback layers that
+     ride ON the M525 knockback + ring pulse — an impact flash and a
+     tint shift on the figure itself; heavy blows (amt >= 5, the M239
+     weight line) add shards, a life-ring arc sweep and a field shake.
+     The mock's keyframes, re-homed to the build's figure (.bfig) and
+     ring (.lifering). Calm keeps the hit readable the house way: the
+     global crush stills the motion, and the holds below keep a soft
+     flash + tint standing while the stamp lasts. */
+  .bfig .fxflash { position:absolute; left:50%; top:46%; width:78%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; pointer-events:none; opacity:0; mix-blend-mode:screen; z-index:2; background:radial-gradient(circle, rgba(255,255,240,.95) 0%, rgba(255,190,120,.75) 22%, rgba(255,90,40,.35) 45%, rgba(255,90,40,0) 68%); }
+  .bfig .fxshards { position:absolute; left:50%; top:46%; width:118%; aspect-ratio:1; transform:translate(-50%,-50%); pointer-events:none; opacity:0; mix-blend-mode:screen; z-index:2; background:conic-gradient(from 20deg, transparent 0 8%, rgba(255,200,140,.7) 9%, transparent 10% 33%, rgba(255,200,140,.6) 34%, transparent 35% 58%, rgba(255,200,140,.7) 59%, transparent 60% 83%, rgba(255,200,140,.6) 84%, transparent 85%); -webkit-mask:radial-gradient(circle, transparent 18%, #000 22%, #000 40%, transparent 50%); mask:radial-gradient(circle, transparent 18%, #000 22%, #000 40%, transparent 50%); }
+  .bfig.fxhit-l .fxflash { animation:it2FlashL .24s ease-out; }
+  .bfig.fxhit-h .fxflash { animation:it2FlashH .32s ease-out; }
+  .bfig.fxhit-h .fxshards { animation:it2Shards .3s ease-out; }
+  @keyframes it2FlashL { 0%{ opacity:0; transform:translate(-50%,-50%) scale(.6) } 33%{ opacity:.55; transform:translate(-50%,-50%) scale(.85) } 100%{ opacity:0; transform:translate(-50%,-50%) scale(1) } }
+  @keyframes it2FlashH { 0%{ opacity:0; transform:translate(-50%,-50%) scale(.7) } 16%{ opacity:.95; transform:translate(-50%,-50%) scale(1.15) } 100%{ opacity:0; transform:translate(-50%,-50%) scale(1.4) } }
+  @keyframes it2Shards { 0%{ opacity:0; transform:translate(-50%,-50%) scale(.6) rotate(0deg) } 20%{ opacity:1 } 100%{ opacity:0; transform:translate(-50%,-50%) scale(1.25) rotate(8deg) } }
+  .bfig.fxhit-l img.hurt { animation:figHurt .6s ease-in-out, it2TintL .3s ease-out; }
+  .bfig.fxhit-h img.hurt { animation:figHurt .6s ease-in-out, it2TintH .42s ease-out; }
+  @keyframes it2TintL { 0%{ filter:none } 20%,40%{ filter:sepia(1) saturate(5) hue-rotate(-40deg) brightness(.95) } 100%{ filter:none } }
+  @keyframes it2TintH { 0%{ filter:none } 12%{ filter:brightness(2.1) saturate(.3) } 33%{ filter:sepia(1) saturate(7) hue-rotate(-45deg) brightness(.85) } 100%{ filter:none } }
+  .lifering { position:relative; }
+  .lifearc { position:absolute; inset:-3px; border-radius:50%; opacity:0; pointer-events:none; background:conic-gradient(from 0deg, rgba(255,130,60,0) 0deg, rgba(255,150,70,.95) 60deg, rgba(255,130,60,0) 120deg); -webkit-mask:radial-gradient(circle, transparent 62%, #000 65%, #000 73%, transparent 76%); mask:radial-gradient(circle, transparent 62%, #000 65%, #000 73%, transparent 76%); }
+  .lifearc.sweep { animation:it2Arc .36s linear; }
+  @keyframes it2Arc { 0%{ opacity:1; transform:rotate(0deg) } 85%{ opacity:1 } 100%{ opacity:0; transform:rotate(360deg) } }
+  .field.it2shake { animation:it2Shake .28s linear; }
+  @keyframes it2Shake { 0%{ transform:translate(0,0) } 14%{ transform:translate(-7px,2px) } 28%{ transform:translate(6px,-2px) } 43%{ transform:translate(-4px,1px) } 57%{ transform:translate(3px,-1px) } 71%{ transform:translate(-2px,0) } 86%{ transform:translate(1px,0) } 100%{ transform:none } }
+  .life.tick { animation:lifeTick535 .12s ease; }
+  @keyframes lifeTick535 { 50%{ color:#ffd0c0; text-shadow:0 0 8px rgba(255,90,60,.85) } }
+  body.calm .bfig.fxhit-l .fxflash { animation:none !important; opacity:.30; }
+  body.calm .bfig.fxhit-h .fxflash { animation:none !important; opacity:.45; }
+  body.calm .bfig.fxhit-l img, body.calm .bfig.fxhit-h img { animation:none !important; filter:sepia(.8) saturate(4) hue-rotate(-40deg) brightness(.9); }
+  /* M535: the concede confirm's furniture — the dashed defeat chip,
+     the yield button's 450ms arming sweep (sheetConcedeConfirm holds
+     the same window at the door), and full-width rows inside the
+     sheet grid's landscape columns. */
+  .sheetgrid.asking > * { grid-column:1 / -1; }
+  .yd-chip { justify-self:center; display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; border:1.5px dashed rgba(201,192,216,.55); font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#c9c0d8; }
+  .yd-yes { position:relative; overflow:hidden; }
+  .yd-yes:disabled { filter:saturate(.4) brightness(.75); }
+  .yd-yes.arming::before { content:''; position:absolute; inset:0; background:linear-gradient(90deg, rgba(255,180,120,.40), rgba(255,180,120,.10)); transform-origin:left; animation:ydArm .45s linear both; }
+  @keyframes ydArm { from{ transform:scaleX(0) } to{ transform:scaleX(1) } }
   .trap-reveal { position:fixed; left:50%; top:42%; z-index:80; pointer-events:none; text-align:center; animation:revealIn 1.3s ease-out forwards; }
   .trap-reveal .card { transform:scale(1.35); box-shadow:0 18px 44px rgba(0,0,0,.75); margin:0 auto; }
   .trap-reveal .tr-label { font-size:13px; font-weight:900; letter-spacing:.22em; color:#ffc4cd; text-shadow:0 2px 6px rgba(0,0,0,.9); margin-bottom:18px; }
@@ -779,6 +820,14 @@
   .hurt-vignette { position:fixed; inset:0; z-index:64; pointer-events:none;
     background:radial-gradient(ellipse at center, transparent 55%, rgba(200,20,30,.45) 100%); animation:vigOut .68s ease-out forwards; }
   @keyframes vigOut { from{ opacity:1 } to{ opacity:0 } }
+  /* M535 (match chrome it2): the vignette's weights — light peaks
+     softer and shorter, heavy rides the stronger gradient longer;
+     Calm holds it stilled at a third strength for the JS dwell. */
+  .hurt-vignette { animation:vigL535 .4s ease-out forwards; }
+  @keyframes vigL535 { 0%{ opacity:0 } 25%{ opacity:.5 } 100%{ opacity:0 } }
+  .hurt-vignette.heavy { background:radial-gradient(ellipse at center, transparent 55%, rgba(150,12,18,.55) 80%, rgba(110,6,10,.9) 100%); animation:vigH535 .6s ease-out forwards; }
+  @keyframes vigH535 { 0%{ opacity:0 } 13%{ opacity:.65 } 100%{ opacity:0 } }
+  body.calm .hurt-vignette { animation:none !important; opacity:.33 !important; }
   .hcluster.thinking .portrait { animation:thinkPulse 1.05s ease-in-out infinite; }
   @keyframes thinkPulse { 0%,100%{ box-shadow:0 0 0 2px rgba(177,140,255,.35) } 50%{ box-shadow:0 0 0 4px rgba(177,140,255,.85), 0 0 14px rgba(177,140,255,.5) } }
   /* --- M31: drag-to-block needs pointer control over board emblems --- */
@@ -9116,9 +9165,29 @@ function emblemIcons(inst, ownerIdx, forBoard) {
   if (d.afterFlip) out += '<span class="eicon" title="the flipped face">🌙</span>';
   return out;
 }
+/* M535: hero-float merge state — a damage numeral lives here briefly
+   so a second blow inside 300ms can SUM into it (match chrome it2)
+   instead of stacking a second float. Lifetimes are it2's: light
+   950ms / heavy 1250ms; Calm 1450 / 1750 (the hit must still read on
+   the stilled screen, where body.calm holds the float static and
+   this timer is the whole dwell). */
+var heroFloatLive = {};
+function heroFloatLife(heavy) { return calm ? (heavy ? 1750 : 1450) : (heavy ? 1250 : 950); }
 function spawnHeroFloat(idx, text, cls, amt) {
   try {
     if (!document.body || !document.createElement) return;
+    if (cls === 'bad') { // M535: hits landing within 300ms on the same hero SUM into one numeral (it2)
+      var rec535 = heroFloatLive[idx];
+      if (rec535 && rec535.el && rec535.el.parentNode && (Date.now() - rec535.t) < 300) {
+        rec535.sum += (amt || 0); rec535.t = Date.now();
+        rec535.el.textContent = '-' + rec535.sum;
+        if (rec535.sum >= 5 && (' ' + rec535.el.className + ' ').indexOf(' big ') < 0) rec535.el.className += ' big'; // M239: the merged blow reads by its total weight
+        try { rec535.el.style.animation = 'none'; void rec535.el.offsetWidth; rec535.el.style.animation = ''; rec535.el.style.animationDuration = (heroFloatLife(rec535.sum >= 5) / 1000) + 's'; } catch (e) {}
+        if (rec535.kill) { try { clearTimeout(rec535.kill); } catch (e) {} }
+        rec535.kill = setTimeout(function () { if (rec535.el.parentNode) rec535.el.parentNode.removeChild(rec535.el); if (heroFloatLive[idx] === rec535) heroFloatLive[idx] = null; }, heroFloatLife(rec535.sum >= 5));
+        return; // one perceived blow: no second float, no second vignette, no re-trigger of the remark/3D doors (the M505 cooldowns refuse a 300ms re-entry in any case); the plate stamps ride applyHeroFx per render as usual
+      }
+    }
     var H = window.innerHeight || 700, W = window.innerWidth || 400;
     var pt = anchorPoint('herobar-' + idx, { x: idx === aiIdx ? W * 0.7 : W * 0.3, y: idx === aiIdx ? H * 0.12 : H * 0.8 });
     var node = document.createElement('div');
@@ -9128,16 +9197,21 @@ function spawnHeroFloat(idx, text, cls, amt) {
     var hfLive = 0; try { hfLive = document.querySelectorAll ? document.querySelectorAll('.fx-herofloat').length : 0; } catch (e) {}
     node.style.top = (pt.y - (hfLive % 3) * 26) + 'px'; // M247: simultaneous hero floats stack a line apart instead of superimposing
     document.body.appendChild(node);
-    var bar = document.querySelector ? document.querySelector('#herobar-' + idx) : null;
-    if (bar && bar.classList) { bar.classList.add('hero-hit'); setTimeout(function () { bar.classList.remove('hero-hit'); }, 480); }
-    if (cls === 'bad' && bar && bar.classList) { bar.classList.add('kb'); setTimeout(function () { bar.classList.remove('kb'); }, 540); } // M525: the portrait cluster knocks back from the blow (CSS above)
-    if (cls === 'bad' && document.querySelector) { var fig = document.querySelector('.bfig.' + (idx === humanIdx ? 'me' : 'foe') + ' img'); if (fig && fig.classList) { fig.classList.add('hurt'); setTimeout(function () { fig.classList.remove('hurt'); }, 620); } try { hero3dHit(idx); } catch (e) {} try { heroRemark(idx); } catch (e) {} } // M124: the figure flinches too // M500: and its 3D corner viewport jolts with a red rim flash // M505: and the hero answers the blow out loud (hit-reaction remark; gates + cooldowns live in heroRemark)
-    setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 1100);
-    if (idx === humanIdx && cls === 'bad') {
+    if (cls === 'bad') { try { hero3dHit(idx); } catch (e) {} try { heroRemark(idx); } catch (e) {} } // M124/M500/M505 doors stay at this site. M535: the plate/figure VISUAL stamps that used to ride these lines (hero-hit, the M525 kb knockback, the img.hurt flinch) moved to applyHeroFx — stamped here they landed on the pre-rebuild DOM and died with it (the M272 stillborn pattern; M534 base probe: no class on the live bar at 60/150/300ms after a real hit)
+    if (cls === 'bad') { // M535: it2 numeral lifetimes (heroFloatLife) — the fade is re-timed to end as the node lifts
+      var life535 = heroFloatLife((amt || 0) >= 5);
+      try { node.style.animationDuration = (life535 / 1000) + 's'; } catch (e) {}
+      var recNew535 = { el: node, sum: (amt || 0), t: Date.now(), kill: null };
+      recNew535.kill = setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); if (heroFloatLive[idx] === recNew535) heroFloatLive[idx] = null; }, life535);
+      heroFloatLive[idx] = recNew535;
+    } else {
+      setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 1100);
+    }
+    if (idx === humanIdx && cls === 'bad') { // M535: the vignette is only ever for hits on YOU (it2) — light lifts at .4s, heavy at .6s under its stronger gradient; Calm holds it for the .9s dwell under the body.calm hold rule
       var vig = document.createElement('div');
-      vig.className = 'hurt-vignette';
+      vig.className = 'hurt-vignette' + ((amt || 0) >= 5 ? ' heavy' : '');
       document.body.appendChild(vig);
-      setTimeout(function () { if (vig.parentNode) vig.parentNode.removeChild(vig); }, 700);
+      setTimeout(function () { if (vig.parentNode) vig.parentNode.removeChild(vig); }, calm ? 900 : (((amt || 0) >= 5) ? 600 : 400));
     }
   } catch (e) {}
 }
@@ -9453,6 +9527,7 @@ function soundWatch() {
         if (sndSnap.life[p.idx] > 0 && p.life <= 0) { try { sfx('heroFall'); } catch (e) {} } // M195: the fall itself gets its sting, before any fanfare
         figFx.hurt[p.idx] = true;
         spawnHeroFloat(p.idx, '-' + (sndSnap.life[p.idx] - p.life), 'bad', sndSnap.life[p.idx] - p.life);
+        it2HeroHit(p.idx, sndSnap.life[p.idx] - p.life, sndSnap.life[p.idx], p.life); // M535: queue the it2 plate treatment (applyHeroFx stamps it on the fresh DOM at the end of render)
         lastHurtAmt = sndSnap.life[p.idx] - p.life; try { var covered262 = (Date.now() - (sndHeroImpactAt[p.idx] || 0) <= 1500) && (sndHeroImpactAmt[p.idx] || 0) >= lastHurtAmt; if (covered262) sndHeroImpactAmt[p.idx] -= lastHurtAmt; else sfx('heroHurt'); } catch (e) {} // M191: damage has a sound now, scaled by the blow. M240: a blow the contact impact already voiced does not sound twice — the float and freeze still fire; only the duplicate voice yields. M262: the yield is now AMOUNT-AWARE — the M262 B4 beat measured a separate, larger burn landing 54ms after a contact and getting no voice at all under the blanket window; the watcher now yields only when the accumulated contact stamp covers this delta, and consumes the cover it used, so a distinct blow inside the window speaks
         if (lastHurtAmt > maxHeroDrop) maxHeroDrop = lastHurtAmt; if (p.life <= 0) heroFell = true; // M239
         if (!speechFlags['hurt' + p.idx] && p.life > 0 && p.life <= Math.ceil(p.hero.life / 4)) {
@@ -9703,8 +9778,8 @@ function heroFigure(heroId, side) {
   try { if (typeof HERO_SCHOOLS !== 'undefined' && HERO_SCHOOLS[heroId] && typeof SCHOOL_HEX !== 'undefined') figc = SCHOOL_HEX[HERO_SCHOOLS[heroId][0]] || ''; } catch (e) {}
   var st = figc ? ' style="--figc:' + figc + '"' : '';
   var ein = figEntranceFor(heroId, side) ? ' fig-in' : '';
-  if (!PORTRAITS[heroId]) return '<div class="bfig ' + side + ' figmedal' + ein + '" data-hero="' + heroId + '"' + st + '>' + heroMedallion(heroId) + '</div>'; // M191: portrait-less heroes still take the field — as their medallion, not as nobody
-  return '<div class="bfig ' + side + ein + '" data-hero="' + heroId + '"' + st + '><img src="' + PORTRAITS[heroId] + '" alt=""></div>';
+  if (!PORTRAITS[heroId]) return '<div class="bfig ' + side + ' figmedal' + ein + '" data-hero="' + heroId + '"' + st + '>' + heroMedallion(heroId) + '<span class="fxflash"></span><span class="fxshards"></span></div>'; // M191: portrait-less heroes still take the field — as their medallion, not as nobody
+  return '<div class="bfig ' + side + ein + '" data-hero="' + heroId + '"' + st + '><img src="' + PORTRAITS[heroId] + '" alt=""><span class="fxflash"></span><span class="fxshards"></span></div>'; // M535: it2's flash + shards ride the figure, inert until applyHeroFx stamps fxhit
 }
 /* M191: the medallion — a portrait-less hero's finished face. The sigil
    sits in a school-enamel disc ringed with the hero's own accent metal
@@ -10341,7 +10416,7 @@ function heroBarHtml(p, isMe) {
   if (!isMe && foePopPending) { foePopCls = ' foepop'; foePopPending = false; } // M246: consume the payoff pop
   return '<div class="herobar' + (isMe ? ' me' : ' foe') + foePopCls + (G && G.active === p.idx && G.winner === null ? ' active-turn' : '') + '" id="herobar-' + p.idx + '"' + click + '>' +
     '<div class="hcluster clickable' + (mode === 'aiTurn' && !isMe ? ' thinking' : '') + (((isMe && p.life <= 8) || (!isMe && p.life <= 6)) && G.winner === null ? ' lowlife' : '') + '" onclick="showHero(' + p.idx + ')" title="Hero profile"><div class="lifering" style="' + ringStyle + '"><div class="portrait">' + heroPortrait(p.heroId) +
-    '<span class="life' + (p.life > p.hero.life ? ' good' : '') + lifeBand + '">' + p.life + '</span>' + (function () { var dl = noteLife(p); return dl ? '<span class="lifedelta ' + (dl > 0 ? 'up' : 'down') + '">' + (dl > 0 ? '▲' : '▼') + Math.abs(dl) + '</span>' : ''; })() + '</div></div>' +
+    '<span class="life' + (p.life > p.hero.life ? ' good' : '') + lifeBand + '">' + p.life + '</span>' + (function () { var dl = noteLife(p); return dl ? '<span class="lifedelta ' + (dl > 0 ? 'up' : 'down') + '">' + (dl > 0 ? '▲' : '▼') + Math.abs(dl) + '</span>' : ''; })() + '</div><i class="lifearc"></i></div>' +
     '<div class="hname" style="font-size:' + Math.max(8, Math.min(11, Math.floor(920 / Math.max(10, p.hero.name.length + 2)) / 10)) + 'px;white-space:nowrap">' + (SIGILS[p.heroId] || '') + ' ' + esc(p.hero.name) + (!isMe && typeof mode !== 'undefined' && mode === 'aiTurn' ? ' <span class="thinkdots"><i>.</i><i>.</i><i>.</i></span>' : '') + ghost + '</div></div>' + reliquaryHtml(p, isMe) + speechHtml(p) +
     '<div class="gems-wrap"><div class="gems-col' + (popNow ? ' mana-pop' : '') + '" title="Mana — lit gems are ready, pink gems are held for armed traps">' + held + gpips + '<b>' + avail + '/' + p.maxMana + '</b>' + '</div>' +
     (isMe ? stanceMiniHtml(p) : '') + '</div>' +
@@ -10555,14 +10630,39 @@ function openInspectCard(cardId) { try { sfx('click'); } catch (e) {} inspectCar
 function toggleInspectPolish() { inspectPolished = !inspectPolished; render(); }
 var fanBloom = false, fanSettle = false;
 function toggleHand(v) { if (v && !handOpen) fanBloom = true; if (!v && handOpen) fanSettle = true; if (!v) handSelUid = null; /* M528: selection dies with the hand */ handOpen = v; render(); if (v && typeof handLensPrewarm === 'function') { try { requestAnimationFrame(function () { handLensPrewarm(); }); } catch (e) {} } /* M528: warm the lens cache on open */ }
-function showSheet() { try { sfx('click'); } catch (e) {} sheetOpen = true; render(); }
-function closeSheet() { sheetOpen = false; render(); }
-function sheetConcede() { if (concedeArmed) { sheetOpen = false; concede(); } else concede(); }
+function showSheet() { try { sfx('click'); } catch (e) {} sheetOpen = true; concedeAsk = false; render(); } // M535: a fresh pause opens on the pause face, never mid-confirm
+function closeSheet() { if (concedeAsk) { concedeAsk = false; render(); return; } sheetOpen = false; render(); } // M535: with the concede confirm open, closing steps back to the pause face first — the mock's Esc behaviour, generalised to the veil tap and the Esc handler that calls this door
+function sheetConcede() { /* M535 (match chrome it2): the two-tap arm is retired — one tap opens the ONE confirm surface (sheetHtml's ask face); only its armed confirm yields. */
+  if (typeof G === 'undefined' || !G || G.winner !== null) return;
+  concedeAsk = true; concedeAskAt = Date.now();
+  try { sfx('click'); } catch (e) {}
+  render();
+  try { var keep = document.querySelector ? document.querySelector('.yd-keep') : null; if (keep && keep.focus) keep.focus({ preventScroll: true }); } catch (e) {} // the safe door takes focus first
+  if (concedeArmTimer) { try { clearTimeout(concedeArmTimer); } catch (e) {} }
+  var myAsk535 = concedeAskAt;
+  concedeArmTimer = setTimeout(function () { try { if (concedeAsk && concedeAskAt === myAsk535) { var b = document.querySelector ? document.querySelector('#yd-yes') : null; if (b) { b.disabled = false; b.classList.remove('arming'); } } } catch (e) {} }, 460);
+}
+function sheetConcedeCancel() { concedeAsk = false; render(); }
+function sheetConcedeConfirm() {
+  if (!concedeAsk) return;
+  if (Date.now() - concedeAskAt < 450) return; // M535: the arming window held at the door itself, not only on the disabled button — a stray second tap cannot land
+  concedeAsk = false; sheetOpen = false; concede();
+}
 function sheetHtml() {
   /* M516: match chrome iteration 1's pause hierarchy — the live context
      line rides under the title, Resume is the full-width gold primary,
      the exits sit beneath at the 44px floor. Every control is the
-     shipped one; concede keeps its two-tap arm (no dialog added). */
+     shipped one. M535 (it2): concede's two-tap arm is replaced by the
+     ONE confirm face below — the same card, a second face. */
+  if (concedeAsk && typeof G !== 'undefined' && G && G.winner === null) {
+    var ydArmed535 = (Date.now() - concedeAskAt >= 450);
+    return '<div class="overlay" onclick="closeSheet()"><div class="box sheetbox' + pi() + '" onclick="event.stopPropagation()"><div class="sheetgrid asking"><h2 style="text-align:center">🏳 Yield the arena?</h2>' +
+      '<p style="font-size:13.5px;color:#c4b6e8;text-align:center">' + esc(G.players[aiIdx].hero.name) + ' takes the match. <b style="color:#f3ecdf">It will be recorded as a loss.</b></p>' +
+      '<span class="yd-chip">💔 Counts as a defeat</span>' +
+      '<button class="ghost big yd-keep" onclick="sheetConcedeCancel()">↩ Keep fighting</button>' +
+      '<button class="big danger yd-yes' + (ydArmed535 ? '' : ' arming') + '" id="yd-yes"' + (ydArmed535 ? '' : ' disabled') + ' onclick="sheetConcedeConfirm()">🏳 Concede match</button>' +
+      '</div></div></div>';
+  }
   return '<div class="overlay" onclick="closeSheet()"><div class="box sheetbox' + pi() + '" onclick="event.stopPropagation()"><div class="sheetgrid"><h2 style="text-align:center">⏸ Paused</h2>' +
     '<p style="font-size:12px;color:#a793d6;text-align:center">Turn ' + (typeof G !== 'undefined' && G ? G.turnNumber : '—') + (typeof G !== 'undefined' && G && G.winner === null ? (G.active === humanIdx ? ' · your move' : ' · their move') : '') + ' · ❤️ you ' + (typeof G !== 'undefined' && G ? G.players[humanIdx].life : '—') + ' · foe ' + (typeof G !== 'undefined' && G ? G.players[aiIdx].life : '—') + (typeof climb !== 'undefined' && climb ? ' · ⛰️ Climb rung ' + climb.rung + ' of ' + CLIMB_RUNGS.length : '') + '<br><span class="pmdrop">The foe waits. Nothing moves while you are here.</span></p>' +
     '<button class="big mc-resume" onclick="closeSheet()">▶ Resume</button>' +
@@ -10573,7 +10673,7 @@ function sheetHtml() {
     '<button class="ghost big" onclick="sheetOpen=false;openIntro()">🎓 How to play</button>' +
     '<button class="ghost big" onclick="sheetOpen=false;openGlossary()">📖 Glossary</button>' +
     '<button class="ghost big" onclick="sheetOpen=false;startMatch()">↻ Restart match</button>' +
-    '<button class="ghost big" onclick="sheetConcede()">' + (concedeArmed ? '🏳 Tap again to yield the match' : '🏳 Concede') + '</button>' +
+    '<button class="ghost big" onclick="sheetConcede()">🏳 Concede</button>' +
     '<button class="ghost big" onclick="sheetOpen=false;backToMenu()">🚪 Abandon match — back to menu</button>' +
     '</div></div></div>';
 }
@@ -10783,8 +10883,8 @@ function inspectHtml() {
 function captureScroll() { try { var n = document.querySelector ? document.querySelector('.scrollregion') : null; return n ? n.scrollTop : 0; } catch (e) { return 0; } } // M293: re-pointed from .pagescroll to the active .scrollregion (collection grid / builder list — the only callers)
 function captureLogScroll() { try { var n = document.getElementById('log'); if (!n || !n.scrollHeight) return null; return { top: n.scrollTop, gap: n.scrollHeight - n.clientHeight - n.scrollTop }; } catch (e) { return null; } } // M224: the reader's place in the battle log, captured before a re-render rebuilds the sheet
 function restoreScroll(y) { try { var n = document.querySelector ? document.querySelector('.scrollregion') : null; if (n) n.scrollTop = y; } catch (e) {} }
-var concedeArmed = false;
-function concede() { if (!G || G.winner !== null) return; if (!concedeArmed) { concedeArmed = true; msg = 'Concede? Tap the flag again to yield the match.'; render(); return; } concedeArmed = false; window.__conceded = true; G.winner = aiIdx; try { finishCheck(); } catch (e) {} render(); }
+var concedeAsk = false, concedeAskAt = 0, concedeArmTimer = null;
+function concede() { if (!G || G.winner !== null) return; window.__conceded = true; G.winner = aiIdx; try { finishCheck(); } catch (e) {} render(); } // M535: concede() is the yield itself now — the one-confirm surface (sheetConcede -> sheetConcedeConfirm) is the only door that reaches it, and the loss records through finishCheck exactly as a played loss does (record, streak, Climb park)
 var endArmed = false, endArmFresh = false;
 /* M64 (Jesse): titles and descriptions are MEASURED after every render and
    shrunk until fully visible — the full card title and the full description,
@@ -11159,6 +11259,7 @@ function render() {
   try { ambientStart(); } catch (e) {}
   renderBody(); fitAllText(); fitDraftNames(); // M533: draft + sheet-card names re-fit at the draft floor after the standard pass
   try { applyPileFx(); } catch (e) {} // M272: stamp soundWatch's queued pile FX onto the nodes this render just built
+  try { applyHeroFx(); } catch (e) {} // M535: stamp the it2 hero-plate damage treatment onto the fresh DOM (the same post-render discipline)
   // M70: the original's banner grammar — quiet between actions, loud at the turn change.
   // M247: the banner YIELDS the moment the match ends (concede-during-
   // banner included) or a modal sheet owns the screen (pause-during-
@@ -11455,6 +11556,65 @@ function applyPileFx() {
     fx.forEach(function (f) {
       var node = document.querySelector('#pile-' + f.idx);
       if (node && node.classList) { node.classList.add(f.cls); setTimeout(function () { try { node.classList.remove(f.cls); } catch (e) {} }, f.cls === 'milled' ? 520 : 650); }
+    });
+  } catch (e) {}
+}
+/* M535 (match chrome iteration 2): THE HERO-PLATE DAMAGE TREATMENT.
+   soundWatch queues one intent per render that cost a hero life;
+   applyHeroFx stamps the FRESH DOM at the end of render() — the
+   applyPileFx discipline, taken because the M28/M525 stamps inside
+   spawnHeroFloat landed on the pre-rebuild bar and died with it
+   (the M272 stillborn pattern, re-proven on the M534 base). Layers:
+   the build's own hero-hit flash + M525 knockback / ring pulse +
+   figure flinch, revived at this door; it2's figure flash + tint;
+   heavy blows (amt >= 5, the M239 line) add the shards, the
+   life-ring arc sweep and the field shake. The life numeral runs
+   it2's timing in it2LifeTick: light snaps at 120ms, heavy ticks
+   down over <=320ms in 40ms steps; Calm snaps at 150ms and the
+   stamps hold longer on the stilled screen. */
+var pendingHeroFx = [];
+function it2HeroHit(idx, amt, from, to) { pendingHeroFx.push({ idx: idx, amt: amt, from: from, to: to }); }
+var it2TickToken = {};
+function it2LifeTick(idx, from, to, heavy) {
+  var el = null;
+  try { el = document.querySelector ? document.querySelector('#herobar-' + idx + ' .life') : null; } catch (e) {}
+  if (!el) return;
+  var token = (it2TickToken[idx] = (it2TickToken[idx] || 0) + 1);
+  var alive = function () { return it2TickToken[idx] === token && !!el.parentNode && !!document.body && document.body.contains(el); };
+  var stampTick = function () { try { el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); setTimeout(function () { try { el.classList.remove('tick'); } catch (e) {} }, 140); } catch (e) {} };
+  try { el.textContent = from; } catch (e) {}
+  if (calm || !heavy) { setTimeout(function () { if (!alive()) return; el.textContent = to; stampTick(); }, calm ? 150 : 120); return; }
+  var steps = Math.min(Math.max(1, from - to), 8), step = Math.max(1, Math.round((from - to) / steps)), n = 0;
+  var iv = setInterval(function () {
+    if (!alive()) { clearInterval(iv); return; }
+    n++; var v = Math.max(to, from - step * n); if (n >= steps) v = to;
+    el.textContent = v; stampTick();
+    if (v === to) clearInterval(iv);
+  }, 40);
+}
+function applyHeroFx() {
+  var fx = pendingHeroFx; pendingHeroFx = [];
+  try {
+    if (!fx.length || !document.querySelector) return;
+    fx.forEach(function (f) {
+      var heavy = f.amt >= 5;
+      var bar = document.querySelector('#herobar-' + f.idx);
+      if (bar && bar.classList) {
+        bar.classList.add('hero-hit'); setTimeout(function () { try { bar.classList.remove('hero-hit'); } catch (e) {} }, 480);
+        bar.classList.add('kb'); setTimeout(function () { try { bar.classList.remove('kb'); } catch (e) {} }, 540); // M525: the portrait cluster knocks back from the blow — stamped post-render now, so it lands
+        if (heavy && !calm) { var arc = bar.querySelector ? bar.querySelector('.lifearc') : null; if (arc && arc.classList) { arc.classList.remove('sweep'); void arc.offsetWidth; arc.classList.add('sweep'); setTimeout(function () { try { arc.classList.remove('sweep'); } catch (e) {} }, 400); } } // Calm: the arc sweep is not stamped at all — the mock's calm screen drops the ring language as well as the shake
+      }
+      var fig = document.querySelector('.bfig.' + (f.idx === humanIdx ? 'me' : 'foe'));
+      if (fig && fig.classList) {
+        var cls = heavy ? 'fxhit-h' : 'fxhit-l';
+        fig.classList.remove('fxhit-l'); fig.classList.remove('fxhit-h'); void fig.offsetWidth;
+        fig.classList.add(cls);
+        var img = fig.querySelector ? fig.querySelector('img') : null;
+        if (img && img.classList) { img.classList.add('hurt'); setTimeout(function () { try { img.classList.remove('hurt'); } catch (e) {} }, 620); } // M124: the figure flinches — post-render now
+        setTimeout(function () { try { fig.classList.remove(cls); } catch (e) {} }, calm ? 600 : (heavy ? 460 : 320));
+      }
+      if (heavy && !calm) { var fld = document.querySelector('.shell.stage .field'); if (fld && fld.classList) { fld.classList.remove('it2shake'); void fld.offsetWidth; fld.classList.add('it2shake'); setTimeout(function () { try { fld.classList.remove('it2shake'); } catch (e) {} }, 300); } } // Calm: no field shake (the mock's calm treatment drops it outright, not merely stills it)
+      it2LifeTick(f.idx, f.from, f.to, heavy);
     });
   } catch (e) {}
 }
